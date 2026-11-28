@@ -35,6 +35,7 @@ var _rebuild_at := -1  ## msec: rebuild the road once the build-up spin boxes se
 @onready var _base_mm: SpinBox = %BaseMM
 @onready var _cbr: SpinBox = %Cbr
 @onready var _binder_pg: SpinBox = %BinderPG
+@onready var _esals: SpinBox = %Esals
 
 
 func _ready() -> void:
@@ -46,6 +47,7 @@ func _ready() -> void:
 	_base_mm.set_value_no_signal(b.base().thickness * 1000.0 if b.base() else 0.0)
 	_cbr.set_value_no_signal(b.subgrade_cbr)
 	_binder_pg.set_value_no_signal(b.surface().binder_hpg)
+	_esals.set_value_no_signal(sim.esals_per_year)
 	_show_section()
 	sim.changed.connect(_update_ui)
 	sim.changed.connect(_queue_relief)
@@ -82,7 +84,21 @@ func _update_ui() -> void:
 	_timeline.set_value_no_signal(sim.time)
 	_year.text = "Year %.1f" % sim.time
 	if not sim.placeholders:
-		_stats.text = "Surface %.1f years old: binder log |G*| %.2f at the surface, %.2f at 2 cm.\nSimulated so far: the structure (layers, slip length, wheel spread) and the binder ageing (NCHRP 973, drawn in the section). Nothing cracks yet; see docs/ASPHALT_SCIENCE.md." % [sim.surface_age(), sim.binder_log_g(0.0), sim.binder_log_g(0.02)]
+		var ld := sim.loads_state()
+		var deepest := 0.0
+		var parts := { ac = 0.0, base = 0.0, sg = 0.0 }
+		for wp in sim.wheel_paths:
+			var lr := sim.rut_layers(wp)
+			var tot: float = lr.ac + lr.base + lr.sg
+			if tot > deepest:
+				deepest = tot
+				parts = lr
+		_stats.text = ("Surface %.1f years old: binder log |G*| %.2f at the surface, %.2f at 2 cm.\n" % [sim.surface_age(),
+			sim.binder_log_g(0.0), sim.binder_log_g(0.02)]
+			+ "Loads (MEPDG, %.0f ESAL/yr): rut %.1f mm (asphalt %.1f, base %.1f, subgrade %.1f); fatigue damage %.5f, alligator cracking %.1f %% of the lane (not drawn yet: where it starts and its cell size have no source).\n" % [
+			sim.esals_per_year, deepest * 1000.0, parts.ac * 1000.0, parts.base * 1000.0, parts.sg * 1000.0, ld.get("damage", 0.0),
+			ld.get("cracked", 0.0)]
+			+ "Simulated: the structure, the binder ageing (NCHRP 973) and the loads (fatigue and rutting). Thermal cracking is coming (T3); see docs/ASPHALT_SCIENCE.md.")
 		return
 	var s := sim.stats()
 	_stats.text = "Placeholder models on (not sourced).\nSurface %.1f years old, open cracks %.0f m." % [s.surface_age, s.crack_m]
@@ -145,6 +161,13 @@ func _on_buildup_changed(_value: float) -> void:
 	b.layers[0].binder_hpg = _binder_pg.value
 	_show_section()
 	_rebuild_at = Time.get_ticks_msec() + 300
+
+
+## Traffic (T4): the loads re-accumulate with the strains they already have.
+func _on_traffic_changed(value: float) -> void:
+	sim.esals_per_year = value
+	_update_ui()
+	_queue_relief()
 
 
 func _on_seed_changed(value: float) -> void:

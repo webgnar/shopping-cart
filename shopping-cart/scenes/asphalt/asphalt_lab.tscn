@@ -409,6 +409,24 @@ step = 1.0
 value = 9.0
 suffix = ""
 
+[node name="TrafficRow" type="HBoxContainer" parent="Panel/Scroll/Box"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/Scroll/Box/TrafficRow"]
+custom_minimum_size = Vector2(115, 0)
+layout_mode = 2
+text = "Traffic, ESAL/yr"
+
+[node name="Esals" type="SpinBox" parent="Panel/Scroll/Box/TrafficRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 2000000.0
+step = 100.0
+value = 500.0
+exp_edit = true
+
 [node name="SeedRow" type="HBoxContainer" parent="Panel/Scroll/Box"]
 layout_mode = 2
 
@@ -445,4 +463,5 @@ autowrap_mode = 3
 [connection signal="value_changed" from="Panel/Scroll/Box/AsphaltRow/AsphaltMM" to="." method="_on_buildup_changed"]
 [connection signal="value_changed" from="Panel/Scroll/Box/BaseRow/BaseMM" to="." method="_on_buildup_changed"]
 [connection signal="value_changed" from="Panel/Scroll/Box/CbrRow/Cbr" to="." method="_on_buildup_changed"]
+[connection signal="value_changed" from="Panel/Scroll/Box/TrafficRow/Esals" to="." method="_on_traffic_changed"]
 [connection signal="value_changed" from="Panel/Scroll/Box/BinderRow/BinderPG" to="." method="_on_buildup_changed"]

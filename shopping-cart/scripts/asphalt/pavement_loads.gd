@@ -21,8 +21,10 @@ extends RefCounted
 ## Responses are worked out at SAMPLE_YEARS and interpolated between them, as the Python check does.
 
 const SAMPLE_YEARS := [1, 5, 10, 20, 30]   ## years the strains are worked out at; held after the last
-const DX := 0.05                           ## m: the lateral grid across a wheel path
-const HALF := 0.9                          ## m: the grid runs this far either side of the wheel path
+const DX := 0.05                           ## m: the lateral grid across a wheel path (and the strain points out to FINE_TO)
+const FINE_TO := 1.0                       ## m: strains every DX this far from the wheel path's centre, then at FAR
+const FAR := [1.25, 1.5, 1.75, 2.0, 2.5, 3.0]   ## m: sparser points out where the subgrade's broad rut fades
+const HALF := 3.0                          ## m: the profiles run this far either side of the wheel path
 const TIRE_GAP := 0.3048                   ## m: dual tires 12 in centre to centre (MOP p. 82)
 const PRESSURE := 827370.0                 ## Pa: 120 psi (MOP p. 83)
 const TIRE_LOAD := 20016.5                 ## N: a quarter of the 18,000 lb (80 kN) standard axle
@@ -52,7 +54,7 @@ var base_h := PackedFloat64Array()         ## in: base sublayer thicknesses
 var base_mid := PackedFloat64Array()
 var sg_pts := PackedFloat64Array()         ## in: subgrade points: top, 6 in down, sublayer middles, 8 ft
 var sg_h := 0.0                            ## in: subgrade sublayer thickness
-var xs := PackedFloat64Array()             ## m: the half grid, 0 (wheel path centre) to HALF
+var xs := PackedFloat64Array()             ## m: the strain points, 0 (wheel path centre) to HALF
 var temps: Array = []                      ## per asphalt sublayer: 12 months x 5 quintiles, C
 var samples: Array = []                    ## per sample year: 12 x 5 response dictionaries
 var years: Array[Dictionary] = []          ## per year (index 0: as built): accumulated damage and ruts (full grid)
@@ -97,8 +99,10 @@ func _init(pavement: PavementBuildup, site: SiteClimate, ageing: BinderAgeing) -
 	for k in n_sg:
 		sg_pts.append(top_sg + sg_h * (k + 0.5))
 	sg_pts.append(96.0)
-	for i in int(round(HALF / DX)) + 1:
+	for i in int(round(FINE_TO / DX)) + 1:
 		xs.append(i * DX)
+	for x: float in FAR:
+		xs.append(x)
 	for zm in ac_mid:
 		temps.append(_quintiles(zm * IN * 1000.0))
 	var base_mr := b.resilient_modulus if b else pavement.subgrade_mr()
@@ -291,7 +295,7 @@ func accumulate(last: int) -> void:
 	if years.is_empty() or _state.get("esals", -1.0) != esals_per_year or _state.get("wander", -1.0) != wander:
 		years.clear()
 		var zeros := PackedFloat64Array()
-		zeros.resize(2 * nx - 1)
+		zeros.resize(2 * int(round(HALF / DX)) + 1)
 		zeros.fill(0.0)
 		years.append({ g = zeros, ac = zeros, base = zeros, sg = zeros, damage = 0.0, cracked = 0.0 })
 		var ep_ac: Array[PackedFloat64Array] = []
@@ -357,11 +361,12 @@ func accumulate(last: int) -> void:
 			var kk := log(maxf(ep_sg[nsg - 2][i], 1e-15) / maxf(ep_sg[nsg - 1][i], 1e-15)) / (sg_pts[nsg - 1] - sg_pts[nsg - 2])
 			sg[i] += ep_sg[nsg - 1][i] / maxf(kk, 1e-3)
 		_state.g = g
-		var gw := _wandered(g)
+		var gw := _wandered(_to_grid(g))
 		var peak := 0.0
 		for v in gw:
 			peak = maxf(peak, v)
-		years.append({ g = gw, ac = _wandered(ac, IN), base = _wandered(bs, IN), sg = _wandered(sg, IN), damage = peak,
+		years.append({ g = gw, ac = _wandered(_to_grid(ac), IN), base = _wandered(_to_grid(bs), IN),
+			sg = _wandered(_to_grid(sg), IN), damage = peak,
 			cracked = cracked_percent(peak, h_ac) })
 
 
@@ -378,6 +383,18 @@ func _unbound(arr: Array[PackedFloat64Array], ev: Array[PackedFloat64Array], ub:
 				neq = rho / pow(-log(clampf(ep[i] / aa, 1e-300, 1.0 - 1e-12)), 1.0 / beta)
 			ep[i] = aa * exp(-pow(rho / (neq + n_sub), beta))
 		arr[k] = ep
+
+
+## Values at the strain points onto the even half grid 0, DX, ... HALF (straight line between points).
+func _to_grid(v: PackedFloat64Array) -> PackedFloat64Array:
+	var o := PackedFloat64Array()
+	var j := 0
+	for i in int(round(HALF / DX)) + 1:
+		var x := i * DX
+		while j < xs.size() - 2 and xs[j + 1] < x - 1e-9:
+			j += 1
+		o.append(lerpf(v[j], v[j + 1], clampf((x - xs[j]) / (xs[j + 1] - xs[j]), 0.0, 1.0)))
+	return o
 
 
 static func _zeros(n: int) -> PackedFloat64Array:

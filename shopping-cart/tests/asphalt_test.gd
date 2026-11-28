@@ -376,6 +376,27 @@ func _run() -> void:
 		grey_ok = grey_ok and mat.get_shader_parameter("use_albedo") == true and is_equal_approx(mat.get_shader_parameter("albedo"), lsim.albedo())
 	_check("the plan is drawn at the model's albedo", grey_ok and shaded > 0, "albedo %.3f at year %.1f, %d plan(s)"
 		% [lsim.albedo(), lsim.surface_age(), shaded])
+	# T4 -> T0: the plan and the section rut by the loads model's amounts (placeholders off).
+	var wp0: float = lsim.wheel_paths[0]
+	var lr := lsim.rut_layers(wp0)
+	var model_rut: float = lr.ac + lr.base + lr.sg
+	var t4res := 0.02
+	var t4hm := lsim.bake_height(t4res)
+	var t4w := int(round(lsim.size.x / t4res)) + 1
+	var t4row := int(round(5.0 / t4res))
+	var t4at := t4hm[t4row * t4w + int(round(wp0 / t4res))]
+	var t4between := t4hm[t4row * t4w + int(round((wp0 + 1.07) / t4res))]
+	_check("the plan ruts with the loads", model_rut > 0.002 and absf(t4at + model_rut) < 2e-4 and t4between > t4at
+		and lr.base > 0.0 and lr.sg > lr.base,
+		"%.1f mm in the wheel path at year %.1f (asphalt %.1f, base %.1f, subgrade %.1f), %.1f mm between the paths"
+		% [-t4at * 1000.0, lsim.surface_age(), lr.ac * 1000.0, lr.base * 1000.0, lr.sg * 1000.0, -t4between * 1000.0])
+	var esals0 := lsim.esals_per_year
+	(lab.get_node("Panel/Scroll/Box/TrafficRow/Esals") as SpinBox).value = 5000.0
+	var lr2 := lsim.rut_layers(wp0)
+	var heavier: float = lr2.ac + lr2.base + lr2.sg
+	_check("more traffic ruts deeper", heavier > model_rut and lsim.esals_per_year == 5000.0,
+		"%.1f mm at %d ESAL/yr, %.1f mm at 5000" % [model_rut * 1000.0, esals0, heavier * 1000.0])
+	(lab.get_node("Panel/Scroll/Box/TrafficRow/Esals") as SpinBox).value = esals0
 	# The lab shows only what is sourced: no placeholder damage, ruts or repairs (docs/ASPHALT_SCIENCE.md, Scope).
 	_check("the lab shows only sourced models", not lsim.placeholders and lsim.cracks.is_empty() and lsim.rut_depth() == 0.0
 		and lab.get_node_or_null("Panel/Scroll/Box/Repair0") == null, "year %.1f, %d cracks, rut %.1f mm" % [lsim.time,
