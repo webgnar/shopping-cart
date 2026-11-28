@@ -24,6 +24,12 @@ PLAN_PX = 0.25                   # mm
 SEC_PX = 0.5                     # mm
 SEC_STEP = 2.0                   # mm between sections
 WEAR = [0.0, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]   # mm worn
+BAND_PX = 0.1                    # mm: close-up of the top of each section
+BAND_TOP, BAND_BOTTOM = 0.5, -5.5   # mm above / below the roller plane
+MASTIC_LEVEL = -0.5              # mm: mastic between the stone tops, as built (set from the measured MPD, 0.35-0.49 mm)
+FILM = 0.1                       # mm drawn: the mastic covering the stone tops when fresh (thinner in reality: binder
+                                 # films are microns; drawn one close-up pixel so it shows)
+AIR, MASTIC = 6, 0
 
 
 def srgb(r):
@@ -91,6 +97,36 @@ def section_at(stones, y, L, depth):
     return img
 
 
+def band_at(stones, y, L):
+    """Close-up of the top of the section at y: stone classes 1-5, mastic 0, air 6 above the fresh surface. The fresh
+    surface follows the stone tops (plus the mastic film) and lies at MASTIC_LEVEL between them."""
+    nx, nz = int(round(L / BAND_PX)), int(round((BAND_TOP - BAND_BOTTOM) / BAND_PX))
+    img = np.zeros((nx, nz), dtype=np.uint8)
+    xs = (np.arange(nx) + 0.5) * BAND_PX
+    zs = BAND_TOP - (np.arange(nz) + 0.5) * BAND_PX
+    for o in stones:
+        lo, hi = o.v.min(axis=0), o.v.max(axis=0)
+        if not (lo[1] <= y <= hi[1]) or hi[2] < BAND_BOTTOM:
+            continue
+        i0, i1 = max(0, int(lo[0] / BAND_PX)), min(nx, int(hi[0] / BAND_PX) + 1)
+        k0 = max(0, int((BAND_TOP - hi[2]) / BAND_PX)); k1 = min(nz, int((BAND_TOP - lo[2]) / BAND_PX) + 1)
+        if i0 >= i1 or k0 >= k1:
+            continue
+        X, Z = np.meshgrid(xs[i0:i1], zs[k0:k1], indexing="ij")
+        ok = np.ones(X.shape, dtype=bool)
+        for (a, b, c), nn in zip(o.faces, o.n):
+            ok &= (X - o.v[a, 0]) * nn[0] + (y - o.v[a, 1]) * nn[1] + (Z - o.v[a, 2]) * nn[2] <= 0
+        img[i0:i1, k0:k1][ok] = 1 + o.cls
+    # fresh surface: highest stone point in each column plus the film, never below the mastic level
+    stone = img > 0
+    top_k = np.where(stone.any(axis=1), stone.argmax(axis=1), nz)          # first stone row from the top
+    top_z = np.where(top_k < nz, BAND_TOP - top_k * BAND_PX, -np.inf)
+    surf = np.maximum(top_z + FILM, MASTIC_LEVEL)
+    air = zs[None, :] > surf[:, None]
+    img[air] = AIR
+    return img, surf
+
+
 if __name__ == "__main__":
     src, out = sys.argv[1], sys.argv[2]
     n_tiles = int(sys.argv[3]) if len(sys.argv) > 3 else 2
@@ -113,7 +149,25 @@ if __name__ == "__main__":
                              "albedo": round(float(refl.mean()), 4)})
         print("  worn %.2f mm: stone showing %.1f %%, albedo %.3f" % (w, 100 * shown.mean(), refl.mean()))
     ys = np.arange(SEC_STEP / 2, L, SEC_STEP)
-    sheet = np.concatenate([section_at(road, y, L, depth).T for y in ys], axis=0)   # rows: slice after slice
+    secs, bands, surfs = [], [], []
+    for y in ys:
+        band, surf = band_at(road, y, L)
+        sec = section_at(road, y, L, depth)
+        # air above the fresh surface in the full section too (at its coarser pixels)
+        zc = -(np.arange(sec.shape[1]) + 0.5) * SEC_PX
+        sc = surf.reshape(sec.shape[0], -1).max(axis=1)
+        sec[zc[None, :] > sc[:, None]] = AIR
+        secs.append(sec.T); bands.append(band.T); surfs.append(surf)
+    sheet = np.concatenate(secs, axis=0)   # rows: slice after slice
+    Image.fromarray(np.concatenate(bands, axis=0)).save(os.path.join(out, "bands.png"), optimize=True)
+    allsurf = np.concatenate(surfs)
+    info["bands"] = {"file": "bands.png", "rows_each": bands[0].shape[0], "cols": bands[0].shape[1], "px_mm": BAND_PX,
+                     "top_mm": BAND_TOP, "mastic_level_mm": MASTIC_LEVEL, "film_mm": FILM}
+    prof = allsurf.reshape(len(ys), -1)
+    mpd = np.mean([0.5 * (p[: len(p) // 2][:1000].max() + p[len(p) // 2:][:1000].max()) - p.mean() for p in
+                   [q[i:i + 1000] for q in prof for i in range(0, len(q) - 999, 1000)]])
+    info["fresh_mpd_mm"] = round(float(mpd), 3)
+    print("fresh surface: MPD %.2f mm along the sections (FHWA-HRT-25-100 0.35, VTRC 0.39-0.49)" % mpd)
     Image.fromarray(sheet).save(os.path.join(out, "sections.png"), optimize=True)
     info["sections"] = {"file": "sections.png", "count": len(ys), "rows_each": int(depth / SEC_PX), "cols": int(L / SEC_PX),
                         "first_y_mm": float(ys[0])}
