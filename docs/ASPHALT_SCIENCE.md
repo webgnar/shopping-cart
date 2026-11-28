@@ -524,6 +524,17 @@ meet interiors (22 mm off the seam), every 100 mm; about 0.002 of albedo, below 
 section crosses the seams without a visible join. Next refinement if needed: interleave strips and interiors in
 two rounds within each class.
 
+**Stone orientation under rolling** (Iwama 2009 thesis, ch. 2, reviewing Hunter et al. 2004, Airey et al. 2006,
+Tashman et al. 2001): mould compaction (gyratory, vibratory) orients the aggregate; roller compaction gives random
+particle orientation and resembles field cores, which are more random than gyratory specimens whatever the rolling
+pattern. So the bulk stays randomly oriented in the model; the roller acts at the surface, where stones lie on a
+face (mechanics of a plate pressing a convex body; no measurement of that layer's orientation found).
+
+**The fresh surface** (zack): mastic covers every stone and the surface follows the stones below. Drawn as: the
+highest stone point in each column plus a mastic film, never below the mastic level 0.5 mm under the tops (set from
+the measured MPD); its MPD along the sections is 0.49 mm (Virginia dense-graded 0.39-0.49 mm; FHWA eq. 0.35).
+Film thickness: no source for the mastic skin (binder films are microns); drawn 0.1 mm so it shows.
+
 **Stone shape against measurement** (FHWA AIMS2, HIF-11-030, filed): AIMS sphericity cbrt(d_s d_i / d_l^2) of 3,000
 Xu stones: mean 0.70 (10-90 %: 0.60-0.80); 6.8 % beyond 3:1. Measured: crushed gravel 0.68-0.70 and 0.6-3.8 %;
 granite 0.60-0.68 and 5.2-9.7 %. Cell 18 is 90 % gravel (61 % of its coarse part crushed): the sphericity matches,
