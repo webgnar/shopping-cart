@@ -158,6 +158,27 @@ in this folder with the file names below.
   sensitivity by climate (Annex C).
 - Wanted (blocked or paywalled): NCHRP 1-37A Part 3 ch. 3; aashtowarepavementme.org documents (host refused); the 2020 Manual of Practice; Hiltunen & Roque 1994 and Jones, Darter & Littlefield 1968 (AAPT); Alaska DOT AK-RD-86-26 (crack widths).
 
+## Block cracking (T3b)
+- `fhwa_2019_hrt-16-084_environmental_factors.pdf` (filed for T3, read again for T3b): Table 3 (block cracking caused
+  by permanent shrinking and hardening with age and temperature, material the primary cause, load not a cause,
+  aggravated by low traffic); ch. 9 (SPS-8: "materials durability" distress, block cracking pooled with bleeding,
+  potholes and raveling; warm, low-traffic sections worst); fig. 89 (only the definition of percent lane area, not a
+  prediction); fig. 163 (block cracking on 122 trafficked GPS-1/SPS-1 sections after 15-25 years: mean 5.1 %, SD 22.3).
+- `shahin_mccullough_1972_ctr-123-14_thermal_fatigue_cracking.pdf`: Shahin & McCullough, "Prediction of
+  Low-Temperature and Thermal-Fatigue Cracking in Flexible Pavements", CTR Research Report 123-14, Texas Highway
+  Department / TTI / CTR (1972). https://library.ctr.utexas.edu/digitized/TexasArchive/phase1/123-14-CHR.pdf
+  Ch. 7 (daily thermal stress), ch. 9 (thermal fatigue: Miner's sum over daily cycles, eqs. 9.4-9.7), ch. 10
+  (constants fitted to one Ontario test road). The original daily-cycle model.
+- `glover_2005_tti_0-1872-2_binder_durability_ductility.pdf`: Glover, Davison, Domke, Ruan, Juristyarini, Knorr, Jung,
+  "Development of a New Method for Assessing Asphalt Binder Durability with Field Validation", TTI Report 0-1872-2
+  (2005). https://library.ctr.utexas.edu/hostedPDFs/tti/0-1872-2.pdf  Ch. 1 and 4: the field ductility record
+  (Kandhal, Doyle, Clark, Halstead); fig. 4-12: ductility = 0.23 (G'/(eta'/G'))^-0.44 at 15 C; ch. 6: 0.003 MPa/s as
+  the failure limit (about 3 cm).
+- `adot_2014_fhwa-az-14-606_mepdg_calibration_arizona.pdf`: Darter, Titus-Glover, Von Quintus, Bhattacharya, Mallela,
+  "Calibration and Implementation of the AASHTO MEPDG in Arizona", FHWA-AZ-14-606 (2014).
+  https://rosap.ntl.bts.gov/view/dot/27993  pp. 69-73: transverse cracks about 30 ft apart in 10-15 years in
+  Phoenix and Tucson, up to 1 in wide; shrinkage suspected; MEPDG can't predict them.
+
 ## Loads: fatigue cracking and rutting (T4)
 - `AASHTO08.pdf` (filed by zack): AASHTO, "Mechanistic-Empirical Pavement Design Guide: A Manual of Practice",
   interim edition (July 2008). Ch. 5: rutting eqs. 5-1 to 5-3 and bottom-up fatigue eqs. 5-4 to 5-7 with the NCHRP

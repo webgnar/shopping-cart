@@ -1065,6 +1065,186 @@ MEPDG_AXLE_LOAD_DIST_FACTOR) kept "mainly for comparison and quality assurance".
 - **Cracks don't weaken the structure** for a new pavement in MEPDG (damaged moduli are for rehabilitation): kept
   out, as the roadmap says.
 
+## Model 3b: block cracking (proposal for review; T3b)
+
+**Status: sources read and filed; written up for review (Nov 28); not checked in Python; no code.** Every number
+quoted is from the source named next to it. "Derived" marks our own algebra on a sourced equation; "assumption" marks
+a choice with no source; gaps are listed at the end. **The short answer to why this thread exists:** the sources
+in hand name the cause (the binder hardening with age, fastest where it is hot) and give a sourced binder criterion
+for when block cracking starts. They give **no sourced model for the size of the blocks, their depth or how the
+cracked area grows**. Two files that would close the timing link are blocked from this session (below).
+
+### Sources, and what each gives
+
+| Source (References/Asphalt) | Read for | What T3b takes |
+|---|---|---|
+| Titus-Glover, Darter, Von Quintus, FHWA-HRT-16-084 (2019) (`fhwa_2019_...`, filed for T3) | ch. 1, Table 3 (p. 20), ch. 9 (pp. 135-144), App. figs. 162-171 (pp. 214-218), ch. 12 | Cause: "permanent shrinking and hardening of the asphalt due to age and/or environment (temperature)", load **N**egligible, material **P**rimary, moisture, temperature and construction **C**ontributing, "aggravated by low-traffic volume". LTPP climate effects on the pooled durability distress. Block cracking after 15-25 years on trafficked roads (fig. 163) |
+| LTPP Distress Identification Manual, FHWA-HRT-13-092 (2014) (filed) | ACP 2 (p. 5) | Definition: "approximately rectangular pieces", 0.1-10 m2; severity by mean width (L <= 6 mm, M 6-19 mm, H > 19 mm, or lower width with adjacent random cracking within 0.3 m); area by severity; at least 15 m long; fatigue area inside is deducted |
+| Glover et al., TTI 0-1872-2 (2005) (`glover_2005_...`, filed this thread) | ch. 1 (pp. 1-15 to 1-17), ch. 4 (pp. 4-1 to 4-17), ch. 6 (p. 6-13) | The field record tying aged-binder ductility to surface cracking; the correlation of ductility with the DSR function G'/(eta'/G') (fig. 4-12); 0.003 MPa/s as the failure limit |
+| Shahin & McCullough, CTR 123-14 (1972) (`shahin_mccullough_1972_...`, filed this thread) | ch. 7, 9, 10 | The original daily-cycle ("thermal-fatigue") cracking model: Miner's sum over daily cycles with stiffness-dependent constant-strain fatigue constants. **Its constants were fitted to one data point** (below) |
+| Darter et al., FHWA-AZ-14-606 (2014) (`adot_2014_...`, filed this thread) | pp. 68-73, 176 | Warm-climate evidence: transverse cracks about 30 ft apart within 10-15 years in Phoenix and Tucson, up to 1 in wide, which the MEPDG can't predict; shrinkage (binder absorbed into the aggregate) suspected, not shown |
+| NCHRP 871 (Kim et al. 2018) (filed) | ch. 3 (pp. 24-26) | The Glover-Rowe parameter defined, G\* cos^2 delta / sin delta at 15 C and 0.005 rad/s, "an indicator of ductility"; it "is highly correlated with log G\* at 64 C and 10 rad/s" (T2's quantity). **The correlation itself is in Appendix D, web-only on trb.org: Wanted** |
+| Bohn et al. 2005; Shorlin et al. 1999 (filed) | read again | In a shrinking layer the pattern's length scale is proportional to the layer thickness and larger on a slipperier base (Shorlin fig. 9; Bohn fig. 5, l = sqrt(A/N) = 5.5 e for their gel); cracks divide domains one at a time and meet at 90 deg |
+| Li & Marasteanu 2005; Model 2 (filed) | eqs. 4, 6 of Model 2 | The frictional criterion and halving rule, which in plan works in both directions when the paved area is wide enough |
+
+### What it would predict, and what of that is sourced
+
+| Output | Sourced? |
+|---|---|
+| **When** block cracking starts on a surface (the year the surface binder reaches the onset criterion) and when it is "significant" | The criterion: yes (field ductility, Glover's correlation; eqs. 1-3). The link from T2's log abs(G\*) at 64 C to it: **Wanted** (NCHRP 871 App. D) |
+| **Whether** a block pattern can form at all on a given paved geometry (a lane against a lot) | Derived from Model 2 (eq. 4) |
+| **Size** of the blocks | **Gap.** Model 2's own size (13-27 m2) is too large for the manual's 0.1-10 m2 and only comes in cold winters (eq. 5) |
+| **Depth** of the cracks in section | **Gap** |
+| **Amount** of cracked area against age; LTPP severity (widths) | **Gap**; LTPP data give checks only (fig. 163; ch. 9) |
+
+### How the sources agree and disagree
+
+1. **The cause is agreed: an aged, hardened binder, not traffic.** FHWA-HRT-16-084 Table 3 (load negligible,
+   material primary). Ch. 9 pools block cracking with bleeding, potholes and raveling as "materials durability"
+   distress because each alone was too rare on the SPS-8 sections, so **no LTPP number in it is block cracking
+   alone except fig. 163**. Its findings on the pooled measure: after 15 years, low-traffic SPS-8 sections in
+   non-freeze climates had 52 % (thin) and 45 % (thick asphalt) of the lane area with materials distress, those in
+   freeze climates near 0 (fig. 93); the in-situ asphalt temperature was the most significant variable (fig. 98,
+   p = 0.0008, R2 0.54 for the 27 SPS-8 sections), more frost depth less distress, more wet days more; traffic was
+   not significant overall (fig. 99, R2 0.18); "high-temperature climates along with high solar radiation that
+   caused hardening of the asphalt binders appeared to be an initiating variable" (p. 142). This is zack's
+   observation (warm lots crack, cold ones less so) in LTPP data, but pooled.
+2. **The report's "block cracking equation" (fig. 89) is not a model.** It is the definition of the measure:
+   PCT_BLOCK = 100 x BLOCK / (LANE_WIDTH x 500), block area in ft2 over a 500 ft section. Correcting the thread's
+   brief, which called it an equation for block cracking.
+3. **Fig. 163 is trafficked roads, not lots.** 122 GPS-1 and SPS-1 sections, distress averaged between 15 and 25
+   years, percent by ASTM D6433: mean 5.1 %, SD 22.3; read off the histogram, about 92 % of sections near zero, a few
+   at 20-80 %, one near 200 % (over 100 % of a lane: the plot doesn't say how; a misprint or a unit trap, unresolved).
+   So on highways block cracking is rare at 15-25 years; any model must leave most trafficked roads uncracked.
+4. **The binder criterion: the field record is ductility.** Glover et al. 2005 (ch. 1) collect it: Kandhal's
+   Pennsylvania sections cracked at recovered-binder ductilities of 5-6 cm (15.6 C, 5 cm/min) and only ductility
+   ranked them right after 10 years; Doyle's Ohio roads cracked at 3-4 cm (12.8 C, 1 cm/min) and an uncracked one
+   had 29 cm; Clark (46 roads) and Halstead found low ductility the best predictor of cracking and life. (Vallerga
+   and Halstead's 3 cm, often quoted, was for **severe raveling in cold climates**, p. 4-2: not block cracking.) The
+   pair usually cited, **5 cm at onset, 3 cm for severe cracking (15.6 C, 1 cm/min), is Kandhal 1977** (ASTM STP 628),
+   which reaches us only second-hand (Anderson et al. 2011; Asphalt Institute IS-240): **Wanted**.
+5. **The DSR route reproduces the Glover-Rowe limits exactly (derived).** Glover's fig. 4-12 and Rowe's parameter
+   are one quantity at one frequency (eq. 2), so the ductility thresholds map onto it with no fitted number: 5 cm
+   gives 183 kPa and 3 cm 584 kPa, which are the 180 and 600 kPa "onset of block cracking" and "significant
+   cracking" limits the later literature uses (MassDOT HPOL report; Asphalt Institute; second-hand here). Check 1
+   below.
+6. **Thermal fatigue (Shahin & McCullough) is the right shape but is not calibrated.** Its daily stress (ch. 7)
+   assumes full restraint, an infinite beam and stress gone by each day's end, and peaks at the daily minimum.
+   Damage D = sum n_ij / N_ij over strain and stiffness groups (eq. 9.5), N = A (1/eps)^B (eq. 9.4), with A and B
+   given at two stiffnesses and interpolated in log: **"estimated to fit one data point"** (Ontario Test Road 1,
+   supplier 2, year 8, p. 123) because the constant-strain fatigue test "be performed in the future"; it turns a
+   probability of failure into cracked area, and area into length with a 5 ft "area of influence" that is an
+   assumption (p. 102). It found the Ontario roads' temperature cracking was "mainly thermal-fatigue cracking"
+   (p. 141). **Proposed: not a driver.** Its frame (daily cycles, Miner, ageing raising the stiffness) is what a
+   sourced model would look like, and T3's daily stress already gives the cycles; what is missing is a measured
+   fatigue law of the aged mix under one slow cycle a day (Gap).
+7. **Model 2's gap statement holds for a lane, not for a lot (derived).** Model 2 found no longitudinal thermal
+   crack inside a 3.65 m lane because the middle of a strip of width W carries at most (W/2)(C/h + rho g tan phi) of
+   friction-built stress, under sigma_t when W < 2 Xc (2 Xc = 5.4 m). A parking lot paved edge to edge is wider than
+   2 Xc in both directions, so the same rule halves it both ways and makes rectangles: **in a lot, Model 2 itself
+   predicts a block pattern** (Bohn: domains halved one at a time, junctions at 90 deg). But with Model 2's strength
+   it comes only in cold winters, and the blocks are too big (eq. 5).
+
+### Equations of the proposal
+
+1. **Glover-Rowe parameter** (NCHRP 871 p. 24, citing Rowe et al. 2014): GR = abs(G\*) cos^2(delta) / sin(delta), at
+   15 C and 0.005 rad/s. With G' = abs(G\*) cos delta and G'' = abs(G\*) sin delta, GR = G'^2 / G'' (identity).
+2. **Ductility from the DSR function** (Glover et al. 2005, fig. 4-12; unmodified binders, ductility under 10 cm):
+   ductility (cm, 15 C, 1 cm/min) = 0.23 [G'/(eta'/G')]^-0.44, the function in MPa/s at 15 C and 0.005 rad/s
+   (measured at 44.7 C and 10 rad/s and shifted). Since eta' = G''/omega, G'/(eta'/G') = omega G'^2 / G'' = omega GR
+   (derived): at omega = 0.005 rad/s, GR = 200 x the DSR function.
+3. **Onset criterion** (field: Kandhal via eq. 2): block cracking starts when the surface binder's ductility falls to
+   5 cm, GR = 183 kPa (DSR function 9.1 x 10^-4 MPa/s); significant cracking at 3 cm, GR = 584 kPa (2.9 x 10^-3
+   MPa/s, Glover's 0.003 MPa/s failure limit, which is 2.96 cm and 600 kPa). Where the binder is modified, eq. 2 does
+   not hold (Glover, abstract).
+4. **Where a pattern can form** (Model 2 eq. 6, applied in plan in both directions, derived): a domain of width L
+   between free edges or existing cracks can crack across its middle only if L >= 2 Xc and the restrained stress
+   reaches the strength. Lane (W = 3.65 m < 5.4 m): transverse cracks only. Lot: both directions, blocks of mean
+   side 1.35-1.5 Xc (Model 2 check 6; Li and Marasteanu).
+5. **The size that comes out, against the manual (derived).** Xc is proportional to the strength (Xc/sigma_t =
+   1.185 m/MPa for the default build-up, T1). Blocks: (1.35 x 2.69)^2 = 13 m2 to (1.5 x 3.46)^2 = 27 m2 for
+   sigma_t 2.27 or 2.92 MPa, **above the manual's 0.1-10 m2**. To land in the manual's range the layer would have
+   to crack at 2.0 MPa (10 m2), 0.63 MPa (1 m2) or 0.20 MPa (0.1 m2): well below the mix's TSRST strength. That is
+   what an aged, fatigued surface would do, but no source in hand gives the strength after N daily cycles, nor says
+   the cracks run the full layer (a thinner cracked skin would shrink Xc too, through a different restraint than
+   the base's friction). **Size: Gap.**
+
+### Inputs, and where they come from
+
+| Input | Value proposed (source) | Arrives from |
+|---|---|---|
+| Binder log abs(G\*)(z, year), 64 C, 10 rad/s | `BinderAgeing.log_g()` | T2, built |
+| **Binder GR(z, year) at 15 C, 0.005 rad/s** (or the DSR function) | From T2's log abs(G\*) by NCHRP 871's correlation (App. D, **Wanted**), or from a master curve T2 doesn't have | **New shared quantity, proposed owner T2** (binder rheology stays in one file); agreed in the hub first |
+| Pavement temperature T(z, hour) | `PavementTemperature` | T2, built (for the daily cycles if a fatigue law is found) |
+| Thermal stress sigma(z, t), daily | Model 2 eqs. 1-4 (Soules recursion) | T3, planned: **reused, not re-derived** |
+| Strength sigma_t | TSRST 2.92 MPa (zack's decision for T3) | T3, one owner |
+| Slip length Xc | `AsphaltSimState.slip_length()` | T1, built |
+| **Paved domain**: free edges, lane width, paving joints | `AsphaltSim` road layout (lanes) for roads; the lot's paved extent for lots (`LotGenerator`) | Road layout, built for roads; **new input for lots** (agreed in the hub) |
+| Traffic | Not used: "aggravated by low traffic" has no quantity behind it in any source in hand | (T4) |
+
+### What it drives (once the gaps close)
+
+- **Plan:** a rectangular crack network over the paved area whose surface binder has passed the onset criterion,
+  laid by Model 2's halving in both directions (90 deg junctions, Bohn); in a lane, nothing beyond Model 2's
+  transverse cracks. Block size: gap.
+- **Section:** cracks from the surface down; depth: gap.
+- **Distress map:** ACP 2, area by severity; all low severity until widths have a source (the same gap as T3's).
+
+### Checks (the Python run, next step)
+
+1. Eq. 2 and 3 against the published limits: 5 / 3 cm give 183 / 584 kPa (180 / 600 quoted); 0.003 MPa/s gives
+   2.96 cm. **Done by hand above: passes.**
+2. With the App. D correlation (once filed): the year the surface reaches 183 and 584 kPa in Burlington and in
+   Concord (T2 normals). Expected direction: Concord first (hotter, T2's surface log abs(G\*) 1.97 against 1.75 at
+   5 years). Against FHWA-HRT-16-084: non-freeze low-traffic sections show substantial durability distress by 15
+   years, freeze ones near none (pooled measure: a loose check).
+3. Against fig. 163: on trafficked roads, block cracking at 15-25 years is near zero on about 92 % of sections.
+   **This is a tension to watch:** a criterion driven only by the binder would crack every road of a given climate
+   and age alike; the sources say low traffic aggravates it, without a quantity.
+4. Model 2's halving run in 2D on a 50 x 40 m lot (the asphalt test lot's size) and on a 3.65 m lane: blocks in the
+   lot, transverse cracks only in the lane; block area against 0.1-10 m2 (expected to fail on size, eq. 5).
+5. Shahin & McCullough's damage sum with their constants (Table 10.1) on T3's daily stresses, as a cross-check of
+   timing only, labelled uncalibrated.
+
+### Not in it, and gaps
+
+- **The link from T2 to the criterion: Wanted.** NCHRP 871 Appendix D (web-only, onlinepubs.trb.org: blocked) holds
+  the GR against log abs(G\*) at 64 C correlation the report describes. Without it, the GR needs the binder's master
+  curve at 15 C (Christensen-Anderson or similar) and its aging, which T2's model does not give. A loose stand-in
+  exists (Glover ch. 6: at 0.003 MPa/s the 60 C viscosity is about 300,000 poise, range 80,000-600,000): too loose
+  to propose.
+- **Block size: Gap** (eq. 5). Wanted: a field study of block size against layer thickness, age or base, or a
+  strength-after-cycling law for aged mix.
+- **Crack depth: Gap.** Nothing found on how deep block cracks run (top-down studies found are for load-related
+  longitudinal cracks).
+- **Amount against age, and severity: Gap.** LTPP yearly ACP 2 areas by severity (InfoPave, blocked) would give it;
+  the University of Mississippi dissertation that fits block cracking regressions to LTPP (egrove.olemiss.edu,
+  blocked) may hold one.
+- **Low traffic as an aggravator: Gap.** Stated in Table 3 and in airfield and state PCI manuals (search summaries
+  only), never quantified; why (traffic kneading closing microcracks is the usual claim) found in no source.
+- **Permanent shrinkage** (binder absorbed into porous aggregate, loss of air voids; Jones 1968, Tuckett 1970, AAPT,
+  paywalled; Arizona's wide warm-climate cracks): named as a mechanism by FHWA-HRT-16-084 and FHWA-AZ-14-606, never
+  quantified. Out until sourced.
+- **Paving joints in lots** (a paver lane is about 3-4 m wide): likely weak planes that would set one direction of
+  the blocks; the same gap as Model 2's centreline joint.
+- **Binder modification:** eq. 2 is for unmodified binders only.
+
+**Wanted (blocked from this session; zack to file in References/Asphalt if he can get them):**
+1. NCHRP Report 871 Appendix D, "Evaluation of Different Chemical and Rheological Aging Index Properties" (trb.org,
+   search "NCHRP Research Report 871"), as `nchrp_871_appendix_d_aging_index_properties.pdf`: **closes the timing
+   link.**
+2. AAPTP Project 06-01 final report (Dec. 2010), "A Laboratory and Field Investigation to Develop Test Procedures for
+   Predicting Non-Load Associated Cracking of Airfield HMA Pavements",
+   www.eng.auburn.edu/research/centers/ncat/files/aaptp/Report.Final.06-01.pdf, as
+   `aaptp_2010_06-01_non_load_cracking_airfield.pdf`: block cracking on low-traffic airfield pavements against
+   binder properties, the field basis of the 180 / 600 kPa limits and of delta Tc.
+3. Asphalt Institute IS-240, "State-of-the-Knowledge: Use of the Delta Tc Parameter"
+   (www.asphaltinstitute.org/wp-content/uploads/AI_IS240_DeltaTC.pdf), as `ai_is240_delta_tc.pdf`.
+4. The PAVER Asphalt Surfaced Airfields Distress Identification Manual (FAA,
+   www.faa.gov/documentLibrary/media/Advisory_Circular/Asphalt-Surfaced-Airfields-Distress-Manual.pdf), and ASTM
+   D6433 if available (roads and parking lots PCI; paywalled): block cracking defined over areas not loaded.
+5. Later, paywalled: Kandhal 1977 (ASTM STP 628), Anderson, King, Hanson and Blankenship 2011 (J. AAPT 80), Rowe 2011.
+
 ## Next steps
 
 The roadmap (`docs/ASPHALT_ROADMAP.md`) is the tracker; this list is kept short.
