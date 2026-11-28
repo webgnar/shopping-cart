@@ -630,5 +630,80 @@ func _loads_checks() -> void:
 		and sim.wander == 0.254,
 		"Va %.1f %%, Vbe %.1f %%, base %.0f MPa, water table %.2f m, %d ESAL/yr, wander %.3f m" % [b.surface().air_voids,
 		b.surface().effective_binder, b.base().resilient_modulus / 1e6, b.water_table, sim.esals_per_year, sim.wander])
+
+	# Step 2a: the mix modulus (Mn/DOT 97-06 Table 5.1 fit, loads_chain.py): 13.45 / 7.97 / 2.32 / 0.72 GPa at
+	# -18 / 1 / 25 / 40 C, 0.1 s (measured 13.5 / 7.1 / 2.4 / 0.74); stiffer with ageing (AMAC, c 0.54).
+	var mods := []
+	for t in [-18.0, 1.0, 25.0, 40.0]:
+		mods.append(MixModulus.modulus(t) / 1e6)
+	_check("mix modulus follows its fit", absf(mods[0] - 13454) < 2 and absf(mods[1] - 7970) < 2 and absf(mods[2] - 2321) < 2
+		and absf(mods[3] - 724) < 2 and MixModulus.modulus(25.0, MixModulus.ageing_shift(1.0)) > MixModulus.modulus(25.0)
+		and is_equal_approx(MixModulus.ageing_shift(1.0), 0.54),
+		"%.0f / %.0f / %.0f / %.0f MPa at -18 / 1 / 25 / 40 C; aged by 1 log unit at 25 C: %.0f MPa" % [mods[0], mods[1],
+		mods[2], mods[3], MixModulus.modulus(25.0, 0.54) / 1e6])
+
+	# Step 2b: layered elastic. One layer against Boussinesq's closed form on the axis (Pan Table 1.1 integrated over
+	# the circle, derived): eps_z = -(1 + nu) q / E (1 - 2 nu + 2 nu z / sqrt(a^2 + z^2) - z^3 / (a^2 + z^2)^1.5).
+	var q := 827.4e3
+	var a := 0.0877
+	var hs := LayeredElastic.new(PackedFloat64Array([0.0]), PackedFloat64Array([0.05, 0.1, 0.3]))
+	var e1 := hs.strains(PackedFloat64Array(), PackedFloat64Array([100e6]), PackedFloat64Array([0.35]), q, a)
+	var worst := 0.0
+	for k in 3:
+		var z: float = [0.05, 0.1, 0.3][k]
+		var bz := -(1.35) * q / 100e6 * (1.0 - 0.7 + 0.7 * z / sqrt(a * a + z * z) - pow(z, 3) / pow(a * a + z * z, 1.5))
+		worst = maxf(worst, absf(e1[k][0] / bz - 1.0))
+	_check("layered elastic: one layer is Boussinesq", worst < 0.002, "worst %.3f %% on the axis at 50, 100, 300 mm" % (worst * 100.0))
+	# Six layers (the default road's July structure, year 10) against the reference solver of loads_chain.py.
+	var radii := PackedFloat64Array([0.0, 0.1, 0.1525, 0.3, 0.6])
+	var depths := PackedFloat64Array([0.0, 0.2 * a, 1.5 * 0.0254, 3.0 * 0.0254 - 1e-6, 7.0 * 0.0254 + 1e-6, 26.1 * 0.0254])
+	var le := LayeredElastic.new(radii, depths)
+	var t0 := Time.get_ticks_usec()
+	var res := le.strains(PackedFloat64Array([0.0127, 0.0127, 0.0254, 0.0254, 0.1016]),
+		PackedFloat64Array([4411e6, 3471e6, 3110e6, 2983e6, 275.79e6, 2555.0 * pow(9.0, 0.64) * 6894.757]),
+		PackedFloat64Array([0.35, 0.35, 0.35, 0.35, 0.35, 0.35]), q, a)
+	var ms := (Time.get_ticks_usec() - t0) / 1000.0
+	var ref := [   # microstrain: eps_zz then eps_rr (eps_tt equals eps_rr at r = 0)
+		[[227.871, 175.392, 98.242, 17.049, -3.08], [-320.124, -75.394, -5.532, 43.454, 25.366]],
+		[[13.485, 94.434, 61.86, 13.291, -0.682], [-138.345, -104.602, -26.537, 18.4, 14.054]],
+		[[-143.058, -23.81, 9.624, 7.062, 1.978], [29.441, -32.713, -28.471, -7.743, 0.949]],
+		[[-418.404, -202.851, -85.296, -4.157, 6.775], [343.767, 79.943, -33.002, -55.759, -23.07]],
+		[[-1049.902, -812.715, -608.283, -225.941, -18.446], [391.523, 240.333, 120.95, -49.583, -61.62]],
+		[[-190.12, -183.234, -174.614, -138.508, -61.65], [70.644, 66.238, 60.778, 38.67, -2.195]]]
+	var worst6 := 0.0
+	for d in 6:
+		var peak := 0.0
+		for v in ref[d][0] + ref[d][1]:
+			peak = maxf(peak, absf(v))
+		for j in 5:
+			worst6 = maxf(worst6, absf(res[d][j] * 1e6 - ref[d][0][j]) / peak)
+			worst6 = maxf(worst6, absf(res[d][5 + j] * 1e6 - ref[d][1][j]) / peak)
+	_check("layered elastic matches the reference", worst6 < 0.01,
+		"worst %.2f %% of each depth's peak (surface against the reference at 0.1 mm); bottom of the asphalt eps_rr %.0f ue under a tire; %.0f ms" % [worst6 * 100.0, res[3][5] * 1e6, ms])
+
+	# Steps 3-4: the default road against loads_chain.py (c 0.54, 0.05 m grid): DI 1.05e-5 / 5.22e-5 / 1.04e-4 /
+	# 2.06e-4 and ruts 2.20 / 3.50 / 4.19 / 4.94 mm at 1 / 5 / 10 / 20 years; year 20 asphalt 0.76, base 0.74,
+	# subgrade 3.43 mm. The game takes the surface itself where the check used 0.05 a (top sublayer only).
+	var btv: SiteClimate = load("res://assets/asphalt/climates/burlington_vt.tres")
+	var t1 := Time.get_ticks_msec()
+	var loads := PavementLoads.new(b, btv, BinderAgeing.for_layer(btv, b.surface(), 40))
+	var solve_ms := Time.get_ticks_msec() - t1
+	var want := { 1: [1.046e-5, 2.199], 5: [5.216e-5, 3.505], 10: [1.0393e-4, 4.186], 20: [2.0644e-4, 4.937] }
+	var rows := []
+	var close := true
+	for yr: int in want:
+		var st := loads.at(yr)
+		var ruts: Array = []
+		var peak := 0.0
+		var at_peak := {}
+		for j in st.ac.size():
+			var tot: float = st.ac[j] + st.base[j] + st.sg[j]
+			if tot > peak:
+				peak = tot
+				at_peak = { ac = st.ac[j], base = st.base[j], sg = st.sg[j] }
+		close = close and absf(st.damage / want[yr][0] - 1.0) < 0.03 and absf(peak * 1000.0 / want[yr][1] - 1.0) < 0.03
+		rows.append("%d yr: DI %.3f e-4, rut %.2f mm (%.2f / %.2f / %.2f)" % [yr, st.damage * 1e4, peak * 1000.0, at_peak.ac * 1000.0,
+			at_peak.base * 1000.0, at_peak.sg * 1000.0])
+	_check("loads match the chain", close, "; ".join(rows) + "; strains in %d ms" % solve_ms)
 	sim.free()
 
