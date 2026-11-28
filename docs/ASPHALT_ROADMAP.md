@@ -495,4 +495,5 @@ codes it. T4 adds traffic, wander and rut depth to the shared quantities table o
 | Nov 27 2026 | T4 | Sources read and filed; Model 3 (fatigue and rutting) written up for review | 4bf704e |
 | Nov 28 2026 | T4 | NCHRP 1-37A Part 3 ch. 3 filed and read; Model 3 revised | 96dff6d |
 | Nov 28 2026 | T4 | Layered elastic source (Pan 2007) filed; zack's decisions recorded | 6874292 |
-| Nov 28 2026 | T4 | Chain checked in Python; LTPP thickness spread filed | this commit |
+| Nov 28 2026 | T4 | Chain checked in Python; LTPP thickness spread filed | e4eb899 |
+| Nov 28 2026 | T4 | zack's review of the check: deep-subgrade fix accepted; verdict waits for LTPP; block cracking noted as the likely warm-lot cracking (no model) | this commit |

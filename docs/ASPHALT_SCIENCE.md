@@ -1122,6 +1122,17 @@ what the game shows. Points for zack:
   extrapolation, and the Hirsch maximum;
 - the deep-subgrade replacement.
 
+**zack's review (Nov 28):** the deep-subgrade replacement accepted; the "light lots don't alligator-crack"
+verdict to be revisited against the LTPP section when InfoPave is back. zack sees severe cracking in warm-climate
+parking lots: by FHWA-HRT-16-084 Table 3 that is most likely **block cracking**, "caused by the permanent shrinking
+and hardening of the asphalt due to age" (material primary, load not a cause) and "aggravated by low-traffic
+volume", rectangles of 0.1-10 m2 (LTPP ACP 2); no cold needed. It has no sourced model yet (Model 2 lists it as a
+gap); it belongs with ageing and shrinkage, not loads. Alligator cracking in real lots sits where trucks drive or
+park (aisles, docks, dumpster pads: c620 Table 6's "heavily loaded areas"), and where water softens the base and
+subgrade (c620: "drainage problems are also a major cause of pavement failures"). Model 3 leaves out both
+aggravators: seasonal moisture in the unbound layers, and slow or standing trucks (longer load pulses make the
+asphalt softer: at 25 C the mix is 2.3 GPa at 0.1 s and 1.4 GPa at 1 s).
+
 **Weakest point first: the spread is now sourced.** FHWA-RD-03-041 (2002), "Evaluation and Analysis of LTPP Pavement
 Layer Thickness Data" (`fhwa_2002_rd-03-041_ltpp_layer_thickness.pdf`, filed this thread from ROSAP), Table 25:
 within-section asphalt surface thickness from cores, mean COV 9.76 % (SD 5.44 mm, 506 GPS layers; SPS 10.21 %);
