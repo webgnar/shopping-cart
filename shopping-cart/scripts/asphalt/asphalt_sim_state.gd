@@ -34,6 +34,12 @@ const SEAL_PROUD := 0.0015  ## m the overbanded crack sealant stands above the r
 @export var wheel_paths := PackedFloat32Array([2.11, 4.25, 5.75, 7.89])  ## m: centre of each wheel path
 @export var wheel_path_width := 0.35                    ## m: spread of the wheel load either side of a path
 
+@export_group("Traffic")
+## Loads (T4, PavementLoads): each ESAL is one pass of the 80 kN dual-tire standard axle. 500 a year: c620 Table 5's
+## lightest row (10,000 ESALs) over an assumed 20-year life (an assumption, zack Nov 28).
+@export var esals_per_year := 500.0
+@export var wander := 0.254                             ## m: standard deviation of the trucks' lateral wander (MEPDG 10 in)
+
 @export_group("Pavement and conditions")
 @export_range(0.3, 1.5, 0.05) var structure := 1.0     ## thickness and build quality (0.5 = thin or poorly compacted)
 @export_range(0.0, 2.0, 0.05) var traffic := 1.0       ## heavy traffic load

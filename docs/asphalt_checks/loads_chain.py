@@ -224,6 +224,7 @@ T51 = {-18: ([12062, 13372, 15145], [13641, 14000, 9662, 11683, 12186]),
        25:  ([2193, 2441, 2614],    [1366, 1483, 1372, 1393, 1389]),
        40:  ([703, 800, 717],       [366, 338, 345, 345, 345])}
 TREF = 25.0
+AMAC_C = 1.71   # NCHRP 973 Level 2; T3 fitted 0.54 at low temperature (Model 2, R1): the game uses 0.54 (one owner)
 def sigmoid(X, d, al, be, ga, a1, a2):
     t, T = X
     ltr = np.log10(t) - (a1*(T - TREF) + a2*(T - TREF)**2)
@@ -331,7 +332,7 @@ class Road:
     def structure(self, yr, m, qi):
         layers, Es = [], []
         for k, h in enumerate(self.hs):
-            E = mix_E(self.mixp, self.Tq[k][m][qi], 0.1, 1.71*self.dlg[k](yr))
+            E = mix_E(self.mixp, self.Tq[k][m][qi], 0.1, AMAC_C*self.dlg[k](yr))
             layers.append((h*IN, E, self.nu)); Es.append(E)
         layers.append((self.base*IN, self.Ebase, self.nu)); layers.append((None, self.Esub, self.nu))
         return Structure(layers), Es

@@ -460,6 +460,7 @@ func _run() -> void:
 		and map.survey != null and not map.survey.areas.is_empty(), "%d areas, %d crack lines" % [map.survey.areas.size(), map.survey.lines.size()])
 
 	_binder_ageing_checks()
+	_loads_checks()
 
 	print("\n%s: %d failure(s)" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)
@@ -615,3 +616,19 @@ func _binder_ageing_checks() -> void:
 		% [cc.albedo(0), cc.albedo(1), cc.albedo(3), cc.albedo(5), cc.albedo(10), aged[btv].albedo(5)])
 	_check("a hotter climate ages the binder faster", hotter, "Concord %.2f against Burlington %.2f at the surface, 10 yr"
 		% [aged[ccr].log_g(0.0, 10), aged[btv].log_g(0.0, 10)])
+
+
+## T4 loads: fatigue and rutting (docs/ASPHALT_ROADMAP.md, ASPHALT_SCIENCE.md Model 3). Targets from
+## docs/asphalt_checks/loads_chain.py and loads_fast.py.
+func _loads_checks() -> void:
+	var b: PavementBuildup = load("res://assets/asphalt/buildups/c620_table3b_cbr9.tres")
+	var sim := AsphaltSim.new()
+	# Step 1: the new inputs, as Model 3 sets them.
+	_check("the build-up carries the load inputs", b.surface().air_voids == 3.2 and b.surface().effective_binder == 12.1
+		and b.base().resilient_modulus == 275790000.0 and b.base().poisson == 0.35 and b.subgrade_poisson == 0.35
+		and b.subgrade_fine_grained and absf(b.water_table - 3.048) < 1e-9 and sim.esals_per_year == 500.0
+		and sim.wander == 0.254,
+		"Va %.1f %%, Vbe %.1f %%, base %.0f MPa, water table %.2f m, %d ESAL/yr, wander %.3f m" % [b.surface().air_voids,
+		b.surface().effective_binder, b.base().resilient_modulus / 1e6, b.water_table, sim.esals_per_year, sim.wander])
+	sim.free()
+

@@ -8,6 +8,9 @@ extends Resource
 @export_multiline var source := ""
 @export var layers: Array[PavementLayer] = []   ## top to bottom
 @export var subgrade_cbr := 0.0                 ## California Bearing Ratio of the subgrade (c620: good 9, moderate 6)
+@export var subgrade_poisson := 0.0             ## Poisson's ratio of the subgrade (T4)
+@export var subgrade_fine_grained := true       ## fine-grained soil (MEPDG rutting ks1 1.35) or granular (1.673) (T4)
+@export var water_table := 0.0                  ## m: depth of the groundwater table below the surface (unbound water content, T4)
 
 const PSI := 6894.757                           ## Pa
 const PCI := 271447.1                           ## Pa/m (psi per inch)

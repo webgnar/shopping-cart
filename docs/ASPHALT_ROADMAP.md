@@ -395,10 +395,12 @@ appear only on the distress map's second axis.
 | Albedo | - (0 to 1) | T2 | T0 plan | `BinderAgeing.albedo()`, `AsphaltSim.albedo()` | Built (drawn flat; composition in 6b) |
 | Slip length Xc | m | T1 | T3 | `AsphaltSimState.slip_length()` | Built |
 | Westergaard radius (wheel spread) | m | T1 | T4 | `AsphaltSimState.wheel_spread()` | Built; replaced in T4 |
-| Mixture modulus (from binder stiffness; AMAC gives no strength, see T3) | Pa | T3/T4, via AMAC | T3, T4 | not decided | T3 |
-| Traffic: ESALs per year, lateral wander | -, m | Input | T4 | not decided | T4 |
+| Mixture modulus (from binder stiffness; AMAC gives no strength, see T3) | Pa | T4 codes it (zack: code now, Nov 28): the Mn/DOT 97-06 AC-20 warm curve with Model 2's AMAC shift, c = 0.54 (T3's fit) | T4 (T3 may use the shift) | `MixModulus` | T4 step 2 |
+| Traffic: ESALs per year, lateral wander | -, m | Input | T4 | `AsphaltSim.esals_per_year` (500, assumption), `wander` (0.254, MOP) | Built (T4 step 1) |
+| Poisson's ratio of every layer; base resilient modulus; subgrade Poisson, soil class, water table | -, Pa, -, -, m | Input (build-up) | T4 | `PavementLayer.poisson`, `resilient_modulus`; `PavementBuildup.subgrade_poisson`, `subgrade_fine_grained`, `water_table` | Built (T4 step 1; zack: code now, Nov 28) |
+| Mix volumetrics Va, Vbe | % | Input (asphalt layer) | T4 | `PavementLayer.air_voids`, `effective_binder` | Built (T4 step 1) |
 | Cracks: path, type, width, depth | m | T3, T4 | T5, T6, T0 | `AsphaltSim.cracks` | Built (geometry); widths and depths still placeholders |
-| Rut depth across the road | m | T4 | T0, T6 | not decided | T4 |
+| Rut depth across the road, by layer; alligator area per wheel path | m, m2 | T4 | T0, T5, T6 | `PavementLoads` (via `AsphaltSim`) | T4 steps 3-5 |
 | Potholes: position, size, depth | m | T5 | T6, T0 | `AsphaltSim` | Placeholder |
 | Repairs: patches, seals, overlays | m, year | T6 | T1, T2 (overlay), T0 | `asphalt_sim_repairs.gd` | Placeholder |
 
