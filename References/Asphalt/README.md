@@ -189,6 +189,29 @@ in this folder with the file names below.
   Design" (2004) ch. 2; NCHRP 1-37A Part 2 ch. 2 and Appendix UU; AASHTO MEPDG Manual of Practice 2015 or 2020;
   FHWA-RD-03-094 (LTPP traffic, phase 2), www.fhwa.dot.gov/pavement/ltpp/03094/03094.pdf (FHWA server erroring).
 
+## Water and potholes (T5)
+- `ltrc_2020_621_seasonal_base_subgrade_eicm.pdf`: Gaspard, Zhang, Gautreau, Abu-Farsakh, Zapata, Martinez, "Assessment of
+  Environmental, Seasonal, and Regional Variations in Pavement Base and Subgrade Properties", Louisiana Transportation
+  Research Center Final Report 621, FHWA/LA.18/621 (2020). https://rosap.ntl.bts.gov/view/dot/56242. EICM chapter
+  (pp. 5-27): the unbound-layer equations restated (eqs. 1-46), incl. the moisture-modulus model (eq. 35, Table 3),
+  frozen modulus, thaw reduction factor (Tables 4-5), recovery, Fenv. Notes: docs/ASPHALT_SCIENCE.md, Model 5.
+- `fhwa_2006_hrt-04-079_ltpp_smp_seasonal_moduli.pdf`: Richter, "Seasonal Variations in the Moduli of Unbound Pavement
+  Layers", FHWA-HRT-04-079 (2006). LTPP Seasonal Monitoring Program: size of seasonal variation (non-frozen), EICM
+  moisture accuracy by version, moisture often not the main driver (ch. 7).
+- `mndot_2000-35_mnroad_seasonal_moduli.pdf`: Ovik, Birgisson, Newcomb, "Characterizing Seasonal Variations in Pavement
+  Material Properties for Use in a Mechanistic-Empirical Design Procedure", Mn/DOT MN/RC-2000-35 (2000).
+  https://rosap.ntl.bts.gov/view/dot/14706. Scanned. Freezing and thawing indices (eqs. 3.4-3.5, p. 63); five seasons
+  (Table 3.9); MnROAD base factors by season (Table 4.15), subgrade moduli (Table 4.27).
+- `fhwa_2020_hrt-20-006_smp_moisture_fatigue_cracking.pdf`: Masud & Haider, "Use of LTPP SMP Data to Quantify Moisture
+  Impacts on Fatigue Cracking in Flexible Pavements", FHWA-HRT-20-006 (2020). Base moisture against cracking on four
+  SMP sections (36-0801, 83-1801 wet-freeze; 16-1010, 30-0114 dry-freeze). Its eq. 1 prints a = +0.3123 (misprint).
+- `fhwa_1992_sa-92-008_drainable_pavement_systems.pdf`: FHWA Demonstration Project 87, "Drainable Pavement Systems,
+  Participant Notebook", FHWA-SA-92-008 (1992). https://www.fhwa.dot.gov/pavement/pubs/013226.pdf. Crack infiltration
+  (pp. 26-29: I_c = 2.4 ft3/day/ft), time to drain (pp. 55-58, chart).
+- Also used: FHWA-HRT-16-084 (filed for T3), ch. 6 (SPS-8 fatigue) and fig. 167 (potholes on LTPP).
+- Wanted (blocked or sold): NCHRP 1-37A Part 2 ch. 3 and Appendix DD (trb.org); HDM-III vol. 1, Watanatada et al. 1987
+  (ssatp.org); HDM-4 vol. 6, Morosiuk, Riley & Odoki 2004 (PIARC); NCHRP 1-40D report (EICM).
+
 ## Crack spacing in pavements
 - `chen_2022_transverse_crack_spacing_semi_rigid_base.pdf`: Chen, Li, Zhao et al., "Investigation of transverse
   crack spacing in an asphalt pavement with a semi-rigid base", Scientific Reports 12, 18079 (2022).
