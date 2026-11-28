@@ -35,6 +35,8 @@ CLASSES = mix.size_classes()
 R_SEAM = 22.0       # mm: corner patch half-size and strip half-width. A stone reaching further is redrawn: 4.5 % of
                     # the 16-19 mm class (1 % of the aggregate) and 0.5 % of the 12.5-16 mm class, the most elongated
 R = R_SEAM
+ROUNDS = 8          # each size class goes in this many rounds over every part, so strips and interiors grow together
+                    # (one round per class left a light line on the seams and dark ones 21 mm off them, +-4 points)
 
 
 # ---------------------------------------------------------------- packing a region against fixed stones
@@ -127,7 +129,7 @@ def clear(A, r, c, others):
     return Near(others).clear(A, r, c)
 
 
-def pack_region(seed, box, region, area, fixed, ci):
+def pack_region(seed, box, region, area, fixed, ci, frac=1.0):
     """Stones of size class `ci` with centres where region(xy) is true (`area` mm2 of plan), against `fixed` stones
     (world coords: neighbouring parts and this part's larger classes). Classes go largest first across the whole
     set, as in one packing: packing a part to the end before its neighbour left the later part's large stones no
@@ -136,8 +138,8 @@ def pack_region(seed, box, region, area, fixed, ci):
     space = Space(*box, region)
     for o in fixed:
         space.mark(o.v, o.n, o.faces, o.cls)
-    target = mix.V_AGG * CLASSES[ci][3] * area * DEPTH
-    got = space.class_volume(ci)              # what neighbouring parts already put here
+    target = frac * mix.V_AGG * CLASSES[ci][3] * area * DEPTH   # this round's share of the class, cumulative
+    got = space.class_volume(ci)              # what neighbouring parts and earlier rounds already put here
     out = []
     near_fixed, near_out = Near(fixed), Near([])
     lo, hi = CLASSES[ci][0], CLASSES[ci][1]
@@ -273,14 +275,14 @@ def tile_fixed(code, P, H, V):
 
 def job(args):
     """One part, one size class (or the roller when ci is None)."""
-    kind, key, ci, seed, own, nb = args
+    kind, key, ci, seed, own, nb, frac = args
     box = {"P": (-2 * R, -2 * R, 2 * R, 2 * R), "H": (-R, -2 * R, TILE + R, 2 * R),
            "V": (-2 * R, -R, 2 * R, TILE + R), "T": (-R, -R, TILE + R, TILE + R)}[kind]
     region = {"P": PATCH_REGION, "H": H_REGION, "V": V_REGION, "T": T_REGION}[kind]
     area = {"P": (2 * R) ** 2, "H": (TILE - 2 * R) * 2 * R, "V": (TILE - 2 * R) * 2 * R, "T": (TILE - 2 * R) ** 2}[kind]
     if ci is None:
         return kind, key, press(own, nb)
-    return kind, key, own + pack_region(seed, box, region, area, nb + own, ci)
+    return kind, key, own + pack_region(seed, box, region, area, nb + own, ci, frac)
 
 
 # ---------------------------------------------------------------- assembly and checks
@@ -352,16 +354,20 @@ if __name__ == "__main__":
     P = {0: [], 1: []}; H = {k: [] for k in keys}; V = {k: [] for k in keys}; tiles = {c: [] for c in codes}
     stores = {"P": P, "H": H, "V": V, "T": tiles}
     with Pool(4) as pool:
-        for ci in list(range(len(CLASSES))) + [None]:          # largest class first everywhere; then the roller
+        steps = [(ci, r) for ci in range(len(CLASSES)) for r in range(1, ROUNDS + 1)] + [(None, 1)]
+        for ci, rnd_i in steps:    # largest class first everywhere, each in ROUNDS rounds over every part; then the roller
+            frac = rnd_i / ROUNDS
             stages = [("P", list(P), lambda k: patch_nb(k, P, H, V, tiles)),
                       ("H", keys, lambda k: h_nb(*k, P, H, V, tiles)),
                       ("V", keys, lambda k: v_nb(*k, P, H, V, tiles)),
                       ("T", codes, lambda k: tile_fixed(k, P, H, V))]
             for si, (kind, ks, nb) in enumerate(stages):
-                args = [(kind, k, ci, 1000 * (ci if ci is not None else 9) + 100 * si + i, stores[kind][k], nb(k))
-                        for i, k in enumerate(ks)]
+                args = [(kind, k, ci, 100000 * (ci if ci is not None else 9) + 1000 * rnd_i + 100 * si + i,
+                         stores[kind][k], nb(k), frac) for i, k in enumerate(ks)]
                 for kind_, k, st in pool.map(job, args):
                     stores[kind_][k] = st
+            if ci is not None and rnd_i < ROUNDS:
+                continue
             print("  %s: %d stones so far (%.0f s)" % ("class %.2f-%.2f mm" % CLASSES[ci][:2] if ci is not None else "roller",
                   sum(len(x) for st in stores.values() for x in st.values()), time.time() - t0))
     print("  2 corner patches %d, 8 strips %d, 16 interiors %d stones" % (sum(len(x) for x in P.values()),
