@@ -106,7 +106,8 @@ func _set_stones(m: ShaderMaterial) -> void:
 	var key := "%d %.3f %s" % [sim.seed, sim.surface_born, sim.size]
 	if key != _corners_key:
 		_corners_key = key
-		_corners = ImageTexture.create_from_image(stone_tiles.corner_colours(hash(key), sim.size))
+		_corners = ImageTexture.create_from_image(stone_tiles.corner_colours(
+			StoneTileSet.surface_seed(sim.seed, sim.surface_born, sim.size), sim.size))
 	m.set_shader_parameter("stone_atlas", stone_tiles.atlas)
 	m.set_shader_parameter("stone_corners", _corners)
 	m.set_shader_parameter("stone_tile_m", stone_tiles.tile_mm / 1000.0)

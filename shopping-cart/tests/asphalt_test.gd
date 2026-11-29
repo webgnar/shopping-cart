@@ -409,6 +409,7 @@ func _run() -> void:
 	var view := lab.get_node("Panel/Scroll/Box/PlayRow/View") as OptionButton
 	view.select(5)
 	view.item_selected.emit(5)
+	_stone_section_check(lab, lsim)
 	var section: CrossSectionCanvas = lab.get_node("Stage/SectionView")
 	lsim.placeholders = true   # the drawings are checked on the placeholder road, which has distresses to draw
 	lsim.reset()
@@ -648,6 +649,82 @@ func _stone_plan_check(lab: Control, lsim: AsphaltSim) -> void:
 		detail = "%.0f px/m, worn %.2f mm for albedo %.3f (tiles' mean %.3f), %d x %d corners, %.1f %% colour 1" % [cv.px_per_m, depth, lsim.albedo(),
 			set.albedo_at(depth), corners.get_width(), corners.get_height(), 100.0 * ones_share]
 	_check("the plan is drawn from the stones", stones_ok, detail)
+
+
+## T2 step 6c part 3: the true-scale detail at the cut shows the stones the plan shows. Along 4 cuts of 1.5 m: the
+## stone share of the cut matches the mix (38.6 % of the baked cuts; 38.1 % by volume, Delesse); the fresh surface
+## lies on or over every stone top and its MPD is the Python render's (0.41 mm; FHWA-HRT-25-100 0.35, VTRC
+## 0.39-0.49); worn, the share of the cut where stone shows matches the plan's share at that depth (the 0.5 mm depth
+## pixels count tops up to 0.25 mm under the worn level: about +2 points over the whole atlas).
+func _stone_section_check(lab: Control, lsim: AsphaltSim) -> void:
+	var detail: StoneDetailCanvas = lab.get_node("Stage/Views/StoneDetail")
+	var set := detail.stone_tiles
+	detail.refresh()
+	var plan_corners: Image = null
+	for cv: AsphaltCanvas in lab.find_children("*", "AsphaltCanvas", true, false):
+		if cv.stone_tiles and cv.mode == AsphaltCanvas.Mode.COLOR:
+			plan_corners = ((cv.base.material as ShaderMaterial).get_shader_parameter("stone_corners") as ImageTexture).get_image()
+	var corners := set.corner_colours(StoneTileSet.surface_seed(lsim.seed, lsim.surface_born, lsim.size), lsim.size)
+	var same_stones := plan_corners != null and plan_corners.get_data() == corners.get_data()
+	var px := set.section_px_mm
+	var n := 0
+	var st := 0
+	var on_top := true
+	var mpd := 0.0
+	var segs := 0
+	var on := [0, 0]
+	var cols_all := 0
+	for cut_y in [1.07, 3.33, 5.51, 7.89]:
+		var sl := set.section_slice(corners, cut_y, 1000.0, int(1500.0 / px))
+		var rows: int = sl["rows"]
+		var cls: PackedByteArray = sl["cls"]
+		var fr: PackedFloat32Array = sl["fresh"]
+		for i in int(sl["cols"]):
+			var top := -set.depth_mm
+			for k in rows:
+				if cls[i * rows + k] > 0:
+					top = -k * px
+					break
+			on_top = on_top and fr[i] >= top + set.film_mm - 1e-4
+			for k in rows:
+				if -(k + 0.5) * px <= fr[i]:
+					n += 1
+					st += int(cls[i * rows + k] > 0)
+			# worn 0.5 and 2 mm: stone shows in this column (the plan's rule)
+			on[0] += int(set.held_top(sl, i, 0.5) >= 0)
+			on[1] += int(set.held_top(sl, i, 2.0) >= 0)
+		cols_all += int(sl["cols"])
+		# MPD (ISO 13473-1 as render_road.py): per 100 mm, the mean of the two halves' peaks less the mean level
+		var seg := int(100.0 / px)
+		for i0 in range(0, fr.size() - seg + 1, seg):
+			var p1 := -INF
+			var p2 := -INF
+			var m := 0.0
+			for j in seg:
+				var v := fr[i0 + j]
+				m += v / seg
+				if j < seg / 2:
+					p1 = maxf(p1, v)
+				else:
+					p2 = maxf(p2, v)
+			mpd += 0.5 * (p1 + p2) - m
+			segs += 1
+	mpd /= segs
+	var share := float(st) / n
+	var shows := [float(on[0]) / cols_all, float(on[1]) / cols_all]
+	# The section bake against the plan bake, then the game's cuts against the section bake. Four cuts of 1.5 m
+	# sample about 600 stones: their 99 % range (bake_stone_tiles.py's atlas, random layouts) is +-0.025 on the
+	# stone share, +-0.035 / +-0.06 on stone showing at 0.5 / 2 mm.
+	var s05 := set.section_show_share[set.wear_mm.find(0.5)]
+	var s20 := set.section_show_share[set.wear_mm.find(2.0)]
+	_check("the stone detail cuts the plan's stones", detail.visible and same_stones and not detail.surface.is_empty() and on_top
+		and absf(s05 - set.share_at(0.5)) < 0.04 and absf(s20 - set.share_at(2.0)) < 0.04
+		and absf(share - set.section_stone_share) < 0.025 and absf(shows[0] - s05) < 0.035 and absf(shows[1] - s20) < 0.06
+		and absf(mpd - 0.412) < 0.08,
+		"stone %.1f %% of the cuts (baked %.1f %%); showing %.1f / %.1f %% at 0.5 / 2 mm (section bake %.1f / %.1f, plan %.1f / %.1f %%); fresh MPD %.2f mm"
+		% [100.0 * share, 100.0 * set.section_stone_share, 100.0 * shows[0], 100.0 * shows[1], 100.0 * s05, 100.0 * s20,
+		100.0 * set.share_at(0.5), 100.0 * set.share_at(2.0), mpd])
+
 
 ## T2 step 6c part 1: the baked stone tile set (docs/asphalt_checks/bake_stone_tiles.py on the accepted corner-tile
 ## set). Targets from that bake: mean stone share 22.1 % at 0.5 mm worn and 43.8 % at 2 mm; fresh = binder film.

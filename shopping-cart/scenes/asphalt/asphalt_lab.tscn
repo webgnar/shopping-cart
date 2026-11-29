@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/asphalt/distress_map_canvas.gd" id="42_map"]
 [ext_resource type="Theme" path="res://assets/asphalt/paper_theme.tres" id="43_paper"]
 [ext_resource type="Resource" path="res://assets/asphalt/stones/cell18_corner_tiles.tres" id="44_stones"]
+[ext_resource type="Script" path="res://scripts/asphalt/stone_detail_canvas.gd" id="45_detail"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_color"]
 shader = ExtResource("4_shader")
@@ -74,7 +75,7 @@ tonemap_mode = 2
 
 
 
-[node name="AsphaltLab" type="Control" node_paths=PackedStringArray("sim", "color_view", "height_view", "relief_view", "preview_view", "section_view", "map_view", "preview_road", "preview_pivot", "preview_camera")]
+[node name="AsphaltLab" type="Control" node_paths=PackedStringArray("sim", "color_view", "height_view", "relief_view", "preview_view", "section_view", "stone_detail", "map_view", "preview_road", "preview_pivot", "preview_camera")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -89,6 +90,7 @@ height_view = NodePath("Stage/Views/HeightView")
 relief_view = NodePath("Stage/Views/ReliefView")
 preview_view = NodePath("Stage/Views/PreviewView")
 section_view = NodePath("Stage/SectionView")
+stone_detail = NodePath("Stage/Views/StoneDetail")
 map_view = NodePath("Stage/MapView")
 preview_road = NodePath("PreviewViewport/Road")
 preview_pivot = NodePath("PreviewViewport/CameraPivot")
@@ -240,6 +242,16 @@ size_flags_horizontal = 3
 texture = SubResource("ViewportTexture_preview")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="StoneDetail" type="Control" parent="Stage/Views" node_paths=PackedStringArray("sim", "section")]
+visible = false
+texture_filter = 1
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("45_detail")
+sim = NodePath("../../../Sim")
+section = NodePath("../../SectionView")
+stone_tiles = ExtResource("44_stones")
 
 [node name="SectionView" type="Control" parent="Stage" node_paths=PackedStringArray("sim", "plan_view")]
 visible = false

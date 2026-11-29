@@ -12,6 +12,9 @@ extends Control
 ## The asphalt is shaded by its binder's stiffness (T2, BinderAgeing): paper for unaged binder, `stiff_ink` at the
 ## surface limit log |G*| = 4.5, in BINDER_SLICES bands through the asphalt, darkest at the top as it ages.
 
+## The cut moved (m along the road); the stone detail follows it.
+signal cut_moved(y: float)
+
 @export var sim: AsphaltSim
 @export var plan_view: TextureRect             ## the plan (colour map) the cut line is drawn on
 @export var cut_y := 5.0                        ## m along the road where the section is taken
@@ -55,6 +58,7 @@ func refresh() -> void:
 ## Move the cut (m along the road) and redraw; cheap, the height map is kept.
 func set_cut(y: float) -> void:
 	cut_y = clampf(y, 0.0, sim.size.y if sim else y)
+	cut_moved.emit(cut_y)
 	if _hmap.size() > 0:
 		var iy := clampi(int(round(cut_y / res)), 0, _hmap.size() / _w - 1)
 		profile = _hmap.slice(iy * _w, iy * _w + _w)

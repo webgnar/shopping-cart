@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="StoneTileSet" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="StoneTileSet" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/asphalt/stone_tile_set.gd" id="1_set"]
 [ext_resource type="Texture2D" path="res://assets/asphalt/stones/cell18_share_atlas.png" id="2_atlas"]
+[ext_resource type="Texture2D" path="res://assets/asphalt/stones/cell18_section_atlas.png" id="3_sections"]
 
 [resource]
 script = ExtResource("1_set")
@@ -16,3 +17,10 @@ binder_albedo = 0.050
 stone_albedo = 0.2160
 wear_years = PackedFloat32Array(0.0, 1.0, 3.0, 5.0, 10.0)
 wear_depth_mm = PackedFloat32Array(0.000, 0.310, 1.279, 1.804, 1.804)
+section_atlas = ExtResource("3_sections")
+section_px_mm = 0.50
+depth_mm = 38.0
+section_stone_share = 0.3860
+section_show_share = PackedFloat32Array(0.0000, 0.1619, 0.1619, 0.1619, 0.2543, 0.2543, 0.3428, 0.4154, 0.4556, 0.5120)
+drape_mm = 18.0
+film_mm = 0.10
