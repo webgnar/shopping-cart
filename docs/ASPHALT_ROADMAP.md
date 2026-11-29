@@ -30,7 +30,7 @@ flowchart LR
     T5[T5 Water and potholes]
     T6[T6 Repairs]
   end
-  subgraph OUT[Drawings, T0]
+  subgraph OUT[Drawings, T0 UI and graphics]
     PL[Plan:<br/>colour and height map]
     SE[Section A-B]
     DM[LTPP distress map]
@@ -81,10 +81,16 @@ Status: **Done**, **Current**, **Next**, **Later**, **Blocked**. Source status: 
 **In hand** (in References, not yet read for this topic), **Wanted** (not in References), **Gap** (no source
 found yet).
 
-### T0 Drawings and survey (cross-cutting): Done
+### T0 UI and graphics (cross-cutting): Current (own thread from Nov 29)
 
 What it does: turns the state into the LTPP drawings: the plan (colour and height map), the section A-B and the
-LTPP distress map with its survey totals. It never makes damage; it only draws and measures what the topics made.
+LTPP distress map with its survey totals; and the lab around them (panels, inputs, readouts, the paper style). It
+never makes damage; it only draws and measures what the topics made.
+
+Who draws what: T0 owns the frame of every drawing (layout, sheet, scales, legends, captions, units, line weights,
+type, the paper theme) and the lab UI. Each topic draws its own model's features inside that frame (T2 the
+stiffness shading and the surface, T3 thermal cracks, T4 crocodile cells and ruts) and adds its own inputs to the
+panel. A change to a shared drawing file is agreed in the hub first.
 
 | Source | Status | Used for |
 |---|---|---|
@@ -440,6 +446,7 @@ is its git branch:
 | Asphalt T2: binder ageing | `asphalt/t2-binder-ageing` | Open |
 | Asphalt T3: thermal cracking | `asphalt/t3-thermal-cracking` | Open (started before T2 finished, see below) |
 | Asphalt T4: loads (fatigue and rutting) | `asphalt/t4-loads` | Open (research; Model 3 waiting for review) |
+| Asphalt T0: UI and graphics | `asphalt/t0-ui-graphics` | Open (review and proposals first) |
 | Asphalt V: LTPP section check | `asphalt/v-ltpp-section` | Waiting for InfoPave |
 
 Later topics follow the same pattern (`Asphalt T5: water and potholes` on `asphalt/t5-water-potholes`, and so on). Normally a topic's branch
@@ -459,6 +466,11 @@ first; own files and own test function when it codes; nothing of T2's changed). 
 modulus from the aged binder (NCHRP 973 AMAC, eq. 51, written up in Model 2). **One owner computes it**: T4 uses
 Model 2's write-up and doesn't derive its own; the hub decides which thread codes the shared file before either
 codes it. T4 adds traffic, wander and rut depth to the shared quantities table only through the hub.
+
+**T0 UI and graphics alongside the others (zack, Nov 29).** T0 has its own thread for the drawings and the lab UI,
+working on the frame each topic draws into (see T0 above). It starts by reviewing what is there against the LTPP
+graphic standard and writing proposals, touching only the docs. When it codes, it changes the canvases and the lab
+around the topics' content, not the content; T2's surface drawing (step 6b) stays T2's until T2 is merged.
 
 ## How we work
 
