@@ -26,7 +26,9 @@ SEC_STEP = 2.0                   # mm between sections
 WEAR = [0.0, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]   # mm worn
 BAND_PX = 0.1                    # mm: close-up of the top of each section
 BAND_TOP, BAND_BOTTOM = 0.5, -5.5   # mm above / below the roller plane
-MASTIC_LEVEL = -0.5              # mm: mastic between the stone tops, as built (set from the measured MPD, 0.35-0.49 mm)
+MASTIC_LEVEL = -0.5              # mm: depth mark drawn in the close-up (old flat mastic level, kept for reference)
+DRAPE = 18.0                     # mm: radius of the arcs the mastic surface makes between stone tops (zack: the mastic
+                                 # drapes over the stones as one smooth surface); set so the fresh MPD matches measured
 FILM = 0.1                       # mm drawn: the mastic covering the stone tops when fresh (thinner in reality: binder
                                  # films are microns; drawn one close-up pixel so it shows)
 AIR, MASTIC = 6, 0
@@ -97,6 +99,18 @@ def section_at(stones, y, L, depth):
     return img
 
 
+def drape(top, rho, px=BAND_PX):
+    """Morphological closing of a profile (mm) with a disc of radius rho (mm): dilate upward, then erode."""
+    n = len(top)
+    k = int(rho / px)
+    u = np.arange(-k, k + 1)
+    cap = np.sqrt(np.maximum(rho ** 2 - (u * px) ** 2, 0))
+    pad = np.pad(top, k, mode="edge")
+    dil = np.max(np.stack([pad[k + j: k + j + n] + c for j, c in zip(u, cap)]), axis=0)
+    padd = np.pad(dil, k, mode="edge")
+    return np.min(np.stack([padd[k + j: k + j + n] - c for j, c in zip(u, cap)]), axis=0)
+
+
 def band_at(stones, y, L):
     """Close-up of the top of the section at y: stone classes 1-5, mastic 0, air 6 above the fresh surface. The fresh
     surface follows the stone tops (plus the mastic film) and lies at MASTIC_LEVEL between them."""
@@ -117,11 +131,12 @@ def band_at(stones, y, L):
         for (a, b, c), nn in zip(o.faces, o.n):
             ok &= (X - o.v[a, 0]) * nn[0] + (y - o.v[a, 1]) * nn[1] + (Z - o.v[a, 2]) * nn[2] <= 0
         img[i0:i1, k0:k1][ok] = 1 + o.cls
-    # fresh surface: highest stone point in each column plus the film, never below the mastic level
+    # fresh surface: the mastic drapes over the stone tops as one smooth surface (a closing of the stone-top profile
+    # with a disc of radius DRAPE: never below a stone top, bridging gaps in arcs), plus the film over the tops
     stone = img > 0
     top_k = np.where(stone.any(axis=1), stone.argmax(axis=1), nz)          # first stone row from the top
-    top_z = np.where(top_k < nz, BAND_TOP - top_k * BAND_PX, -np.inf)
-    surf = np.maximum(top_z + FILM, MASTIC_LEVEL)
+    top_z = np.where(top_k < nz, BAND_TOP - top_k * BAND_PX, BAND_BOTTOM)
+    surf = drape(top_z, DRAPE) + FILM
     air = zs[None, :] > surf[:, None]
     img[air] = AIR
     return img, surf
