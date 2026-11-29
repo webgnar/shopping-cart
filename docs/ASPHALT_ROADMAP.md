@@ -283,6 +283,75 @@ Steps (one commit each; stop for zack's review where marked):
 - [ ] 6. Checks between topics (thicker layer, aged binder, colder climate)
 - [ ] 7. Roadmap and science register updated
 
+### T3b Block cracking: Current (research; Model 3b second pass written up, waiting for zack's review)
+
+Why (zack, Nov 28): severe block cracking in warm-climate parking lots, which neither T3 (needs cold) nor T4
+(c620 lots at design traffic don't alligator-crack in 20 years) explains. What it does: decides when an aged surface
+is close to block cracking and when it has cracked, from the binder's ageing. Model: ASPHALT_SCIENCE.md, Model 3b.
+**Short version (Nov 29): the cause is agreed (oxidation lowers the phase angle, so slow nightly cooling stresses
+can't relax; worst on hot, porous, untrafficked surfaces). A binder criterion exists, but it is lab-defined with
+thin field support, and there is no route to it from T2's binder at 64 C. Block size, amount and severity have no
+source; depth is "near the surface" only. Nothing is drawable yet.**
+
+```mermaid
+flowchart LR
+  LG["log abs(G*) at 64 C, by depth and year<br/>T2, built"] -. "no route: NCHRP 871 App. D not found;<br/>needs a low-temperature ageing model" .-> LT["Binder at low temperature:<br/>delta Tc (BBR) or Glover-Rowe at 15 C<br/>NEW shared quantity"]
+  LT --> CR{"delta Tc <= -2.5 C warning<br/>delta Tc <= -5.0 C cracked<br/>AAPTP 06-01, IS-240"}
+  VA[In-place air voids<br/>Indiana SR 13] -.-> LT
+  CR --> OUT[Block cracked area in plan;<br/>ACP 2]
+  SZ[Block size, stress model,<br/>amount, severity] --> GAP[Gap]
+  FR["Frictional halving (Model 2)<br/>13-27 m2: too big"] -. check only .-> GAP
+```
+
+| Source | Status | Used for |
+|---|---|---|
+| AAPTP 06-01 final report (2010), Blankenship, Anderson, King, Hanson (filed by zack Nov 29) | Read (all) | The block cracking study: mechanism hypothesis (low phase angle against slow cooling); delta Tc 2.5 / 5.0 C and G'/(eta'/G') 9.00E-04 limits; four field pavements, none heavily cracked; cracks near the surface. Misprint found: the 3 cm limit is 3.00E-03, not 1.00E-03 |
+| Asphalt Institute IS-240 (2019) (filed by zack Nov 29) | Read (ch. 2, 5-9) | Delta Tc's origin and sign change; Indiana SR 13 (map cracking at 8.3 % voids, delta Tc <= -5 C); NCAT and PANYNJ cases |
+| PAVER airfield distress manual (2009) (filed by zack Nov 29) | Read (distresses 41, 43) | Blocks 0.3-3 m a side; shrinkage and daily cycling; severity with spalling |
+| FHWA-HRT-16-084 (2019), Table 3, ch. 9, fig. 163 | Read | Cause; LTPP climate effects on the pooled durability distress; fig. 163 as a check. **Fig. 89 is a definition, not a prediction** |
+| LTPP DIM (FHWA-HRT-13-092), ACP 2 | Read | Definition, 0.1-10 m2, 15 m minimum, severities |
+| Glover et al. 2005, TTI 0-1872-2 (filed Nov 28) | Read (ch. 1, 4, 6) | Field ductility record; ductility = 0.23 (G'/(eta'/G'))^-0.44 (loose at low ductility on AAPTP's data) |
+| NCHRP 871, ch. 3 | Read (that part) | GR defined; "highly correlated with log G\* at 64 C" |
+| NCHRP 871 Appendix D | **Not found (zack, Nov 29)** | Would have given the route from T2 |
+| Shahin & McCullough 1972, CTR 123-14; Darter et al. 2014, FHWA-AZ-14-606 (filed Nov 28) | Read | Thermal-fatigue frame (cross-check only); Arizona's warm-climate wide cracks |
+| Bohn 2005; Shorlin 1999; Li & Marasteanu 2005 (Model 2) | Read | Frictional halving: **withdrawn as the block size** (too big, and AAPTP argues against it); kept as a check |
+| NCHRP 09-59 final report (Christensen: Glover-Rowe, R-value, ageing); NCHRP 09-60 final report (WRI: Black Space and durability); Bennert et al. (PANYNJ: PAV hours against field years) | Wanted (candidates for the route from T2) | A low-temperature binder ageing model T2 could own |
+| Kandhal 1977 (ASTM STP 628); Anderson et al. 2011 (J. AAPT 80); Rowe 2011; ASTM D6433 | Wanted (paywalled) | Originals |
+| Block size; the stress model; ACP 2 area against age (LTPP yearly); traffic as an aggravator | Gap | |
+
+**For zack (optional, if he wants to keep looking):** the NCHRP 09-59 or 09-60 final report, or Bennert et al.'s
+PANYNJ study. Any one could give the route from T2's ageing to delta Tc or the Glover-Rowe value.
+
+Decisions for zack and the hub (Model 3b):
+1. The criterion: delta Tc (proposed: climate-independent; flagged AAPTP's cracked pavement; Indiana supports -5 C)
+   or the Glover-Rowe / DSR value at 15 C (calibrated in Pennsylvania; AAPTP doubts it for other climates).
+2. Without a route from T2, either keep T3b in research, or take a binder's aged low-temperature properties as given
+   data (no ageing link), as TCMODEL does for T3's option (a).
+3. In-place air voids: Indiana says they drive the ageing that cracks; NCHRP 973 (Model 1) found them insignificant.
+
+New quantities Model 3b needs (proposed; to agree in the hub before any code, then added to the shared table):
+
+| Quantity | Unit | Made by | Note |
+|---|---|---|---|
+| Binder low-temperature state by depth and year: delta Tc (or Glover-Rowe at 15 C) | C (or Pa) | T2 (proposed) | No source for it from T2's model yet |
+| Block cracking state (none / warning / cracked) and cracked area by severity | -, m2 | T3b | Feeds cracks (the existing row) |
+
+Reused, not re-derived: pavement temperature and log abs(G\*) (T2, built); Va (T4's proposed input).
+
+Steps (one commit each; stop for zack's review where marked):
+- [x] Sources found, read and filed; Model 3b written up (ASPHALT_SCIENCE.md) **-> zack's review**
+- [x] AAPTP 06-01, IS-240 and PAVER filed (zack), read; Model 3b second pass (criterion revised, frictional size
+  withdrawn) **-> zack's review**. NCHRP 871 App. D not found
+- [ ] A route from T2 to the criterion, or zack's decision to take aged binder properties as data
+- [ ] Python check (`docs/asphalt_checks/block_cracking_chain.py`): eqs. 2-4 against the published limits and
+  AAPTP Tables 3.10 and 4.4; IS-240's worked example; onset in Burlington and Concord (if the route exists);
+  the frictional halving's size against the manuals **-> zack's review, before any code**
+- [ ] 1. New shared quantities agreed in the hub
+- [ ] 2. Criterion, by depth and year (own file)
+- [ ] 3. Drawn: plan (only once size has a source), section, distress map ACP 2
+- [ ] 4. Checks between topics (hotter climate cracks sooner; more porous surface cracks sooner)
+- [ ] 5. Roadmap and science register updated
+
 ### T4 Loads: fatigue cracking and rutting: Current (research; Model 3 written up, waiting for zack's review)
 
 What it does: repeated axle loads bend the layer; damage adds up (Miner's rule) until the wheel paths crack into
@@ -467,6 +536,7 @@ is its git branch:
 | Asphalt T3: thermal cracking | `asphalt/t3-thermal-cracking` | Open (started before T2 finished, see below) |
 | Asphalt T4: loads (fatigue and rutting) | `asphalt/t4-loads` | Open (research; Model 3 waiting for review) |
 | Asphalt T0: UI and graphics | `asphalt/t0-ui-graphics` | Open (review and proposals first) |
+| Asphalt T3b: block cracking | `asphalt/t3b-block-cracking` | Open (research, opened from T4 at zack's request Nov 28; Model 3b second pass waiting for review) |
 | Asphalt V: LTPP section check | `asphalt/v-ltpp-section` | Waiting for InfoPave |
 
 Later topics follow the same pattern (`Asphalt T5: water and potholes` on `asphalt/t5-water-potholes`, and so on). Normally a topic's branch
@@ -532,3 +602,5 @@ around the topics' content, not the content; T2's surface drawing (step 6b) stay
 | Nov 29 2026 | T3 | Option c; depth study | 7ae7a66 |
 | Nov 29 2026 | T3 | Decision (a); Lytton 1983 thermal-fatigue law filed and first read | f165d72 |
 | Nov 29 2026 | T3 | Lytton 1983 read in full and run: no usable sourced fatigue rate | 66638f7 |
+| Nov 28 2026 | T3b | Sources read and filed; Model 3b (block cracking) written up for review | e2939c7 |
+| Nov 29 2026 | T3b | AAPTP 06-01, IS-240, PAVER read; Model 3b second pass | c159868 |
