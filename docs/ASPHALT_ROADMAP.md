@@ -342,79 +342,79 @@ Steps (one commit each; stop for zack's review where marked):
 - [ ] 6. Checks between topics (thicker structure, more ESALs, aged binder)
 - [ ] 7. Roadmap and science register updated
 
-### T5 Water and potholes: Current (research; Model 5 written up, waiting for zack's review)
+### T5 Water and potholes: Current (research; Model 5 revised from the primaries, waiting for zack's review)
 
-What it does: water in the base and subgrade through the year (equilibrium with the water table, frozen in
-winter, weakened after the thaw) sets their modulus, which T4's fatigue and rutting use; water getting in through
-cracks; cracked areas breaking up into potholes. Model: ASPHALT_SCIENCE.md, Model 5. Opened Nov 28 at zack's request
-from T4, whose Python check found no alligator cracking on the c620 lots with the unbound layers at optimum all year.
+What it does: water in the base and subgrade (equilibrium with the water table, frozen in winter, weakened after the
+thaw) sets their modulus, which T4's fatigue and rutting use; cracked areas breaking up into potholes. Model:
+ASPHALT_SCIENCE.md, Model 5. Opened Nov 28 at zack's request from T4, whose Python check found no alligator cracking
+on the c620 lots with the unbound layers at optimum all year. Revised Nov 29 after zack filed 1-37A Part 2 ch. 3,
+Appendix DD and HDM-III vol. 1.
 
-**What the sources say so far** (details in Model 5):
-- MEPDG's flexible models were calibrated with **no infiltration** (1-37A Part 3 p. 3.3.28). The part T4 can use
-  inside its calibration is the EICM's seasonal factor Fenv: moisture against optimum, frozen, thaw weakening and
-  recovery.
-- LTPP SPS-8 (low traffic, 7,586 ESAL/yr): fatigue cracking under about 5 % at 15 years in every climate, a little
-  more with wet bases (HRT-16-084 ch. 6). Water aggravates load cracking; it doesn't start it. Expectation for the
-  Python check: seasonal moduli won't make the default lot alligator-crack either.
-- Cracks do let water in: LTPP SMP base moisture jumped once wheel-path cracking passed about 5-7 % in wet-freeze
-  sections (HRT-20-006). Nothing in hand turns that into a modulus inside MEPDG's calibration.
-- Potholes: the model is the World Bank's HDM (HDM-III vol. 1; HDM-4 vol. 6); **not in hand**. LTPP test sections
-  average 0.02 % of lane area in potholes at 15 years (HRT-16-084 fig. 167): too few to fit growth.
+**What the sources say** (details in Model 5):
+- MEPDG's flexible models were calibrated with **no infiltration** (1-37A Part 3 p. 3.3.28). What T4 can use inside
+  its calibration is the EICM's Fenv: equilibrium moisture from the water table, frozen, thaw, recovery (Part 2 ch. 3).
+- **At equilibrium a non-plastic granular base is far drier than optimum, so the EICM makes it about twice as stiff**
+  (Appendix DD-2 Table 4: S_equil 5.5-7.5 % against S_opt 78 %, factor 2.00); seasonal moisture swings are minor next
+  to that, freeze-thaw aside (DD-2). Expected, to test in Python: T4's lot cracks even less with seasonal moduli.
+  The field record agrees: LTPP SPS-8 low-traffic sections stay under about 5 % fatigue at 15 years (HRT-16-084).
+- Cracks do let water in (HRT-20-006, wet-freeze SMP sections), but nothing calibrated turns it into a modulus.
+- Potholes: **HDM-III's model is in hand** (initiation a few years after wide cracking passes 20 % of the area;
+  growth with axles, structure, surfacing, base, rain). It needs a link from T4's alligator area to HDM's wide
+  cracking, axle counts of all vehicles, and (for drawn potholes) a count and size rule from HDM-4. LTPP sections
+  average 0.02 % of lane area in potholes at 15 years.
 
 ```mermaid
 flowchart LR
-  CLD[Daily air max and min<br/>GHCN-Daily, T3's row widened] --> FT["Frozen / thawing / recovering<br/>FI, TI (Ovik eqs. 3.4-3.5)<br/>stand-in for the EICM heat model"]
-  GWT[Water table depth<br/>T4's proposed row] --> SE["S_equil, S_opt<br/>SWCC (LTRC 621 eqs. 1-15, 39-40)"]
-  MAT[Base and subgrade:<br/>gradation, PI, Mr_opt<br/>build-up] --> SE
-  MAT --> RF["RF, T_R, Mr_frz<br/>(LTRC 621 Tables 4-5, eqs. 36-38)"]
-  SE --> F["Node factors FF, FR, FU<br/>(eqs. 35, 38-42)"]
+  CLD[Daily air max and min<br/>GHCN-Daily, T3's row widened] --> FT["Frozen / recovering / normal<br/>FI, TI (Ovik eqs. 3.4-3.5)<br/>stand-in for the CMS heat model"]
+  GWT[Water table depth<br/>T4's proposed row] --> SE["S_equil: suction = y_GWT x gamma_w<br/>SWCC (Part 2 Tables 2.3.3, 2.3.6)"]
+  MAT[Base and subgrade:<br/>P4, P200, D60, PI, Mr_opt<br/>build-up] --> SE
+  MAT --> RF["RF, T_R, Mr_frz<br/>(Tables 2.3.9-2.3.12)"]
+  SE --> F["FU, FF, FR<br/>(eq. 2.3.5, Tables 2.3.11-2.3.13)"]
   FT --> F
   RF --> F
-  F --> FE["Layer Fenv per half-month<br/>(eqs. 43-46)"]
+  F --> FE["Layer Fenv per half-month<br/>(eq. 2.3.13)"]
   FE --> MR["Mr = Fenv x Mr_opt<br/>NEW shared quantity"]
   MR --> T4[to T4: strains, fatigue, rutting]
-  CR[Cracks: T3, T4] -. option 2b, uncalibrated .-> INF["Crack inflow<br/>(FHWA-SA-92-008)"]
-  INF -.-> SE
-  CR -. Wanted: HDM model .-> PH[Potholes]
-  PH -.-> OUT[to T0, T6]
+  T4C[T4 alligator area, T3 cracks] -- link: zack's call --> ACRW[Wide cracking ACRW]
+  ACRW --> PH["Potholed area<br/>HDM-III 4.2.4"]
+  YAX[Axles per lane per year<br/>NEW input] --> PH
+  PH --> OUT[to T0 survey (ACP 8), T6]
+  CR[Cracks] -. option 2b, uncalibrated .-> SE
 ```
 
 | Source | Status | Used for |
 |---|---|---|
 | LTPP DIM (pothole size and depth classes, pumping, standing water in ruts) | Read | Definitions and checks |
-| NCHRP 1-37A Part 3 ch. 3 (2004), climate and seasonal analysis | Read (3.3.3.5-3.3.3.6, rutting steps) | No infiltration in the calibration; half-month steps in freeze-thaw; frozen layers don't rut |
-| AASHTO MEPDG MOP 2008, pp. 17, 34-35, 127-133 | Read | ICM's role; default hydraulic inputs recommended; water problems assumed handled by design |
-| LTRC 621 (Gaspard, Zapata et al. 2020), EICM chapter (filed) | Read (pp. 5-27) | The EICM equations restated: moisture-modulus, frozen, thaw, recovery, Fenv (eqs. 1-46) |
-| FHWA-HRT-04-079 (Richter 2006), LTPP SMP seasonal moduli (filed) | Read (ch. 1, 4, 7) | Size of seasonal variation; moisture often not the main driver; EICM moisture accuracy by version |
-| Mn/DOT 2000-35 (Ovik et al.), MnROAD seasonal moduli (filed) | Read (ch. 3, 4 parts) | Freeze-thaw timing (FI, TI); measured base and subgrade factors by season (Tables 4.15, 4.27) |
-| FHWA-HRT-20-006 (Masud & Haider 2020), SMP moisture and cracking (filed) | Read | Base moisture rises after cracking in wet-freeze climates; data, no equation |
-| FHWA-SA-92-008 (1992), Drainable Pavement Systems notebook (filed) | Read (ch. 5, 9) | Crack infiltration rate 0.223 m3/day per m of crack; time to drain (chart) |
-| FHWA-HRT-16-084 (2019) | Read for T5 (Table 3, ch. 6, fig. 166-167) | SPS-8 low-traffic fatigue record; pothole and patching extent on LTPP |
-| NCHRP 1-37A Part 2 ch. 3 and Appendix DD | **Wanted** (trb.org refused) | Primary of the EICM equations; settles Mr_frz, the recovery ratio, deep-water-table suction |
-| HDM-III vol. 1 (Watanatada et al. 1987, sec. 4.2.4); HDM-4 vol. 6 (Morosiuk, Riley & Odoki 2004); Paterson 1987 | **Wanted** (ssatp.org refused; PIARC sold) | The pothole model: initiation from wide cracking and ravelling, growth with traffic, base and drainage |
-| EICM heat and moisture flow (CMS, CRREL; NCHRP 1-40D report) | Wanted | Frost depth; replaces the FI/TI stand-in |
+| NCHRP 1-37A Part 2 ch. 3 (2004), Environmental Effects (`Part2_Chapter3_Environmen.pdf`, zack) | Read (2.3.1-2.3.3; 2.3.4 skimmed) | **Primary of the EICM equations**: Level 2 correlations, SWCC, Fenv, frozen, thaw, recovery, composite |
+| NCHRP 1-37A Appendix DD-1 to DD-4 (`NHCRP_DD.pdf`, zack) | Read (DD-1 model, DD-2 in full, DD-3 and DD-4 conclusions) | Model origin; equilibrium dominates; S_equil by hand and its check table; frozen and thawed moduli; suction assumption's limits |
+| NCHRP 1-37A Part 3 ch. 3 (2004) | Read for T5 | No infiltration in the calibration; half-month steps; frozen layers don't rut |
+| AASHTO MEPDG MOP 2008, pp. 17, 34-35, 127-133 | Read | ICM's role; default hydraulic inputs; water problems assumed handled by design |
+| HDM-III vol. 1, Watanatada et al. 1987 (World Bank) (zack) | Read (4.2.2 definitions, 4.2.4-4.2.5, Tables 4.1-4.2) | **The pothole model**: initiation and growth |
+| LTRC 621 (Gaspard, Zapata et al. 2020) (filed) | Read; demoted to background | Restates the later 1-40D EICM, whose correlations differ from 1-37A's |
+| FHWA-HRT-04-079 (Richter 2006), LTPP SMP seasonal moduli (filed) | Read (ch. 1, 4, 7) | Size of seasonal variation; moisture often not the main driver; EICM accuracy by version |
+| Mn/DOT 2000-35 (Ovik et al.), MnROAD seasonal moduli (filed) | Read (ch. 3, 4 parts) | Freeze-thaw timing (FI, TI); measured base and subgrade factors by season |
+| FHWA-HRT-20-006 (Masud & Haider 2020) (filed) | Read | Base moisture rises after cracking in wet-freeze climates; data only |
+| FHWA-SA-92-008 (1992), Drainable Pavement Systems (filed) | Read (ch. 5, 9) | Crack infiltration rate; time to drain (chart); option 2b only |
+| FHWA-HRT-16-084 (2019) | Read for T5 (Table 3, ch. 6, figs. 166-167) | SPS-8 low-traffic fatigue record; potholes and patching on LTPP |
+| HDM-4 vol. 6 (Morosiuk, Riley & Odoki 2004); Paterson 1987 | **Wanted** (PIARC sold; book) | Pothole count and size; the undefined CR in HDM-III's U |
+| Iwama 2009, Nottingham MPhil (`MPhil_Thesis(M.Iwama).pdf`, zack) | In hand, not T5's | Aggregate orientation in compacted specimens: for T2 step 6b's gap, not read here |
 | Pumping, ponding, stripping | Gap | See Model 5, "Not in it" |
 
-**For zack to file in `References/Asphalt/`** (blocked from this session):
-- HDM-III vol. 1, Watanatada et al. 1987, "The Highway Design and Maintenance Standards Model, Vol. 1: Description of
-  the HDM-III Model" (World Bank), from
-  ssatp.org/sites/default/files/publication/The Highway Design and Maintenance Model - Description of the HDM-III
-  Model.pdf, as `watanatada_1987_hdm-iii_vol1_description.pdf`; or HDM-4 vol. 6 (PIARC ref. HDM4-Volume6EN) as
-  `morosiuk_2004_hdm-4_vol6_road_deterioration.pdf`. Either unblocks potholes.
-- NCHRP 1-37A Part 2 ch. 3, "Environmental Effects", and Appendix DD (resilient modulus as a function of soil
-  moisture), from onlinepubs.trb.org (archive/mepdg), as `nchrp_1-37a_2004_part2_ch3_environmental_effects.pdf` and
-  `nchrp_1-37a_2004_appendix_dd_mr_moisture.pdf`.
-- Optional: NCHRP 1-40D final report (the EICM's revised moisture model).
+**For zack to file** (optional): HDM-4 vol. 6 (PIARC ref. HDM4-Volume6EN) as
+`morosiuk_2004_hdm-4_vol6_road_deterioration.pdf`, or Paterson 1987, *Road Deterioration and Maintenance Effects*
+(World Bank / Johns Hopkins), for pothole counts and sizes and HDM-III's undefined CR. Nothing else blocks the
+Python check. (`NHCRP_HH.pdf` is byte-identical to the Appendix HH already filed and can go.)
 
 Decisions for zack (Model 5, "How the sources disagree"):
-1. The first part as proposed: the EICM's Fenv (equilibrium moisture from the water table, frozen, thaw, recovery),
+1. The first part as proposed: 1-37A's Fenv (equilibrium from the water table, frozen, thaw, linear recovery),
    half-monthly, into T4; MnROAD's measurements as the check, not a tuning.
 2. Water through cracks: (a) leave out until V can check it on SMP section 83-1801 (proposed), or (b) an
    uncalibrated aggravator.
-3. Freeze and thaw timing: Mn/DOT's FI/TI stand-in (sourced for Minnesota) until the EICM heat model is filed.
-4. Potholes: none drawn until HDM is filed and read (proposed).
-5. Subgrade class, P200 and PI for c620's "good, CBR 9"; the water table depth (T4 assumed 10 ft); whether the
-   Scope paragraph takes in water in the unbound layers (frost heave stays out).
+3. Freeze and thaw timing: Mn/DOT's FI/TI stand-in (proposed for now), or code the EICM's CMS heat model.
+4. Potholes from HDM-III: the link from T4's alligator area (and T3's cracks) to HDM's wide cracking; axle counts
+   for the lot (all vehicles); area only in the survey until a count and size rule is sourced (proposed).
+5. Subgrade P200, PI, D60 for c620's "good, CBR 9"; the water table depth (T4 assumed 10 ft); whether the Scope
+   paragraph takes in water in the unbound layers (frost heave stays out).
 
 New quantities Model 5 needs (proposed; to agree in the hub before any code, then added to the shared table):
 
@@ -422,23 +422,27 @@ New quantities Model 5 needs (proposed; to agree in the hub before any code, the
 |---|---|---|---|
 | Base and subgrade resilient modulus by period, Mr(layer, half-month, year) = Fenv x Mr_opt | Pa | T5 | Used by T4 in place of a constant Mr |
 | Unbound moisture: degree of saturation S and water content Wc by layer and period | -, % | T5 | T4's unbound rutting takes Wc from here instead of computing its own from the water table: one owner |
-| Frozen / thawing / recovering state by layer and period | - | T5 | Used by T4 (half-month steps; no rutting when frozen) and the section |
+| Frozen / recovering / normal state by layer and period | - | T5 | Used by T4 (half-month steps; no rutting when frozen) and the section |
 | Daily air maximum and minimum, year by year | C | Input (climate) | Widens T3's proposed "daily air minimum" row |
 | Groundwater table depth | m | Input (site) | Same row T4 proposed |
 | Base and subgrade gradation (P4, P200, D60), PI, soil class | %, mm, - | Input (build-up) | Widens T4's proposed soil class row |
-| Potholes: position, size, depth | m | T5 | Existing row; stays placeholder until HDM is read |
+| Axles per lane per year, all vehicle classes (YAX) | - | Input (traffic) | For HDM-III potholes; not ESALs |
+| Mean monthly precipitation | m/month | Input (climate) | For HDM-III pothole enlargement |
+| Potholes: area (then position, size, depth) | m2, m | T5 | Existing row; area from HDM-III, the rest once sourced |
 
 Steps (one commit each; stop for zack's review where marked):
 - [x] Sources read and filed; Model 5 written up (ASPHALT_SCIENCE.md) **-> zack's review**
-- [ ] Decisions recorded; Wanted files filed by zack and read (1-37A Part 2 ch. 3, Appendix DD; HDM)
-- [ ] Whole chain checked in Python (`docs/asphalt_checks/water_chain.py`): eq. 35 curves, freeze-thaw timing on
-  Minneapolis against MnROAD, the base through a Burlington year against Ovik Table 4.15, T4's chain with seasonal
-  Mr against SPS-8's record **-> zack's review, before any code**
+- [x] Primaries filed by zack and read (1-37A Part 2 ch. 3, Appendix DD, HDM-III vol. 1); Model 5 revised **-> zack's review**
+- [ ] Decisions recorded
+- [ ] Whole chain checked in Python (`docs/asphalt_checks/water_chain.py`): eq. 2.3.5, DD-2 Table 4 reproduced,
+  fig. 2.3.9's composite, freeze-thaw timing on Minneapolis against MnROAD, the base through a Burlington year
+  against Ovik Table 4.15, T4's chain with seasonal Mr against SPS-8, HDM-III against its fig. 4.9 **-> zack's
+  review, before any code**
 - [ ] 1. New inputs (shared table rows agreed in the hub first)
 - [ ] 2. Freeze-thaw state and Fenv per half-month (own file)
 - [ ] 3. Seasonal Mr handed to T4 (through the shared quantity; T4's code unchanged until then)
 - [ ] 4. Section draws the unbound layers' state by season
-- [ ] 5. Potholes, once a model is read (own file); drawn in plan and section, ACP 8 in the survey
+- [ ] 5. Potholed area from HDM-III (own file); ACP 8 in the survey; drawn once a count and size rule is sourced
 - [ ] 6. Checks between topics ("potholes form only where there are cracks"; wetter base, more fatigue)
 - [ ] 7. Roadmap and science register updated
 
@@ -532,7 +536,7 @@ is its git branch:
 | Asphalt T3: thermal cracking | `asphalt/t3-thermal-cracking` | Open (started before T2 finished, see below) |
 | Asphalt T4: loads (fatigue and rutting) | `asphalt/t4-loads` | Open (research; Model 3 waiting for review) |
 | Asphalt V: LTPP section check | `asphalt/v-ltpp-section` | Waiting for InfoPave |
-| Asphalt T5: water and potholes | `asphalt/t5-water-potholes` | Open (research; Model 5 waiting for review) |
+| Asphalt T5: water and potholes | `asphalt/t5-water-potholes` | Open (research; Model 5 revised from the primaries, waiting for review) |
 
 Later topics follow the same pattern (`Asphalt T5: water and potholes` on `asphalt/t5-water-potholes`, and so on). Normally a topic's branch
 is merged before the next topic's thread starts.
@@ -584,4 +588,5 @@ codes it. T4 adds traffic, wander and rut depth to the shared quantities table o
 | Nov 28 2026 | T3 | Ageing from T2 (c fitted at low T); second Python run | 2aab93e |
 | Nov 27 2026 | T4 | Sources read and filed; Model 3 (fatigue and rutting) written up for review | 4bf704e |
 | Nov 28 2026 | T4 | NCHRP 1-37A Part 3 ch. 3 filed and read; Model 3 revised | 96dff6d |
-| Nov 28 2026 | T5 | Thread opened from T4; sources read and filed; Model 5 (water and potholes) written up for review | this commit |
+| Nov 28 2026 | T5 | Thread opened from T4; sources read and filed; Model 5 (water and potholes) written up for review | 5cd7bbb |
+| Nov 29 2026 | T5 | 1-37A Part 2 ch. 3, Appendix DD, HDM-III read; Model 5 revised from the primaries | this commit |

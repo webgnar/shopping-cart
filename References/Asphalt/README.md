@@ -209,8 +209,22 @@ in this folder with the file names below.
   Participant Notebook", FHWA-SA-92-008 (1992). https://www.fhwa.dot.gov/pavement/pubs/013226.pdf. Crack infiltration
   (pp. 26-29: I_c = 2.4 ft3/day/ft), time to drain (pp. 55-58, chart).
 - Also used: FHWA-HRT-16-084 (filed for T3), ch. 6 (SPS-8 fatigue) and fig. 167 (potholes on LTPP).
-- Wanted (blocked or sold): NCHRP 1-37A Part 2 ch. 3 and Appendix DD (trb.org); HDM-III vol. 1, Watanatada et al. 1987
-  (ssatp.org); HDM-4 vol. 6, Morosiuk, Riley & Odoki 2004 (PIARC); NCHRP 1-40D report (EICM).
+- `Part2_Chapter3_Environmen.pdf` (filed by zack, Nov 29): NCHRP 1-37A (2004), Guide for Mechanistic-Empirical Design,
+  Part 2 ch. 3, "Environmental Effects". The EICM: Level 2 correlations (Table 2.3.3), SWCC (Table 2.3.6), Fenv
+  (eqs. 2.3.4-2.3.13, Tables 2.3.8-2.3.13), CMS heat model (2.3.4). The primary for Model 5's unbound moduli.
+- `NHCRP_DD.pdf` (filed by zack): NCHRP 1-37A Appendix DD-1 to DD-4 (Witczak, Andrei, Houston and others, 2000):
+  resilient modulus as a function of moisture (DD-1), its expected changes at 10 LTPP sites with a hand calculation
+  of S_equil (DD-2, Table 4), frozen and thawed moduli (DD-3), EICM moisture predictions (DD-4).
+- `The Highway Design and Maintenance Model - Description of the HDM-III Model.pdf` (filed by zack): Watanatada,
+  Harral, Paterson, Dhareshwar, Bhandari, Tsunokawa, The Highway Design and Maintenance Standards Model, vol. 1 (World
+  Bank, 1987). Sec. 4.2.4 (pp. 101-104): pothole initiation and progression, after Paterson 1987.
+- `MPhil_Thesis(M.Iwama).pdf` (filed by zack): Iwama, "Influence of Specimen Size and Orientation on the Mechanical
+  Properties of Laboratory Compacted Asphalt Specimens", MPhil, University of Nottingham (2009). Aggregate orientation
+  and segregation by image analysis: for T2 step 6b (stone orientation), not T5; not yet read.
+- `NHCRP_HH.pdf`: byte-identical copy of `nchrp_1-37a_2003_appendix_hh_thermal_cracking.pdf`.
+- LTRC 621 (above) restates the later NCHRP 1-40D EICM; its correlations differ from 1-37A's, so Model 5 uses 1-37A.
+- Wanted (sold or not found): HDM-4 vol. 6, Morosiuk, Riley & Odoki 2004 (PIARC); Paterson 1987 (World Bank / Johns
+  Hopkins); NCHRP 1-40D report (EICM).
 
 ## Crack spacing in pavements
 - `chen_2022_transverse_crack_spacing_semi_rigid_base.pdf`: Chen, Li, Zhao et al., "Investigation of transverse
