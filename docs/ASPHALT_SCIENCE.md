@@ -233,6 +233,29 @@ Findings from the map: a 10 m section can never meet block cracking's 15 m occur
 straightedge rut depths include the broken surface of failed wheel paths (37 mm against the rut model's 25 mm cap)
 and potholes under the straightedge (up to 89 mm), as a real straightedge would.
 
+## T0: graphic standards (what the drawings follow, and where it comes from)
+
+The drawings follow the LTPP manual (FHWA-HRT-13-092, 2014). What it sets for a drawing, page by page; the review
+of our drawings against it is in ASPHALT_ROADMAP.md, T0.
+
+| Rule | Source |
+|---|---|
+| Distresses drawn to scale at their location, labelled with number, a/b and severity ("4aH"); "s" beside well-sealed cracks | App. A p. 89 |
+| Section width (lane extent) recorded in the comments on map sheet 1; lane from edge stripe to centreline stripe, extended to a joint, crack or edge within 0.3 m | p. 88, fig. 134 |
+| Both wheel paths drawn and identified; location and width recorded on the map (0.76 m wide, 0.76 m and 2.9 m from the edge stripe by default) | p. 90, fig. 136 |
+| Map symbols for asphalt; 9 rutting and 14 dropoff not drawn | fig. 137 |
+| Map: distance along (m, feet on top) left to right in the direction of travel, offset 0-5 m (feet on the right), 0.5 m grid, comments line under each map | fig. 138; blank form p. 122 |
+| Form header: section ID, date, raters, pavement temperature before and after, OWP, IWP, LW; Sheet and Section Summary boxes | Blank form p. 122; data sheets pp. 127-129 |
+| Totals by L/M/H in the units each distress names; "0" entered for a distress not found | p. 90; data sheets 1-2 |
+| Rutting by 1.2 m straightedge every 15.25 m per wheel path (SPS-3 only) | p. 91; data sheet 3 |
+| Section figures: A-B cut on a key plan (dashed centreline with its symbol, edge stripe, shoulder hatched, "Traffic" arrow), labels on leaders, dimensions between arrows | figs. 1, 31, 34 |
+| Figures in a plain sans; captions "FIGURE n" then the title | the manual's own figures |
+
+Layered sections in the MEPDG texts (NCHRP 1-37A Part 3 ch. 3, figs. 3.3.2, 3.3.9) are photo-textured columns with
+boxed labels; we keep the DIM's line-drawing style instead and borrow only their layer naming. Line weights, a
+title block, scale bars and the projection of a section from its plan are ordinary drafting practice, not set by
+the DIM; they are proposals (roadmap T0), not citations.
+
 ## Model 1: binder ageing, the NCHRP 973 Pavement Aging Model (proposal for review)
 
 **Source:** Kim et al., NCHRP Research Report 973 (2021), "Long-Term Aging of Asphalt Mixtures for Performance

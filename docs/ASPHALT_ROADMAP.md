@@ -81,7 +81,7 @@ Status: **Done**, **Current**, **Next**, **Later**, **Blocked**. Source status: 
 **In hand** (in References, not yet read for this topic), **Wanted** (not in References), **Gap** (no source
 found yet).
 
-### T0 UI and graphics (cross-cutting): Current (own thread from Nov 29)
+### T0 UI and graphics (cross-cutting): Current (own thread from Nov 29; review written, waiting for zack)
 
 What it does: turns the state into the LTPP drawings: the plan (colour and height map), the section A-B and the
 LTPP distress map with its survey totals; and the lab around them (panels, inputs, readouts, the paper style). It
@@ -100,6 +100,128 @@ panel. A change to a shared drawing file is agreed in the hub first.
 Code: `asphalt_canvas.gd`, `cross_section_canvas.gd`, `distress_map_canvas.gd`, `asphalt_survey.gd`.
 Checks: "LTPP survey keeps the manual's rules", "cross-section slices the road", "clicking the plan moves the
 cut", "distress map view shows the survey".
+
+#### Review (Nov 29): the drawings and the panel against the LTPP manual
+
+Looked at: `asphalt_screenshot.gd` at its stages (placeholder road, as the game runs it), and the lab as it runs
+(`placeholders` off) in all seven views at years 0, 10 and 30 (a scratch script; not committed). Compared with the
+DIM (FHWA-HRT-13-092): appendix A pp. 88-92 (figs. 134, 136, 137, 138 and the text), the blank map form (p. 122),
+data sheets 1-3 (pp. 127-129), and the section figures 1 (crack width), 31 (rutting) and 34 (shoving); and the
+layered sections of NCHRP 1-37A Part 3 ch. 3 (figs. 3.3.2, 3.3.9). The graphic rules taken from them are listed
+in ASPHALT_SCIENCE.md, "T0: graphic standards".
+
+**Distress map (LTPP).** Matches: the fig. 137 symbols (fatigue an outlined area of X's, potholes an ellipse with a
+cross, patches solid, edge hatched); circled codes with number, a/b and L/M/H; both wheel paths drawn and bracketed
+"Wheel Path"; metres on the bottom and left, feet on the top and right; 0.5 m dashed grid; drawn to true scale
+(about 71 px/m both ways, as fig. 138); a comments line under each map; data sheet 1-2 totals by severity; a symbol
+legend; the sheet 1 heading. Does not match or missing:
+- Empty cells are "-". Data sheet 1's instructions say enter "0" for a distress not found ("a positive indication
+  that the distress was not overlooked"). Distresses the sim cannot make (10-13, 15) should then read "not
+  simulated", kept apart from 0, as they are now in a note.
+- The map form's header is missing: section ID, survey date, raters, pavement temperature, and above all **OWP, IWP
+  (wheel path offsets) and LW (lane width)**. Fig. 136: wheel path "location and width MUST be recorded on distress
+  maps"; p. 88: the section width goes in the comments on map sheet 1. The form's Sheet Summary and Section Summary
+  boxes are missing too.
+- The form's map is always 0-5 m across; ours is the lane's 3.65 m. Ours is the more honest scale for one lane;
+  keep it, say so in the header.
+- Text overflows: the sub-heading ("... 76 mm asphalt / 102 mm ba") and the comments ("block cracking rated over")
+  are cut off at the map's edge.
+- Labels pile on top of each other and on the symbols on a worn road (year 18: clusters of "8M", "8H", "4aM"
+  unreadable). Fig. 138 places each label beside its distress, clear of the others.
+- Wheel path edges are drawn heavier than the crack lines; in fig. 138 they are the same weight as the cracks, and
+  the grid lighter (dashed). The grid matches.
+- Rutting: sheet 3 is a straightedge depth every 15.25 m per wheel path (SPS-3 only); a 10 m section has one
+  station. Ours gives the mean and max over the wheel path, labelled as a 1.2 m straightedge. Fine as a summary;
+  the row should say it is not sheet 3's format.
+
+**Section A-B.** Matches: fig. 31's frame (A and B at the ends, the centreline, the shoulder hatched as in fig. 136,
+a labelled leader for rut depth); crack width between two inward arrows as fig. 1; a horizontal 1 m bar and a
+vertical 50 mm bar; "Depth drawn 10x" stated; layer labels with thickness in mm and inches (c620 is in inches);
+a legend and a two-line caption. Does not match or missing:
+- The centreline mark is a "C" with a small "L" drawn beside it (it reads as "C"); the DIM's mark is the
+  centreline symbol (C and L overlapped).
+- "Crack Width 21 mm (1)" is written across the surface line; rut labels collide with "Pavement Edge". The DIM
+  puts every label clear of the lines, on a leader.
+- "SECTION A-B" is made bold by drawing it twice, one pixel apart; shoulder tags are 7 px (unreadable at 1080p).
+- About 70 px of empty panel between the subgrade and the legend.
+- The legend lists heavy patch, cold patch and the placeholder crack depth even when nothing of the kind is drawn
+  (`placeholders` off). A legend should list what is on the drawing.
+- The shoulder is drawn as a hatched block to the depth of the base. No input describes the shoulder's build-up;
+  label it as a schematic or draw only its surface.
+- "CBR 9 (Mr ~72 MPa)": Mr = 2555 CBR^0.64 is "Wanted (primary text not read)" in T1. Not a vetted readout yet.
+- Plan and section are at different horizontal scales (about 51 and 103 px/m) and not aligned, so a point on the
+  cut line is not above the same point in the section. In a drawing set a section is projected from its plan at
+  the same scale.
+- The cut marks on the plan point along the cut line. They should point the way the section is viewed (across
+  it). This is ordinary drafting practice, not from the DIM: listed as a proposal, not a rule.
+
+**Plan (Colour, Height, Both, Colour + relief, 3D preview).** With `placeholders` off the plan is T2's flat albedo
+grey with the MUTCD paint; the shoulders carry a gravel texture. The DIM draws its plans (figs. 1, 3, 31, 34, 136)
+as line drawings with a dashed centreline marked with the centreline symbol, the edge stripe, the shoulder
+hatched and a "Traffic" arrow. Missing in ours:
+- Any frame: no title, no scale (bar or axes), no stationing along or offset across, no direction-of-travel
+  arrows (the panel's subtitle says traffic runs up the right lane and down the left; the drawing doesn't), no
+  caption with year and section.
+- The plan runs up the screen, the distress map left to right (as LTPP does). Nothing links the two orientations.
+- Height and Both: no key from grey to mm. Relief: its 6x slope exaggeration and light direction are not stated.
+  3D preview: no scale.
+- With `placeholders` off the height, relief and 3D views show a flat road (the paint is 0.8 mm): nothing sourced
+  to show yet.
+- The shoulder's gravel texture has no source (the subtitle's "gravel shoulders" is a layout choice, not a model).
+
+**Type and line weights, all drawings.** The panel is set in a serif (Times family, `paper_theme.tres`); the
+drawings use Godot's fallback sans (`ThemeDB.fallback_font`, not chosen), at 7 to 12 px. The DIM sets its figures
+in a plain sans and its data sheets in a typewriter face. The canvases use eleven line widths (0.5 to 4.5 px); the
+DIM's drawings use about three (light grid and hatching, medium distress lines and outlines, heavy frame).
+
+**The panel: vetted inputs and readouts.**
+
+| Item | Feeds | Vetted? |
+|---|---|---|
+| Asphalt (50-300 mm) | T1 slip length (Li & Marasteanu eq. 4), T2 depth, section | Yes; the range is not checked against Li & Marasteanu's data |
+| Binder grade PG (46-82, step 6) | T2 (NCHRP 973 eqs. 26-27) | Yes at 64; the range should be the one 973's fit covers (to check in ch. 4) |
+| Aggregate base (100-600 mm) | Only the section drawing (slip length uses the base's C and tan phi, not its thickness) | It moves nothing modelled; keep as a build-up input, say it is drawn only |
+| Subgrade CBR (3-20) | Mr and k (T1, "Wanted"), wheel spread (uses the uncited 3 GPa warm modulus) | No |
+| Seed | Only the placeholder road | No: does nothing with `placeholders` off |
+| Readout "wheel spread 0.17 m (Westergaard)" | T1, to be replaced in T4 | No (3 GPa uncited) |
+| Readout "Sources: References/Levels/c620content.pdf ..." | | Sourced, but a file path, and it repeats the line above |
+| Readout "Simulated so far ... see docs/ASPHALT_SCIENCE.md" | | Status prose, not a readout |
+| Views Height, Both, Colour + relief, 3D preview | | Flat with `placeholders` off (above) |
+| Timeline 0-30 years | | No ticks or year labels |
+
+Also: `asphalt_screenshot.gd` turns `placeholders` on for every shot, so none of its section and map shots show
+the lab as zack runs it.
+
+#### Proposals, in order (each one commit, its own check; for zack's review before any code)
+
+1. **Legibility bugs.** Fit the map's sub-heading and comments to the sheet; place map labels clear of each other
+   and of the symbols (beside the distress, as fig. 138, with a short leader when crowded); section labels on
+   leaders clear of the lines; the centreline symbol drawn as one mark; no double-drawn bold.
+2. **Only vetted inputs and readouts on the panel.** Hide Seed while `placeholders` is off; take Subgrade CBR off
+   the panel, and the Mr and wheel spread readouts off the panel and the section, until T1's sources are read; mark
+   Aggregate base as "drawn only"; set the PG and asphalt ranges to what the sources cover; one source line, by
+   name, not file path; the section legend lists only what is drawn.
+3. **One frame for every drawing**, from the DIM's figures: a title block (drawing, section, year, build-up,
+   climate), a scale bar (1 m) and the exaggeration where there is one, stationing in m along and offset across,
+   direction-of-travel arrows per lane, the centreline and edge stripe named, a caption. The plan gets it first.
+4. **Plan and section as one drawing set.** Same horizontal scale, the section projected under the plan so the cut
+   lines up; cut arrows across the cut, pointing the way the section is viewed.
+5. **Distress map to the form.** Header with section, survey year, OWP, IWP and LW; "0" for none found and "not
+   simulated" kept apart; Sheet Summary box; the rutting row says it is a wheel-path summary, not sheet 3.
+6. **Three line weights and one typeface.** Light (grid, hatching), medium (distresses, outlines, wheel paths),
+   heavy (frame, section outline). One sans, bundled with the project rather than the fallback font, in three
+   sizes (no text under 9 px); the panel in the same face. The paper theme stays.
+7. **Keys for the other views.** Height: a grey-to-mm key; Relief: exaggeration and light stated; 3D: a scale.
+   While `placeholders` is off and the surface is flat, show them with a note that nothing has height yet, or hide
+   them (zack's choice).
+8. **Screenshots of the lab as it runs.** `asphalt_screenshot.gd` also writes each view with `placeholders` off.
+
+Not proposed (other topics' content): what the plan's surface looks like (T2 step 6b), the crack, fatigue and rut
+geometry (T3, T4), the stiffness shading (T2).
+
+Steps:
+- [x] Review and proposals (this section; ASPHALT_SCIENCE.md "T0: graphic standards") **-> zack's review**
+- [ ] 1-8 above, in the order zack keeps
 
 ### T1 Structure: Done (first pass)
 
@@ -446,7 +568,7 @@ is its git branch:
 | Asphalt T2: binder ageing | `asphalt/t2-binder-ageing` | Open |
 | Asphalt T3: thermal cracking | `asphalt/t3-thermal-cracking` | Open (started before T2 finished, see below) |
 | Asphalt T4: loads (fatigue and rutting) | `asphalt/t4-loads` | Open (research; Model 3 waiting for review) |
-| Asphalt T0: UI and graphics | `asphalt/t0-ui-graphics` | Open (review and proposals first) |
+| Asphalt T0: UI and graphics | `asphalt/t0-ui-graphics` | Open (review and proposals written; waiting for zack's review) |
 | Asphalt V: LTPP section check | `asphalt/v-ltpp-section` | Waiting for InfoPave |
 
 Later topics follow the same pattern (`Asphalt T5: water and potholes` on `asphalt/t5-water-potholes`, and so on). Normally a topic's branch
@@ -504,3 +626,4 @@ around the topics' content, not the content; T2's surface drawing (step 6b) stay
 | Nov 28 2026 | T3 | Ageing from T2 (c fitted at low T); second Python run | 2aab93e |
 | Nov 27 2026 | T4 | Sources read and filed; Model 3 (fatigue and rutting) written up for review | 4bf704e |
 | Nov 28 2026 | T4 | NCHRP 1-37A Part 3 ch. 3 filed and read; Model 3 revised | 96dff6d |
+| Nov 29 2026 | T0 | Review of the drawings and panel against the LTPP manual; proposals | this commit |
