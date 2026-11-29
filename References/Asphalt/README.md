@@ -221,6 +221,11 @@ in this folder with the file names below.
 - `MPhil_Thesis(M.Iwama).pdf` (filed by zack): Iwama, "Influence of Specimen Size and Orientation on the Mechanical
   Properties of Laboratory Compacted Asphalt Specimens", MPhil, University of Nottingham (2009). Aggregate orientation
   and segregation by image analysis: for T2 step 6b (stone orientation), not T5; not yet read.
+- `mndot_1997_larson_dempsey_icm_v2.pdf`: Larson & Dempsey, "Enhanced Integrated Climatic Model Version 2.0", Mn/DOT
+  DTFA MN/DOT 72114 (1997), https://sll.dot.state.mn.us/research/pdf/1997MRRDOC002.pdf. Scanned user manual: the
+  EICM's component models in words (ch. 1), crack infiltration 0.1 ft3/h per ft of crack for asphalt (ch. 3).
+- Wanted for the EICM's equations: Lytton et al., FHWA-RD-90-033 (1990; NTIS PB94121043); Dempsey, Herlach & Patel,
+  FHWA/RD-84/115 vol. 3 (1985); Guymon, Berg & Johnson, CRREL (1986).
 - `NHCRP_HH.pdf`: byte-identical copy of `nchrp_1-37a_2003_appendix_hh_thermal_cracking.pdf`.
 - LTRC 621 (above) restates the later NCHRP 1-40D EICM; its correlations differ from 1-37A's, so Model 5 uses 1-37A.
 - Wanted (sold or not found): HDM-4 vol. 6, Morosiuk, Riley & Odoki 2004 (PIARC); Paterson 1987 (World Bank / Johns

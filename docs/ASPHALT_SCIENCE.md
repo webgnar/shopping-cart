@@ -50,7 +50,9 @@ the site, from the LTPP section being modelled.
 4. **Load fatigue cracking and rutting (wheel paths, crocodile cells).** Repeated axle loads bend the layer; damage
    builds (Miner's rule) until it cracks, and the layers deform permanently. Source: MEPDG bottom-up fatigue and
    rutting (the same layered analysis drives both).
-5. **Consequences of cracking:** crack widening (LTPP severity), water getting in, potholes.
+5. **Water and the consequences of cracking:** water in the base and subgrade through the year (equilibrium with
+   the water table, freezing, thaw weakening; NCHRP 1-37A's EICM, Model 5), crack widening (LTPP severity), water
+   getting in through cracks, potholes.
 6. **Repairs:** crack sealing, patching, overlays, judged against LTPP's maintenance experiments (SPS-3, SPS-5).
 
 Throughout: crack geometry (how cracks run and meet: Bohn, Shorlin) and the LTPP manual's definitions, survey and
@@ -58,7 +60,7 @@ drawings.
 
 **Not studied (out of scope unless decided otherwise):** binder chemistry beyond its ageing rate; the mix's
 microstructure and stones (the lattice is a research tool, not part of the simulation); mix design and
-construction quality; drainage and frost heave; other base types (cement- or lime-treated bases, full-depth
+construction quality; drainage design (drains, edge drains) and frost heave; other base types (cement- or lime-treated bases, full-depth
 asphalt, concrete); slippage cracking (not an LTPP distress); bleeding, shoving, polished aggregate and raveling
 (until a source is found); individual vehicles (traffic is counted in ESALs).
 
@@ -1068,12 +1070,11 @@ MEPDG_AXLE_LOAD_DIST_FACTOR) kept "mainly for comparison and quality assurance".
 ## Model 5: water and potholes (proposal for review; T5)
 
 **Status: sources read and filed (Nov 28); revised Nov 29 after zack filed the primaries (NCHRP 1-37A Part 2 ch. 3,
-Appendix DD, HDM-III vol. 1), which were read and now replace the restatements; waiting for zack's review; no Python
-check yet, no code.** Every number quoted is from the source named next to it. "Derived" marks our own algebra on a
-sourced equation; "assumption" marks a choice with no source; gaps are listed at the end. **Scope:** the register's
-Scope lists "drainage and frost heave" as not studied. This model brings in water in the unbound layers (moisture,
-freezing, thaw weakening) and potholes; **frost heave stays out** (no model of it chosen). Changing the Scope
-paragraph is zack's call.
+Appendix DD, HDM-III vol. 1), which were read and now replace the restatements; zack's decisions recorded Nov 29
+(below); the EICM's own temperature model chosen, its missing parts Wanted; no Python check yet, no code.** Every number quoted is from the source named next to it. "Derived" marks our own algebra on a
+sourced equation; "assumption" marks a choice with no source; gaps are listed at the end. **Scope (zack, Nov 29):** the
+register's Scope now takes in water in the unbound layers (moisture, freezing, thaw weakening) and potholes; drainage
+design and **frost heave stay out**.
 
 **Why now** (from T4's Python check): with MEPDG's 2008 calibration the c620 lots don't alligator-crack in 20 years
 with base and subgrade at optimum moisture all year. Model 3 left out the EICM's seasonal moduli. c620 (p. 28):
@@ -1082,12 +1083,32 @@ pavement is to provide a seal over the underlying soil"; ponding "is an unaccept
 lot construction". FHWA-HRT-16-084 Table 3: alligator cracking "is aggravated by ... a weak AC surface, base, or
 subgrade layer; thin AC surface or base layer; and poor drainage".
 
+### Decisions (zack, Nov 29)
+
+1. **Unbound moduli:** 1-37A's Fenv (equilibrium from the water table, frozen, thaw, linear recovery), half-monthly,
+   into T4; MnROAD's measurements as the check, not a tuning.
+2. **Water through cracks: left out for now, but needed** ("this is important. We will need this"). It comes back as
+   its own step once the moduli work, with the EICM's own infiltration model (below) and checked by the V thread on
+   SMP section 83-1801. Kept in the plan, not dropped.
+3. **Freeze and thaw: the EICM's model**, not the Mn/DOT index stand-in (equation 8 below, revised).
+4. **Potholes: as proposed.** HDM-III as the model, fed by wide cracking; axle counts of all vehicles as a new input;
+   area in the survey until a count and size rule is sourced. **The link (my reading of "as proposed"; to confirm):**
+   HDM-III's own definition of wide cracking, cracks 3 mm or wider with spalling (Table 4.1), applied to our cracks
+   once T3 and T4 give widths. Until then no crack in the sim is "wide", so no potholes form. LTPP M/H fatigue
+   severity was the other candidate; T4 has no severity model either.
+5. **Inputs:** subgrade fine-grained and the water table at 10 ft, as T4 assumed; P200, PI and D60 of the subgrade
+   stay stated assumptions in the Python check. Scope changed as above.
+
+Paterson 1987: zack uploaded it, but it isn't on any branch yet (Nov 29: the latest References commit holds ΔTc,
+the PAVER airfield manual and AAPTP 06-01 instead). HDM-4 vol. 6: not found.
+
 ### Sources, and what each gives
 
 | Source (References/Asphalt) | Read for | What T5 takes |
 |---|---|---|
 | NCHRP 1-37A (2004) Part 2 ch. 3, "Environmental Effects" (`Part2_Chapter3_Environmen.pdf`, filed by zack Nov 29) | 2.3.1-2.3.3 in full; 2.3.4 skimmed | **Primary text of every EICM equation T5 uses.** The EICM's three parts (CMS heat, CRREL frost, Texas A&M infiltration and drainage); water table as the main moisture input (2.3.2.3); infiltration levels none / minor 10 % / moderate 50 % / extreme 100 % of precipitation (2.3.2.4); Level 2 correlations for G_s, S_opt, w_opt, gamma_d,max (Table 2.3.3) and the SWCC (Table 2.3.6, eqs. 2.3.1-2.3.3); Mr = Fenv Mr_opt (2.3.4); the moisture-modulus model (2.3.5, Table 2.3.8); frozen modulus, thaw reduction RF, recovery ratio (2.3.6-2.3.7, Tables 2.3.9-2.3.12); node and layer factors (Tables 2.3.11-2.3.13, eqs. 2.3.8-2.3.13) with a worked example (fig. 2.3.9) |
 | NCHRP 1-37A Appendix DD-1 to DD-4 (Witczak, Andrei, Houston and others, 2000) (`NHCRP_DD.pdf`, filed by zack) | DD-1 revised model; DD-2 in full; DD-3 conclusions and recommendations; DD-4 conclusions | DD-1: the model's origin (eq. 12, Table 4: beta = ln(-b/a) = -0.0401 coarse, -0.3944 fine); fitted to lab data within +-30 % of S_opt, flattened beyond; **LTPP SMP bases sit at 3-10 % saturation, over 50 % below S_opt**. DD-2: 10 LTPP sites; **"the changes in MR which occur due to the change from So = Sopt to Sequil are considerably larger than the seasonal oscillations"**, so a constant equilibrium MR "except during periods of freezing, thawing, and recovery" is "a satisfactorily good engineering approximation"; a hand calculation of S_equil and its check against the EICM on 7 layers at 5 sites (Table 4); rainfall through cracks gives "very minor effects on MR" at these sites. DD-3: frozen and thawed moduli from the literature (RF ranges by soil). DD-4: EICM v2.6 against LTPP TDR moisture; the suction = (depth to water table) x gamma_w assumption "is not good, particularly when the water table is deep" |
+| Larson & Dempsey, *Enhanced Integrated Climatic Model Version 2.0*, Mn/DOT DTFA MN/DOT 72114 (1997) (`mndot_1997_larson_dempsey_icm_v2.pdf`, filed this thread from the Mn/DOT library; scanned) | ch. 1 (component models), ch. 3 (inputs) | The EICM's parts in words: CMS (surface energy balance, forward finite-difference conduction with latent heat) passes the temperature at the bottom of the bound layers to CRREL (coupled heat and moisture in the soil; phase change isothermal at the freezing point, latent heat 80 cal/g; a segment held at freezing until it has gained or lost the latent heat); freezing range 0 to -1 C for thermal properties; **the infiltration model: 0.1 ft3/h per ft of crack for asphalt** (the FHWA notebook's 2.4 ft3/day/ft), from surveyed crack length per surveyed length; probability of a wet or dry base from rainfall intensity-duration-frequency. The formulations are in Lytton et al. 1990 (FHWA-RD-90-033): Wanted |
 | NCHRP 1-37A Part 3 ch. 3 (2004) (`nchrp_1-37a_2004_part3_ch3_...`, filed by zack) | 3.3.3.5-3.3.3.6, seasonal analysis, rutting steps | **The flexible models were calibrated with no infiltration** (p. 3.3.28, quoted below); monthly steps become half-months in freeze-thaw; frozen layers rut "(for all practical purpose)" not at all (pp. 3.3.56-57); cracks "permit water infiltration" (p. 3.3.16), no model of it |
 | AASHTO MEPDG Manual of Practice, 2008 (`AASHTO08.pdf`) | pp. 17, 34-35, 127-133 | The ICM adjusts unbound Mr monthly by moisture relative to optimum, raises it frozen, lowers it thawing (p. 35); calibration used the software's default hydraulic inputs (p. 128); "The MEPDG assumes that all water-related problems will be addressed via the materials and construction specifications" (p. 133); water table within 5 ft: subdrainage recommended (p. 132) |
 | Watanatada, Harral, Paterson, Dhareshwar, Bhandari, Tsunokawa, *The Highway Design and Maintenance Standards Model*, vol. 1, *Description of the HDM-III Model* (World Bank, 1987) (`The Highway Design and Maintenance Model - Description of the HDM-III Model.pdf`, filed by zack) | 4.2.2 (cracking definitions), 4.2.4-4.2.5 (pp. 101-104), Tables 4.1-4.2 | **The pothole model**, after Paterson 1987: initiation a set time after wide cracking (or ravelling) passes a threshold; growth in area from wide cracking, ravelling and enlargement of existing potholes, driven by axle counts, structure, surfacing thickness, base type and rainfall; equations below |
@@ -1131,7 +1152,7 @@ subgrade layer; thin AC surface or base layer; and poor drainage".
    rain draining from MnROAD's bases within days. The EICM has an infiltration model (fraction of precipitation;
    DD-4: crack length as an input) but the flexible calibration ran without it. **Options for zack:** (a) leave it out
    until the V thread can check it on SMP section 83-1801 Manitoba (on V's shortlist; in HRT-20-006; and a DD-2 site:
-   its base at S_equil 77-88 %, Fenv 1.09-1.16); (b) an uncalibrated aggravator. **Proposed: (a).**
+   its base at S_equil 77-88 %, Fenv 1.09-1.16); (b) an uncalibrated aggravator. **Decided: (a), and it is needed later** (Decisions, 2).
 3. **Thaw weakening: the EICM is milder and longer than MnROAD measured.** For the build-up's base (Mn/ROAD Class
    6sp: 46 % passing 4.75 mm, so "mostly gravel"; 4.7 % passing 0.075 mm; non-plastic) Table 2.3.9 gives RF = 0.85 and
    Table 2.3.12 a 90-day linear recovery. MnROAD's thin cells measured 0.54-0.85 of the fall modulus in the four
@@ -1143,12 +1164,12 @@ subgrade layer; thin AC surface or base layer; and poor drainage".
    P200 x PI = 0, else 1 x 10^6 psi** (Table 2.3.11); the 3 / 2 / 1 x 10^6 psi values (coarse / silt / clay) are the
    literature averages DD-3 and Part 2 report, not what is used (the Nov 28 draft called this a contradiction in LTRC
    621; it isn't). **Proposed: the EICM as published (what the calibration ran on), MnROAD as the check, the gap
-   reported, not tuned.** zack's call.
+   reported, not tuned.** Decided (Decisions, 1).
 4. **Potholes: HDM-III is now in hand; it can be linked, with three decisions.** HDM-III's potholes need **wide
    cracking** (Table 4.1: "interconnected or line cracks of 3 mm crack width or greater, with spalling", AASHTO
    class 4) over at least 20 % of the carriageway, while T4 gives MEPDG's alligator area (all severities, % of lane).
    (a) The link from T4's (and T3's) cracking to ACRW is not in any source in hand; candidates: LTPP moderate-and-high
-   fatigue area (moderate allows "slightly spalled") or cracks wider than 3 mm once T3/T4 give widths. **zack's call.**
+   fatigue area (moderate allows "slightly spalled") or cracks wider than 3 mm once T3/T4 give widths. **Taken: the 3 mm with spalling definition** (Decisions, 4; to confirm).
    (b) HDM-III's traffic is **YAX, axles of all vehicle classes** (cars too), in millions per lane per year, not
    ESALs: a new input (vehicle counts for the lot). (c) HDM-III predicts area only; potholes as drawn objects need a
    count, size and place: HDM-4 (vol. 6, not filed) counts potholes; LTPP gives only the 150 mm minimum. HDM-III's
@@ -1188,14 +1209,33 @@ subgrade layer; thin AC surface or base layer; and poor drainage".
    FR = RF + R_equil RR - RR RF if S_equil < S_opt, else FR = R_equil (RF + RR - RR RF).
 7. **Layer factor per period** (2.3.13, springs in series over nodes and hours): Fenv = h_total t_total / sum_t sum_node
    (h_node / F_node,t). Worked example in fig. 2.3.9: base 1.45, subbase 0.92 (the Python check reproduces it).
-8. **When the layers freeze and thaw.** The EICM computes frost and thaw depth with its CMS heat model (Part 2 ch. 3,
-   2.3.4, eqs. 2.3.16 onward: surface energy balance and finite-difference conduction with latent heat), and CRREL for
-   frost in the soil. **Proposed stand-in until that is coded:** Mn/DOT's indices, checked against MnROAD's frost
-   sensors (Ovik pp. 63-64): FI = sum(0 C - T_mean) from when the daily mean stays below 0 C; TI = sum(T_mean - T_ref),
-   T_ref 1.5 C in the week of February 1 rising 0.5 C a week to 7.5 C in the week of April 26 (eqs. 3.4-3.5; T_mean =
-   (T_max + T_min) / 2); frozen from FI > 90 C-days until TI > 15 C-days (Table 3.9), then RR runs from 0. Daily T_max
-   and T_min: the GHCN-Daily records T3 filed. A stated extrapolation outside Minnesota, and whole layers freeze and
-   thaw at once (no frost depth). Option: code the CMS model instead (equations in hand; heavier). zack's call.
+8. **When the layers freeze and thaw: the EICM (zack, Nov 29).** What is in hand:
+   - **Surface energy balance** (Part 2 eqs. 2.3.16-2.3.27): Qi - Qr + Qa - Qe +- Qc +- Qh +- Qg = 0; net short wave
+     Qs = a_s R* (A + B Sc/100), A = 0.202, B = 0.539 (Midwest), a_s the shortwave absorptivity (0.85 default; 0.80-0.90
+     weathered, 0.90-0.98 fresh), Sc percent sunshine, R* extraterrestrial radiation on a horizontal surface (latitude
+     and declination; formula not printed); long wave Ql = (Qz - Qx)(1 - N W/100), Qz = sigma Tair^4 (G - J 10^(-rho p)),
+     G = 0.77, J = 0.28, rho = 0.074, p the vapour pressure (1-10 mm Hg), Qx = sigma epsilon Ts^4, epsilon 0.93, N cloud
+     base factor 0.8-0.9, W = 100 - Sc; convection Qc = H (Tair - Ts), H = 122.93 [0.00144 Tm^0.3 U^0.7 + 0.00097
+     (Ts - Tair)^0.3], capped at 3.0 Btu/(h ft2 F); Qh neglected. Air temperature through the day: a sine with its
+     minimum just after sunrise and peak in early afternoon, from the daily max and min (p. 2.3.44).
+   - **Conduction downward:** one-dimensional forward finite difference with latent heat, to a constant deep ground
+     temperature node (pp. 2.3.39-2.3.40); thermal properties: asphalt K 0.44-0.81 Btu/(ft h F), Q 0.22-0.40 Btu/(lb F)
+     (Table 2.3.1); dry unbound K by AASHTO class (A-1-a 0.30, A-4 0.22, A-6 0.18 ...) and Q 0.17-0.20 (Table 2.3.5),
+     made wet and frozen from the water and ice content (how: not printed); phase change at the freezing point with
+     latent heat 80 cal/g (ICM manual); **frost depth is the 30 F isotherm** (p. 2.3.44).
+   - **Frozen, then recovering:** a node below the frost line takes FF; once it thaws, RR runs from 0 (item 6).
+   **Missing, Wanted:** the finite-difference grid and conduction formulation, the wet and frozen thermal properties
+   and the deep ground temperature (Dempsey, Herlach & Patel 1985, FHWA/RD-84/115 vol. 3; Lytton et al. 1990,
+   FHWA-RD-90-033; CRREL: Guymon, Berg & Johnson 1986), and the R* formula. **Proposed until they are filed:** the
+   standard heat equation with an apparent heat capacity carrying the latent heat between 0 and -1 C (derived, the
+   textbook form of what the ICM manual describes), R* from solar geometry (derived, textbook), and the soil's water
+   content from item 4. **New climate inputs:** hourly or daily wind speed, percent sunshine (or cloud cover),
+   vapour pressure. GHCN-Daily has wind (AWND) for Burlington; sunshine is not in GHCN-Daily (gap; the MEPDG's
+   own climate files have it, on InfoPave, blocked).
+   **One owner for temperature:** T2 owns the asphalt's temperature (`PavementTemperature`, FHWA-RD-97-103). The EICM
+   would compute a second one. Proposed: T5's EICM computes the whole column, but only its base and subgrade
+   temperatures are used; the asphalt's stay T2's, and the Python check compares the two at the bottom of the
+   asphalt. For the hub.
 
 **Potholes (HDM-III vol. 1, sec. 4.2.4, pp. 101-104; asphalt concrete on a granular base).**
 
@@ -1220,10 +1260,10 @@ subgrade layer; thin AC surface or base layer; and poor drainage".
 | Input | Value proposed (source) | Arrives from |
 |---|---|---|
 | Base: gradation (P4, P200, D60), PI, Mr_opt | Mn/ROAD Class 6sp (aggregate profile Table 1, filed for T2): P4 46 %, P200 4.7 %, D60 about 7.2 mm (derived); non-plastic (assumption until a test); Mr_opt 276 MPa (T4) | build-up; Mr from T4's proposed base row |
-| Subgrade: P200, PI, D60, Mr_opt | c620 gives only "good, CBR 9"; T4 assumed fine-grained (**gap; zack's call**, or the LTPP section's) | build-up; Mr = 2555 CBR^0.64 (T1, built) |
+| Subgrade: P200, PI, D60, Mr_opt | c620 gives only "good, CBR 9"; fine-grained (zack, Nov 29, as T4 assumed); P200, PI, D60 stated assumptions in the Python check | build-up; Mr = 2555 CBR^0.64 (T1, built) |
 | **Groundwater table depth** | T4 assumed 10 ft (3.05 m) | **Input (site), already proposed by T4** |
-| **Daily air maximum and minimum, year by year** | GHCN-Daily, Burlington 1991-2020 (filed by T3) | **T3's proposed row, widened** |
-| **Axles per lane per year, all vehicles (YAX)**; carriageway width W, effective lanes | none in hand for a lot (gap; zack's call) | **New input (traffic)**, only for potholes |
+| **Daily air maximum and minimum, year by year; wind speed; percent sunshine; vapour pressure** | GHCN-Daily, Burlington 1991-2020 (max and min filed by T3; wind available, not filed); sunshine: gap | **T3's proposed row, widened** |
+| **Axles per lane per year, all vehicles (YAX)**; carriageway width W, effective lanes | none in hand for a lot (gap; a value is needed before potholes run) | **New input (traffic)**, only for potholes |
 | Mean monthly precipitation (MMP) | NOAA normals for the site (not filed) | New input (climate), only for potholes |
 | Wide cracking ACRW and its start (TYCRW) | from T4's alligator area (and T3's cracks) through a link zack picks | T4, T3 |
 
@@ -1241,8 +1281,9 @@ subgrade layer; thin AC surface or base layer; and poor drainage".
    4.9 m, 48 kPa, S_equil 5.5 %, factor 2.00; VT subgrade: 0.06 m, 100 %, 0.66) from the Table 2.3.3 and 2.3.6
    correlations; this also settles the D60 unit.
 3. Fig. 2.3.9's composite Fenv (base 1.45, subbase 0.92) from its matrix.
-4. Freeze and thaw timing from the stand-in on Minneapolis GHCN-Daily against MnROAD (FI from about November 15, thaw
-   about March 20, Ovik p. 73); the base through a Burlington year against Ovik Table 4.15.
+4. The EICM temperature column on Minneapolis weather against MnROAD's frost timing (FI from about November 15, thaw
+   about March 20, Ovik p. 73; frost depth against MnROAD's sensors if a record is found); its asphalt temperatures
+   against T2's `PavementTemperature`; the base through a Burlington year against Ovik Table 4.15.
 5. T4's loads chain with the seasonal moduli for the default lot and the c620 rows, against Model 3's constant-Mr run
    and HRT-16-084's SPS-8 record.
 6. HDM-III: TMIN and the growth terms against its fig. 4.9 (a)-(d) (initiation against traffic, annual increments,
@@ -1250,14 +1291,17 @@ subgrade layer; thin AC surface or base layer; and poor drainage".
 
 ### Not in it, and gaps
 
-- **The EICM's heat model (CMS) and frost model (CRREL):** equations of CMS in Part 2 ch. 3 (2.3.4), not yet read in
-  full; the FI/TI stand-in replaces them for now. Moisture flow over time (Darcy, unsaturated conductivity): not
+- **The EICM's conduction formulation, wet and frozen thermal properties, CRREL: Wanted** (FHWA/RD-84/115 vol. 3,
+  FHWA-RD-90-033, Guymon et al. 1986; DTIC, NTIS and trb.org refused from this session); a textbook stand-in until then.
+- Moisture flow over time (Darcy, unsaturated conductivity): not
   needed, DD-2's equilibrium approximation replaces it.
 - **Equilibrium suction under a deep water table:** DD-4 says the y_GWT gamma_w assumption "is not good, particularly
   when the water table is deep"; 1-37A uses it anyway. The later 1-40D EICM (as LTRC 621 restates it) adds the
   Thornthwaite moisture index; not adopted (not the calibration's).
-- **HDM-4 vol. 6 (Morosiuk, Riley & Odoki 2004) and Paterson 1987: Wanted** for the pothole count and size, and CR.
-- **Link from MEPDG alligator area to HDM wide cracking:** no source; zack's call.
+- **HDM-4 vol. 6 (not found) and Paterson 1987 (uploaded by zack, not yet on a branch): Wanted** for the pothole count
+  and size, and CR.
+- **Water through cracks: deferred, not dropped** (zack). The EICM's infiltration model (ICM manual) is the candidate.
+- **Link from our cracks to HDM wide cracking:** no source; HDM-III's own 3 mm definition taken (to confirm); crack widths are a gap in T3 and T4.
 - **Pumping (ACP 15): Gap.** HRT-16-084 Table 3: load primary, moisture, subgrade and material contributing.
 - **Standing water in ruts and ponding: Gap as a model** (geometry once the lot's grading is an input).
 - **Stripping:** left to materials specifications by MEPDG; out.
