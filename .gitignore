@@ -7,4 +7,5 @@ shopping-cart/assets/manhattan_skyline/
 
 # Windows temp copies Godot leaves next to a locked DLL
 ~*.TMP
+~*.dll
 desktop.ini
