@@ -257,7 +257,7 @@ Steps (one commit each; stop for zack's review where marked):
 - [ ] 6. Checks between topics (thicker layer, aged binder, colder climate)
 - [ ] 7. Roadmap and science register updated
 
-### T4 Loads: fatigue cracking and rutting: Current (Model 3 checked in Python, waiting for zack's review)
+### T4 Loads: fatigue cracking and rutting: Done (first pass, Nov 29: ruts drawn; alligator area computed, not drawn)
 
 What it does: repeated axle loads bend the layer; damage adds up (Miner's rule) until the wheel paths crack into
 crocodile cells; the layers also deform permanently (ruts). Rutting sits here, not in T5, because the same
@@ -336,13 +336,14 @@ Steps (one commit each; stop for zack's review where marked):
   matches Boussinesq and Pan's Everstress example; wander methods agree; rutting trends right; **the default road
   and every c620 Table 5 build-up at its design traffic rut 4-10 mm and don't alligator-crack in 20 years** (10 %
   needs about 530,000 ESAL/yr on the default road); findings in Model 3 **-> zack's review, before any code**
-- [ ] 1. New inputs (shared table rows agreed in the hub first): traffic, wander, base Mr, soil class, GWT, Va, Vbe
-- [ ] 2. Layered elastic solver (own file), against the Python
-- [ ] 3. Fatigue damage and alligator area per wheel path, year by year (own file)
-- [ ] 4. Rutting by layer, year by year, with wander (own file)
-- [ ] 5. Drawn: rut in plan and section by layer; alligator area in the wheel paths; survey ACP 1 and 9
-- [ ] 6. Checks between topics (thicker structure, more ESALs, aged binder)
-- [ ] 7. Roadmap and science register updated
+- [x] 1. New inputs (zack: code now, Nov 28; shared table rows added): traffic, wander, Poisson's ratios, base Mr, soil class, water table, Va, Vbe (`PavementLayer`, `PavementBuildup`, `AsphaltSim.esals_per_year`, `wander`; check "the build-up carries the load inputs")
+- [x] 2. Layered elastic solver (`LayeredElastic`, Pan 2007, propagator derived) and the mix modulus (`MixModulus`: 97-06 AC-20 curve, AMAC c 0.54 as T3); checks "layered elastic: one layer is Boussinesq" (0.000 %), "layered elastic matches the reference" (0.39 %), "mix modulus follows its fit"
+- [x] 3. Fatigue damage and alligator area per wheel path, year by year (`PavementLoads`; strains at 1, 5, 10, 20, 30 years on the worker pool, about 12 s once per build-up and site)
+- [x] 4. Rutting by layer, year by year, with wander; check "loads match the chain" (default road at 20 years: 4.95 mm rut, DI 2.07e-4; chain 4.94, 2.06e-4)
+- [x] 5. Drawn: rut in the height map (plan, relief, 3D preview) and the section by layer, measured by the survey's straightedge (ACP 9); lab Traffic box. **Alligator area: computed and shown as a number, not drawn** (where it starts needs the thickness correlation length, its cell size has no source); checks "the plan ruts with the loads", "more traffic ruts deeper"
+- [x] 6. Checks between topics: "thicker ruts less, more traffic more" (20 yr: 5.0 mm at 76 mm, 3.9 at 127 mm; damage x 10 at x 10 traffic). Aged binder: not checked separately (ageing is inside every run)
+- [x] 7. Roadmap and science register updated
+- [ ] Later: draw the alligator area (weakest point first; needs a thickness correlation length and a cell size source); revisit the "light lots don't crack" verdict against the LTPP section (V)
 
 ### T5 Water and potholes: Later
 
@@ -394,7 +395,7 @@ appear only on the distress map's second axis.
 | Surface ageing p | - (0 to 1) | T2 | T2 albedo | `BinderAgeing.surface_progress()` | Built |
 | Albedo | - (0 to 1) | T2 | T0 plan | `BinderAgeing.albedo()`, `AsphaltSim.albedo()` | Built (drawn flat; composition in 6b) |
 | Slip length Xc | m | T1 | T3 | `AsphaltSimState.slip_length()` | Built |
-| Westergaard radius (wheel spread) | m | T1 | T4 | `AsphaltSimState.wheel_spread()` | Built; replaced in T4 |
+| Westergaard radius (wheel spread) | m | T1 | placeholder fatigue cells only | `AsphaltSimState.wheel_spread()` | Built; T4's strains come from `LayeredElastic` instead |
 | Mixture modulus (from binder stiffness; AMAC gives no strength, see T3) | Pa | T4 codes it (zack: code now, Nov 28): the Mn/DOT 97-06 AC-20 warm curve with Model 2's AMAC shift, c = 0.54 (T3's fit) | T4 (T3 may use the shift) | `MixModulus` | T4 step 2 |
 | Traffic: ESALs per year, lateral wander | -, m | Input | T4 | `AsphaltSim.esals_per_year` (500, assumption), `wander` (0.254, MOP) | Built (T4 step 1) |
 | Poisson's ratio of every layer; base resilient modulus; subgrade Poisson, soil class, water table | -, Pa, -, -, m | Input (build-up) | T4 | `PavementLayer.poisson`, `resilient_modulus`; `PavementBuildup.subgrade_poisson`, `subgrade_fine_grained`, `water_table` | Built (T4 step 1; zack: code now, Nov 28) |
@@ -418,7 +419,7 @@ as soon as both of its topics exist.
 | A thicker asphalt layer gives a longer slip length and wider crack spacing | T1, T3 | T3 |
 | A more aged (stiffer) binder cracks sooner in the cold | T2, T3 | T3 |
 | A colder climate gives more thermal cracks | T2, T3 | T3 |
-| A thicker structure gives less fatigue and less rutting; more ESALs give more | T1, T4 | T4 |
+| A thicker structure gives less rutting; more ESALs give more (fatigue too small on c620 build-ups to test) | T1, T4 | Built |
 | Potholes form only where there are cracks | T3/T4, T5 | T5 |
 | An overlay adds a layer, resets the albedo to fresh and restarts the ageing | T6, T1, T2 | T6 |
 
@@ -443,7 +444,9 @@ is its git branch:
 | Asphalt simulator (the hub: roadmap, planning, reviews) | `claude/focused-hamilton-r9x9hq` (made before this rule) | Open |
 | Asphalt T2: binder ageing | `asphalt/t2-binder-ageing` | Open |
 | Asphalt T3: thermal cracking | `asphalt/t3-thermal-cracking` | Open (started before T2 finished, see below) |
-| Asphalt T4: loads (fatigue and rutting) | `asphalt/t4-loads` | Open (research; Model 3 waiting for review) |
+| Asphalt T4: loads (fatigue and rutting) | `asphalt/t4-loads` | Open (first pass coded; alligator drawing and the LTPP check left) |
+| Asphalt T3b: block cracking | `asphalt/t3b-block-cracking` | Open (research; opened from T4 at zack's request, Nov 28) |
+| Asphalt T5: water and potholes | `asphalt/t5-water-potholes` | Open (research; opened from T4 at zack's request, Nov 28) |
 | Asphalt V: LTPP section check | `asphalt/v-ltpp-section` | Waiting for InfoPave |
 
 Later topics follow the same pattern (`Asphalt T5: water and potholes` on `asphalt/t5-water-potholes`, and so on). Normally a topic's branch
@@ -499,3 +502,4 @@ codes it. T4 adds traffic, wander and rut depth to the shared quantities table o
 | Nov 28 2026 | T4 | Layered elastic source (Pan 2007) filed; zack's decisions recorded | 6874292 |
 | Nov 28 2026 | T4 | Chain checked in Python; LTPP thickness spread filed | e4eb899 |
 | Nov 28 2026 | T4 | zack's review of the check: deep-subgrade fix accepted; verdict waits for LTPP; block cracking noted as the likely warm-lot cracking (no model) | this commit |
+| Nov 29 2026 | T4 | Steps 1-7 coded: inputs, layered elastic, mix modulus, fatigue and rutting, ruts drawn by layer, checks | 177c9d5, fd81e01, 9aef61f, a6c3951, this commit |

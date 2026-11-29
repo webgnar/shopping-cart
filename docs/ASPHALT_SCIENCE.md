@@ -105,8 +105,8 @@ references. No big-bang refactor.
 |---|---|---|---|
 | Binder oxidation | 1 - exp(-t climate / 9 yr) | Placeholder | Field oxidation kinetics (Glover group, Texas A&M) |
 | Crack opening drive | 0.4 + 0.9 x oxidation | Placeholder | Thermal stress E alpha dT from a climate record |
-| Fatigue rate | 0.085 x traffic / structure x (h0/h)^2 x multipliers | Placeholder (1/h^2 sourced) | Model 3 (T4): MEPDG eqs. 5-4, 5-5 (allowable loads from tensile strain, Miner's sum) |
-| Fatigue thresholds | crack at 1.0, cells at 1.2, broken at 1.4 | Placeholder | Model 3 (T4): MEPDG eq. 5-6 (damage -> % lane area) |
+| Fatigue rate | Placeholder rule with `placeholders` on; with it off, `PavementLoads`: MEPDG eqs. 5-4, 5-5 (2008 constants) on `LayeredElastic` strains | Sourced (off) / placeholder (on) | Model 3 |
+| Fatigue thresholds | Placeholder with it on; off: MEPDG eq. 5-6, percent of lane area (reported, not drawn) | Sourced amount; placement and cell size Gap | Model 3; thickness spread FHWA-RD-03-041, correlation length wanted |
 | Water damage, pothole birth | k_d 0.6, birth at damage 1.0 | Placeholder | LTPP data; pumping is ACP 15 |
 | Pothole depth | starts 12 mm, +30 mm/yr, stops at 90 mm | Placeholder | LTPP ACP 8 severity classes: < 25, 25-50, > 50 mm. The cross-section shows 90 mm cuts 14 mm into the base under 76 mm of asphalt, though the code says holes stop at the base course |
 
@@ -129,7 +129,7 @@ references. No big-bang refactor.
 |---|---|---|---|
 | Crack depth | 4 x width, 4-50 mm (`AsphaltSim.crack_depth`) | Placeholder | Drawn dashed in the cross-section. Next: top-down / bottom-up cracks and how far through the layers they have gone |
 | Spalls | 2.2 x width + 8 mm wide, 6 mm deep | Placeholder | LTPP: "spalled" is part of the fatigue and patch severity words |
-| Rutting | 1.1 mm/yr x traffic / structure, capped at 25 mm; only the surface sinks (the cross-section shows the layer interfaces flat) | Placeholder | Model 3 (T4): MEPDG eqs. 5-1, 5-2 split it between asphalt, base and subgrade; LTPP measures it with a 1.2 m straightedge, patch severity uses < 6, 6-12, > 12 mm |
+| Rutting | Placeholder with it on (the game's lots); off: `PavementLoads`, MEPDG 5-1 and 1-37A 3.3.9-3.3.23 by layer with wander; height map and section by layer | Sourced (off) | Model 3. Default road 4.4 mm at 12 years, 5.0 at 20 (500 ESAL/yr, an assumption) |
 | Shoulder drop, fret drop | -25 mm, -35 mm (fixed) | Placeholder | LTPP ACP 14 (not measured in LTPP) |
 | Patch, fill, sealant, paint proud | 3, 4, 1.5, 0.8 mm | Placeholder | |
 | Bleeding, shoving | none | Missing | LTPP ACP 10, 11 |
@@ -835,7 +835,7 @@ paywalled); Alaska DOT AK-RD-86-26 (crack widths; host refused).
 ## Model 3: loads, bottom-up fatigue cracking and rutting (proposal for review; T4)
 
 **Status: written up from the sources below; revised Nov 28 after NCHRP 1-37A Part 3 ch. 3 was filed; checked in
-Python Nov 28 (results at the end of this model); waiting for zack's review; no code.** Every number quoted is from
+Python Nov 28 (results at the end of this model); coded Nov 29 (see "As coded").** Every number quoted is from
 the source named next to it. "Derived" marks our own algebra on a sourced equation; "assumption" marks a choice
 with no source; gaps are listed at the end. Units: the MEPDG equations are in inches, psi and F, so they keep
 those units inside each equation and are converted at the edges (the sim stays SI).
@@ -1141,6 +1141,26 @@ Table 26: dense-graded aggregate base 8.78 % (elevation data); thickness normall
 normals; each cell's damage comes from its own thickness; the lane's area FC (at the mean thickness) is filled
 weakest cells first. **Still a gap: the length over which thickness stays correlated** (the report gives 1-9 cores per
 section, no correlation length), which sets the cell length. On the default road it doesn't matter yet: FC is zero.
+
+### As coded (Nov 29; zack: "code the ruts and fatigue now")
+
+`LayeredElastic` (Pan 2007 ch. 7; propagator and projectors derived; Bessel by Abramowitz & Stegun 9.4), `MixModulus`
+(97-06 AC-20 curve; AMAC c = 0.54, T3's fit, one value for both threads), `PavementLoads` (everything above, 2008
+constants), wired into `AsphaltSim` (`loads()`, `loads_state()`, `rut_layers()`), the height map, the cross-section and
+the lab (Traffic box, status text). Choices made in coding, each checked:
+- The fast form of the solver (layer recursion, cut at 40 / z, the surface by subtracting the top layer's half-space
+  closed form): 0.06 % from the reference (`docs/asphalt_checks/loads_fast.py`); in GDScript 0.39 % (test).
+- Profiles run 3 m either side of a wheel path (the subgrade rut is broad: about 0.5 mm still at 0.9 m), strains
+  every 5 cm to 1 m then sparser; far-field strain error under 0.5 microstrain.
+- Across the road each point takes the rut of the wheel path deepest there, **not the sum**: the MEPDG analyses one
+  dual set (1-37A fig. 3.3.12) and is calibrated that way; summing the neighbours' subgrade tails would raise the
+  wheel-path rut by about 30 %.
+- The shallow asphalt sublayer interpolates from the true surface (the Python check used 0.05 a); the top sublayer
+  is in vertical tension under the duals anyway, so it doesn't rut.
+- Reproduces the chain: default road 4.95 mm and DI 2.07e-4 at 20 years (chain 4.94, 2.06e-4).
+
+Not drawn yet: the alligator area (amount computed; placement weakest point first needs the thickness correlation
+length, cell size has no source). The game's lots keep the placeholders (and their old ruts) until G.
 
 ### Not in it, and gaps
 
