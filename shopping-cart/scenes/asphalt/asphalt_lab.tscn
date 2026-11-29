@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/asphalt/cross_section_canvas.gd" id="41_section"]
 [ext_resource type="Script" path="res://scripts/asphalt/distress_map_canvas.gd" id="42_map"]
 [ext_resource type="Theme" path="res://assets/asphalt/paper_theme.tres" id="43_paper"]
+[ext_resource type="Resource" path="res://assets/asphalt/stones/cell18_corner_tiles.tres" id="44_stones"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_color"]
 shader = ExtResource("4_shader")
@@ -120,6 +121,7 @@ sim = NodePath("../../Sim")
 mode = 0
 base = NodePath("../Base")
 grain = ExtResource("5_grain")
+stone_tiles = ExtResource("44_stones")
 patch_texture = ExtResource("6_hotmix")
 fill_texture = ExtResource("7_coldmix")
 sealant_texture = ExtResource("8_sealant")

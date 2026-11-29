@@ -376,6 +376,7 @@ func _run() -> void:
 		grey_ok = grey_ok and mat.get_shader_parameter("use_albedo") == true and is_equal_approx(mat.get_shader_parameter("albedo"), lsim.albedo())
 	_check("the plan is drawn at the model's albedo", grey_ok and shaded > 0, "albedo %.3f at year %.1f, %d plan(s)"
 		% [lsim.albedo(), lsim.surface_age(), shaded])
+	_stone_plan_check(lab, lsim)
 	# The lab shows only what is sourced: no placeholder damage, ruts or repairs (docs/ASPHALT_SCIENCE.md, Scope).
 	_check("the lab shows only sourced models", not lsim.placeholders and lsim.cracks.is_empty() and lsim.rut_depth() == 0.0
 		and lab.get_node_or_null("Panel/Scroll/Box/Repair0") == null, "year %.1f, %d cracks, rut %.1f mm" % [lsim.time,
@@ -617,6 +618,34 @@ func _binder_ageing_checks() -> void:
 		% [aged[ccr].log_g(0.0, 10), aged[btv].log_g(0.0, 10)])
 	_stone_tile_checks()
 
+
+## T2 step 6c part 2: the plan is drawn from the stones, its mean held at the model's albedo; tiles laid from corner
+## colours seeded by the sim, one per 100 mm tile corner, even odds, the same each time and new with each surface.
+func _stone_plan_check(lab: Control, lsim: AsphaltSim) -> void:
+	var stones_ok := false
+	var detail := "no stone plan"
+	for cv: AsphaltCanvas in lab.find_children("*", "AsphaltCanvas", true, false):
+		if cv.stone_tiles == null or cv.mode != AsphaltCanvas.Mode.COLOR:
+			continue
+		var mat: ShaderMaterial = cv.base.material
+		var set := cv.stone_tiles
+		var depth := set.depth_for_albedo(lsim.albedo())
+		var row: Vector2 = set.row_at(depth)
+		var corners: Image = (mat.get_shader_parameter("stone_corners") as ImageTexture).get_image()
+		var ones := 0
+		for y in corners.get_height():
+			for x in corners.get_width():
+				ones += int(corners.get_pixel(x, y).r > 0.5)
+		var ones_share := float(ones) / (corners.get_width() * corners.get_height())
+		var again := set.corner_colours(7, lsim.size)
+		var same := again.get_data() == set.corner_colours(7, lsim.size).get_data() and again.get_data() != set.corner_colours(8, lsim.size).get_data()
+		stones_ok = (mat.get_shader_parameter("use_stones") == true and absf(set.albedo_at(depth) - lsim.albedo()) < 0.001
+			and mat.get_shader_parameter("stone_row") == int(row.x) and is_equal_approx(mat.get_shader_parameter("stone_row_f"), row.y)
+			and corners.get_width() == 101 and corners.get_height() == 101 and absf(ones_share - 0.5) < 0.03 and same
+			and set.depth_for_albedo(BinderAgeing.ALBEDO_FRESH) == 0.0)
+		detail = "worn %.2f mm for albedo %.3f (tiles' mean %.3f), %d x %d corners, %.1f %% colour 1" % [depth, lsim.albedo(),
+			set.albedo_at(depth), corners.get_width(), corners.get_height(), 100.0 * ones_share]
+	_check("the plan is drawn from the stones", stones_ok, detail)
 
 ## T2 step 6c part 1: the baked stone tile set (docs/asphalt_checks/bake_stone_tiles.py on the accepted corner-tile
 ## set). Targets from that bake: mean stone share 22.1 % at 0.5 mm worn and 43.8 % at 2 mm; fresh = binder film.

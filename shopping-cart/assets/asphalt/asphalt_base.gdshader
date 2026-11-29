@@ -25,6 +25,18 @@ uniform bool use_fresh_texture = true;
 // white paper being 1. No texture: the stones, grit, mottle and photo have no source yet.
 uniform bool use_albedo = false;
 uniform float albedo = 0.04;
+// Stones (T2 step 6c, with use_albedo): each 5 mm cell drawn from the baked stone tiles (StoneTileSet), albedo =
+// binder + (stone - binder) x share of the cell where stone shows at the worn depth. Tiles are laid by the corner
+// colours (one texel per tile corner, 0 or 1): tile code = bl + 2 br + 4 tr + 8 tl; atlas row = worn depth.
+uniform bool use_stones = false;
+uniform sampler2D stone_atlas : filter_nearest;
+uniform sampler2D stone_corners : filter_nearest;
+uniform float stone_tile_m = 0.1;
+uniform int stone_cells = 20;
+uniform int stone_row = 0;          // atlas row (worn depth) on the shallow side
+uniform float stone_row_f = 0.0;    // 0..1 towards the next row
+uniform float binder_albedo = 0.05;
+uniform float stone_albedo = 0.216;
 
 vec2 hash2(vec2 p) {
 	p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
@@ -109,6 +121,21 @@ void fragment() {
 			+ band(m.x, wheel_paths.z, 0.35) + band(m.x, wheel_paths.w, 0.35));
 		float v = clamp(0.5 + h / 0.2, 0.0, 1.0);
 		COLOR = vec4(vec3(v), 1.0);
+	} else if (use_albedo && use_stones) {
+		vec2 t = m / stone_tile_m;
+		ivec2 ti = ivec2(floor(t));
+		ivec2 c = min(ivec2(fract(t) * float(stone_cells)), ivec2(stone_cells - 1));
+		int bl = int(texelFetch(stone_corners, ti, 0).r > 0.5);
+		int br = int(texelFetch(stone_corners, ti + ivec2(1, 0), 0).r > 0.5);
+		int tr = int(texelFetch(stone_corners, ti + ivec2(1, 1), 0).r > 0.5);
+		int tl = int(texelFetch(stone_corners, ti + ivec2(0, 1), 0).r > 0.5);
+		int code = bl + 2 * br + 4 * tr + 8 * tl;
+		int x = code * stone_cells + c.x;
+		int y = stone_cells - 1 - c.y;
+		float a = texelFetch(stone_atlas, ivec2(x, stone_row * stone_cells + y), 0).r;
+		float b = texelFetch(stone_atlas, ivec2(x, (stone_row + 1) * stone_cells + y), 0).r;
+		float share = mix(a, b, stone_row_f);
+		COLOR = vec4(to_srgb(vec3(binder_albedo + (stone_albedo - binder_albedo) * share)), 1.0);
 	} else if (use_albedo) {
 		COLOR = vec4(to_srgb(vec3(albedo)), 1.0);
 	} else {

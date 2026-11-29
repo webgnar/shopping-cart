@@ -16,6 +16,9 @@ const CHUNK := 6              ## points per drawn piece of crack (each piece get
 @export var base: CanvasItem                  ## the surface under the damage; its shader gets the surface state
 @export var grain: Texture2D                  ## tiling noise for patches, fills, shoulder and pothole floors
 @export var grain_scale := 0.6                ## m the grain texture spans
+## Baked stone tiles (T2 step 6c): with them and the placeholders off, the plan's grey is drawn per 5 mm cell from
+## the stones showing, instead of flat. The mean stays the binder model's albedo.
+@export var stone_tiles: StoneTileSet
 
 @export_group("Repair textures")
 @export var patch_texture: Texture2D          ## fresh hot mix for heavy patches (seamless, top-down)
@@ -83,7 +86,36 @@ func _refresh() -> void:
 			m.set_shader_parameter("use_albedo", not sim.placeholders)
 			m.set_shader_parameter("albedo", BinderAgeing.ALBEDO_FRESH if sim.placeholders else sim.albedo())
 			m.set_shader_parameter("shoulder", sim.shoulder)
+			_set_stones(m)
 	queue_redraw()
+
+
+var _corners_key := ""
+var _corners: ImageTexture
+
+
+## The stone uniforms: the worn depth whose mean albedo is the binder model's (so climate still sets how fast the
+## surface greys), and the corner colours of this surface, seeded by the sim and new with each overlay.
+func _set_stones(m: ShaderMaterial) -> void:
+	var on := stone_tiles != null and not sim.placeholders and mode == Mode.COLOR
+	m.set_shader_parameter("use_stones", on)
+	if not on:
+		return
+	var a := sim.albedo()
+	var row := stone_tiles.row_at(stone_tiles.depth_for_albedo(a))
+	var key := "%d %.3f %s" % [sim.seed, sim.surface_born, sim.size]
+	if key != _corners_key:
+		_corners_key = key
+		_corners = ImageTexture.create_from_image(stone_tiles.corner_colours(hash(key), sim.size))
+	m.set_shader_parameter("stone_atlas", stone_tiles.atlas)
+	m.set_shader_parameter("stone_corners", _corners)
+	m.set_shader_parameter("stone_tile_m", stone_tiles.tile_mm / 1000.0)
+	m.set_shader_parameter("stone_cells", stone_tiles.cells())
+	m.set_shader_parameter("stone_row", int(row.x))
+	m.set_shader_parameter("stone_row_f", row.y)
+	# The fresh film is darker than the binder under it (0.04 against 0.05): below the binder's albedo, flat.
+	m.set_shader_parameter("binder_albedo", minf(stone_tiles.binder_albedo, a))
+	m.set_shader_parameter("stone_albedo", stone_tiles.stone_albedo)
 
 
 func _h(n: float) -> float:

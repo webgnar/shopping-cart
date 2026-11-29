@@ -67,18 +67,47 @@ func depth_at(years: float) -> float:
 	return _lerp_table(wear_years, wear_depth_mm, years)
 
 
-## Share of stone showing in cell (cx, cy) of tile `tile_code` (cy counted north from the tile's south edge), at
-## worn depth `w` mm, straight line between the baked depths.
-func cell_share(tile_code: int, cx: int, cy: int, w: float) -> float:
-	if _image == null:
-		_image = atlas.get_image()
-	var n := cells()
+## Worn depth, mm, at which the tiles' mean albedo is `a`: the inverse of albedo_at. Below the binder's albedo
+## (the fresh film) it is 0; above the deepest baked depth it holds there.
+func depth_for_albedo(a: float) -> float:
+	var alb := PackedFloat32Array()
+	for s in mean_share:
+		alb.append(binder_albedo + (stone_albedo - binder_albedo) * s)
+	return _lerp_table(alb, wear_mm, a)
+
+
+## The atlas rows either side of worn depth `w` mm: x = the shallower row, y = how far towards the next (0 to 1).
+func row_at(w: float) -> Vector2:
 	var k := wear_mm.size() - 1
 	var i := 0
 	while i < k - 1 and w > wear_mm[i + 1]:
 		i += 1
-	var f := clampf((w - wear_mm[i]) / (wear_mm[i + 1] - wear_mm[i]), 0.0, 1.0)
+	return Vector2(i, clampf((w - wear_mm[i]) / (wear_mm[i + 1] - wear_mm[i]), 0.0, 1.0))
+
+
+## Share of stone showing in cell (cx, cy) of tile `tile_code` (cy counted along the tile's +y from its low edge),
+## at worn depth `w` mm, straight line between the baked depths.
+func cell_share(tile_code: int, cx: int, cy: int, w: float) -> float:
+	if _image == null:
+		_image = atlas.get_image()
+	var n := cells()
+	var r := row_at(w)
 	var x := tile_code * n + cx
-	var a := _image.get_pixel(x, i * n + n - 1 - cy).r
-	var b := _image.get_pixel(x, (i + 1) * n + n - 1 - cy).r
-	return lerpf(a, b, f)
+	var a := _image.get_pixel(x, int(r.x) * n + n - 1 - cy).r
+	var b := _image.get_pixel(x, int(r.x + 1) * n + n - 1 - cy).r
+	return lerpf(a, b, r.y)
+
+
+## Corner colours for a road `size_m` across, one per tile corner ((tiles + 1) per side), 0 or 255, drawn at random
+## from `seed` with even odds (Lagae 2007: any colouring tiles, since every corner combination has a tile). A new
+## surface (overlay) gets a new seed and so new stones.
+func corner_colours(seed: int, size_m: Vector2) -> Image:
+	var nx := int(ceil(size_m.x * 1000.0 / tile_mm)) + 1
+	var ny := int(ceil(size_m.y * 1000.0 / tile_mm)) + 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var bytes := PackedByteArray()
+	bytes.resize(nx * ny)
+	for i in nx * ny:
+		bytes[i] = 255 if rng.randi() & 1 else 0
+	return Image.create_from_data(nx, ny, false, Image.FORMAT_R8, bytes)
