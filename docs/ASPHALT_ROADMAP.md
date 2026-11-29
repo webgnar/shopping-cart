@@ -217,6 +217,7 @@ flowchart LR
 | NRC Canada RR-216 (Ali 2005); Maryland SHA vol. 2 (Schwartz & Carvalho 2007) (zack) | Read (TC sections) | TC amount is ft per 500 ft, at most 200 of 400; TCMODEL does not age the mix |
 | Lytton, Shanmugham & Garrett 1983, TTI 284-4, thermal fatigue cracking (`lytton_1983_tti_284-4_...`) | Read (ch. 2, 3, 5) | A thermal-fatigue law (dc/dN = A dK^n; n, A from tests; inch-psi units); Michigan verification |
 | SHRP-A-357 (Lytton et al. 1993) | Wanted (onlinepubs.trb.org blocked) | TCMODEL's development |
+| AAPTP 06-01 (Blankenship et al. 2010), non-load associated cracking of airfield HMA (`Report.Final.06-01.pdf`, zack) | In hand (executive summary read) | Ageing-driven (block) cracking onset thresholds: G'/(eta'/G'), Delta Tc, mix m-value, DC(T) energy |
 | Hiltunen & Roque 1994; Jones et al. 1968 (AAPT) | Wanted (paywalled) | Originals of TCMODEL and of alpha's volumetric estimate |
 | Thermal contraction coefficient of the mix | **Sourced** (was Gap): measured, Mn/DOT 2007-43 Tables 6.19, 6.22 | Thermal stress |
 | Crack width growth over the years | Gap (Alaska AK-RD-86-26 host refused; LTPP surveys in InfoPave, blocked) | LTPP severity (L/M/H by width) |

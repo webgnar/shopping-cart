@@ -903,6 +903,15 @@ jump. A rate between them would be a fit (one number: A, against MnROAD's or LTP
 sourced law. Still wanted: SHRP-A-357 (TCMODEL's development report, blocked) and any low-temperature fatigue
 crack-growth test on asphalt mixes (e.g. later TTI or Illinois work). Until then (a) stands.
 
+**New in References (zack, Nov 29): AAPTP 06-01** (Blankenship, Anderson, King, Hanson; Asphalt Institute / AMEC, 2010,
+`Report.Final.06-01.pdf`), "A Laboratory and Field Investigation to Develop Test Procedures for Predicting Non-Load
+Associated Cracking of Airfield HMA Pavements". Executive summary read only. It is about cracking from ageing,
+mainly **block cracking** (a Gap here): aged binder or mix loses flexibility until environmental strains exceed its
+failure strain. Proposed onset thresholds: binder G'/(eta'/G') = 9 x 10^-4 MPa/s or Delta Tc 2.5 C, mix BBR m-value
+0.12 at the lowest pavement temperature, DC(T) fracture energy 300 J/m2. Validation is limited (three binders; four
+airfield pavements, none highly cracked). Not a crack-growth law, but possibly an onset criterion tied to binder
+ageing; whether T2's log abs(G\*) at 64 C can give those binder parameters is the question for a full read.
+
 ### Not in it, and gaps
 
 - **Crack widening over the years (LTPP L/M/H): Gap.** No source with rates found. FHWA-HRT-16-084 (p. 9) says widths
