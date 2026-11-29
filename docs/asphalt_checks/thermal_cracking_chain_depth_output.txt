@@ -1,0 +1,48 @@
+=== Depth study (option c; c = 0.54, alpha eq. 2.1) ===
+D1. Option c over 30 winters (sites, through, mean depth):
+   Burlington:
+     winter 1990-91: peak 0.48 MPa, sites 0, through 0, mean depth 0.0 cm
+     winter 2008-09: peak 3.30 MPa, sites 158, through 0, mean depth 2.5 cm
+     winter 2014-15: peak 3.59 MPa, sites 215, through 0, mean depth 2.5 cm
+   coldest-stress hour 2015-02-24 06:00 - profile through the layer:
+     depth cm:         0.0    1.0    2.0    3.0    4.0    5.0    6.0    7.0    7.6
+     temperature C:  -21.0  -20.1  -19.4  -18.9  -18.4  -18.0  -17.7  -17.4  -17.2
+     ageing shift:    1.56   0.94   0.73   0.62   0.56   0.52   0.49   0.47   0.46   (log10 aA = c x Delta log|G*|)
+     stress MPa:      3.59   1.89   1.39   1.15   0.99   0.89   0.81   0.74   0.71
+     toughness:       0.90   0.90   0.90   0.90   0.90   0.90   0.90   0.90   0.90   (K_IC, MPa m^0.5)
+   a crack from the surface stops at: strength rule 1.0 cm; toughness rule with an edge crack K 0.0 cm; with HH eq. 2.20 (C in ft) 0.0 cm, (C in in) 0.0 cm
+     stress profile, as modelled:  3.59  1.89  1.39  1.15  0.99  0.89  0.81  0.74  0.71
+     stress profile, no ageing gradient (surface ageing at all depths):  3.59  3.20  2.92  2.71  2.54  2.40  2.28  2.17  2.12
+   Minneapolis:
+     winter 1990-91: peak 0.68 MPa, sites 0, through 0, mean depth 0.0 cm
+     winter 1995-96: peak 3.03 MPa, sites 14, through 0, mean depth 2.4 cm
+     winter 2003-04: peak 3.15 MPa, sites 133, through 0, mean depth 2.5 cm
+     winter 2008-09: peak 3.46 MPa, sites 200, through 0, mean depth 2.5 cm
+     winter 2013-14: peak 4.08 MPa, sites 212, through 0, mean depth 2.5 cm
+     winter 2018-19: peak 5.37 MPa, sites 212, through 0, mean depth 4.7 cm
+   coldest-stress hour 2019-01-30 06:00 - profile through the layer:
+     depth cm:         0.0    1.0    2.0    3.0    4.0    5.0    6.0    7.0    7.6
+     temperature C:  -24.8  -23.9  -23.2  -22.6  -22.2  -21.8  -21.4  -21.1  -21.0
+     ageing shift:    1.66   1.00   0.78   0.67   0.60   0.56   0.53   0.50   0.49   (log10 aA = c x Delta log|G*|)
+     stress MPa:      5.37   3.08   2.33   1.93   1.68   1.50   1.37   1.26   1.21
+     toughness:       0.90   0.90   0.90   0.90   0.90   0.90   0.90   0.90   0.90   (K_IC, MPa m^0.5)
+   a crack from the surface stops at: strength rule 2.0 cm; toughness rule with an edge crack K 0.0 cm; with HH eq. 2.20 (C in ft) 5.0 cm, (C in in) 0.0 cm
+     stress profile, as modelled:  5.37  3.08  2.33  1.93  1.68  1.50  1.37  1.26  1.21
+     stress profile, no ageing gradient (surface ageing at all depths):  5.37  4.87  4.51  4.22  3.98  3.78  3.60  3.45  3.36
+D2. MnROAD cell 18 structure, Minneapolis 1994-2003, option c:
+   winter 1994-95: peak 0.65 MPa, sites 0, through 0
+   winter 1995-96: peak 2.39 MPa, sites 0, through 0
+   winter 1996-97: peak 2.03 MPa, sites 0, through 0
+   winter 1997-98: peak 1.83 MPa, sites 0, through 0
+   winter 1998-99: peak 1.87 MPa, sites 0, through 0
+   winter 1999-00: peak 1.21 MPa, sites 0, through 0
+   winter 2000-01: peak 1.63 MPa, sites 0, through 0
+   winter 2001-02: peak 0.77 MPa, sites 0, through 0
+   winter 2002-03: peak 1.62 MPa, sites 0, through 0
+   1995-96 coldest-stress hour 1996-02-02 05:00: surface -26.1 C, stress 2.39 MPa (strength 2.92); MnROAD's own air low was -39 C against the airport's -35.6 C
+D3. T2's pavement temperature against measurements (FHWA-RD-97-103 Tables 2, 7, 8; site 27SA, MN, lat 46.0,
+    112 mm; January 1994, monthly low air -40 C): sensors at 25 mm, mid-depth (56 mm), 1 in above the bottom (87 mm)
+     25.4 mm: measured -30 C, eq. 7 -28.2 C
+     56.0 mm: measured -28 C, eq. 7 -26.9 C
+     86.6 mm: measured -26 C, eq. 7 -26.0 C
+    surface (eq. 7 extrapolated, no sensor): -30.1 C

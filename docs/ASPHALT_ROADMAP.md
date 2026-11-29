@@ -248,6 +248,11 @@ Steps (one commit each; stop for zack's review where marked):
   winter (Burlington 2008-09, 2014-15). TCMODEL's Paris term is negligible: growth is its strength jump, and with
   the IDT strength no Burlington crack goes through; MnROAD 1995-96 now missed. **Proposal: one strength (TSRST)
   for starting and deepening -> zack's review**
+- [x] Option c (zack): per-site strength sets the depth, no lognormal. Depth study (`--depth`): T2's temperatures
+  match Minnesota sensors to 2 C; the stress falls with depth mostly because of the ageing gradient (NCHRP 973's
+  1 cm skin); cracks stop at 1-5 cm, none through; a crack-tip (toughness) rule doesn't go deeper; MnROAD's miss is
+  the reference mix's strength (2.92 against AC-20's 2.23-2.44 MPa). **Choices (a) shallow ageing cracks, (b) the
+  build-up's own strength, (c) a thermal-fatigue law -> zack's review**
 - [ ] 1. Daily climate input and the new layer inputs (shared table rows agreed in the hub first)
 - [ ] 2. Relaxation modulus with the AMAC shift, by depth and year (own file)
 - [ ] 3. Restrained thermal stress through the winter, by depth (own file)
@@ -417,4 +422,5 @@ codes it. T4 adds traffic, wander and rut depth to the shared quantities table o
 | Nov 27 2026 | T3 | Sources read and filed; Model 2 (thermal cracking) written up for review | 67ba5ea |
 | Nov 27 2026 | T3 | Decisions recorded; chain checked in Python (two inputs fail; options in Model 2) | d482562 |
 | Nov 28 2026 | T3 | Appendix HH filed and read; alpha resolved; revised proposal | b232e15 |
-| Nov 28 2026 | T3 | Ageing from T2 (c fitted at low T); second Python run | this commit |
+| Nov 28 2026 | T3 | Ageing from T2 (c fitted at low T); second Python run | 2aab93e |
+| Nov 29 2026 | T3 | Option c; depth study | this commit |

@@ -794,6 +794,46 @@ and the IDT strength drop out. Then re-run, and check MnROAD's timing again with
 1995-96, the gap is in the cold surface temperature (LTPP eq. 7 damps a -36 C air minimum to -27 C at the
 surface), which is T2's model, not T3's.
 
+### Option c and the depth study (Nov 29; `thermal_cracking_chain.py --depth`)
+
+**Decision (zack, Nov 29): option c.** No lognormal factor: each site keeps the strength it broke at (drawn from the
+measured scatter, CV 6.5 %), and its crack goes down as far as the stress stays at or above that strength.
+
+| # | Check | Result |
+|---|---|---|
+| D1 | Option c, 30 winters | Burlington: 158 sites in 2008-09, 215 in 2014-15, mean depth 2.5 cm, **none through**. Minneapolis: sites from 1995-96 on, mean depth 2.5 cm, 4.7 cm after 2018-19 (peak 5.37 MPa), none through |
+| D2 | **Stress through the layer on the coldest night** (Burlington 24 Feb 2015, 06:00) | Temperature -21.0 at the surface to -17.2 C at 76 mm (3.8 C). Ageing shift c x Delta log abs(G\*): 1.56 at the surface, 0.94 at 1 cm, 0.46 at the bottom. **Stress 3.59 MPa at the surface, 1.89 at 1 cm, 0.71 at the bottom** |
+| D3 | Same night, ageing gradient removed (surface ageing at every depth) | Stress 3.59 / 3.20 / 2.12 MPa (surface / 1 cm / bottom): **the drop with depth is mostly the ageing gradient**, the temperature gradient a quarter of it |
+| D4 | Crack-tip rule instead of strength (toughness 0.9 MPa m^0.5 measured, Mn/DOT Table 6.4; K = 1.12 sigma sqrt(pi a), or HH eq. 2.20 in either unit reading) | Stops at 0-5 cm: no deeper than the strength rule. At 2.92 MPa a surface crack needs to be 2.4 cm deep before the measured toughness lets it run, so the toughness rule can't start cracks, and below 1-2 cm the stress is too low to carry them |
+| D5 | T2's pavement temperature against measurements (FHWA-RD-97-103 Tables 2, 7, 8: site 27SA, MN, 112 mm, Jan 1994, air -40 C) | 25 / 56 / 87 mm: measured -30 / -28 / -26 C, eq. 7 -28.2 / -26.9 / -26.0 C. Within 2 C, slightly warm near the top; the surface itself has no sensor (eq. 7 gives -30.1 C there) |
+| D6 | MnROAD 1995-96 | Peak stress 2.39 MPa against the reference mix's 2.92 MPa: no crack. The MnROAD AC-20 mixes measured 2.27 MPa (cell 18, Li Table 4) and 2.23 / 2.44 MPa (cells 16 / 17, Appendix HH Table A-1): with the build-up's own mix strength the stress would pass it that winter |
+
+**What it says about depth:**
+1. **T2's temperatures are not the problem.** They match the Minnesota sensors to 2 C, and the gradient through
+   76 mm (about 4 C) only takes a quarter of the stress away.
+2. **The ageing gradient is.** NCHRP 973 eq. 22 hardens a skin about 1 cm thick (its depth scale is z + 1 cm):
+   the surface is far more aged than 1 cm down, and the stress follows. Cracks that ageing starts stop in that skin,
+   at 1-2.5 cm (4.7 cm after Minneapolis's 2018-19 cold). On this model, **ageing-driven thermal cracks are shallow
+   surface cracks**; a crack through the layer needs cold strong enough to break the less-aged material below.
+3. **A crack-tip rule doesn't change that.** With the measured toughness, a crack has to be centimetres deep before
+   fracture mechanics lets it run, and by then the stress at its tip is far below what it needs.
+4. **What would take cracks deeper over the years is thermal fatigue**, a crack growing a little on each cold
+   night below the strength. TCMODEL is built on that (Paris law), but as printed its constants make the growth
+   negligible (10^-5 in a day; units and beta2 unresolved). Only the TCMODEL program, or another sourced fatigue law
+   for asphalt at low temperature, would settle it.
+5. **MnROAD's miss is about the mix, not depth.** The reference lab mix is about 25 % stronger than MnROAD's AC-20
+   mixes; with their measured strength (2.23-2.44 MPa) the 1995-96 peak (2.39 MPa) would start cracks.
+
+**Choices for zack:**
+- **(a) Accept shallow ageing cracks.** The section draws them 1-5 cm deep, and the plan draws them, held almost
+  closed (a crack that hasn't gone through can't open by the segment's shrinkage; eq. 7's opening applies only once
+  through). Full-depth cracks come only from extreme cold.
+- **(b) Use the build-up's own mix strength** (MnROAD AC-20: about 2.3 MPa, IDT) instead of the reference mix's
+  TSRST 2.92 MPa. MnROAD's 1995-96 cracking would then start, but the strength would come from a different mix and
+  test than the creep compliance.
+- **(c) Find a sourced thermal-fatigue law** (the TCMODEL code, or a low-temperature fatigue study) so cracks deepen
+  over the years. Wanted; until then (a).
+
 ### Not in it, and gaps
 
 - **Crack widening over the years (LTPP L/M/H): Gap.** No source with rates found. FHWA-HRT-16-084 (p. 9) says widths
