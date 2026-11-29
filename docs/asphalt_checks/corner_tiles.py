@@ -9,9 +9,12 @@ shared between tiles by where their centre lies, and each shared part is packed 
   - a corner patch per colour: centres within R of the lattice point (R = the largest stone's reach);
   - an edge strip per (end colour, end colour) and direction: centres within R of the edge, between the patches;
   - each tile's interior: the rest.
-A part is packed after the parts it touches, checking every way they can meet (an edge strip against both colours
-of the strips that share its end corners), so any assembly is free of overlaps. The parts tile the plane, so
-each holds its share of the mix's stone volume.
+Size classes go largest first across the whole set (each class in every part, then the next), as in one packing.
+Within a class, a part is packed after the parts it touches, checking every way they can meet (an edge strip against both colours
+of the strips that share its end corners), so any assembly is free of overlaps. Each part fills its own region to
+the mix's share by the stone volume actually inside it, stones spilling in from parts packed earlier included
+(counting by stone centres instead left the seams thin and the interiors full: 36-38 % against 43 %); a class
+stops when less than half a stone is left (no systematic overshoot).
 
 Checks on a random 4 x 4 assembly: no point inside two stones; stone volume per tile and overall against the
 mix's 38.1 %; Delesse on long cuts that cross the seams.
@@ -32,19 +35,37 @@ CLASSES = mix.size_classes()
 R_SEAM = 22.0       # mm: corner patch half-size and strip half-width. A stone reaching further is redrawn: 4.5 % of
                     # the 16-19 mm class (1 % of the aggregate) and 0.5 % of the 12.5-16 mm class, the most elongated
 R = R_SEAM
+B_SMALL = 10.0      # mm: boundary for the small classes (2-9 mm). Parts are packed in order (patches, strips, then each
+                    # tile's interior against only its own neighbours); a strip owns its large stones out to R but its
+                    # small ones only out to B_SMALL, so the interior can place large stones near the border before its
+                    # small ones fill in, as in one largest-first packing. A small stone reaching past B_SMALL is redrawn.
+BIG = 3             # classes 0-2 (9-19 mm) use R; the rest use B_SMALL
 
 
 # ---------------------------------------------------------------- packing a region against fixed stones
 
 class Space:
-    """Voxel map of free space over a rectangle (non-periodic); outside the rectangle counts as free."""
-    def __init__(self, x0, y0, x1, y1):
+    """Voxel map over a rectangle (non-periodic; outside counts as free): which size class fills each voxel (-1 free).
+    It also measures each class's volume inside the part's own region, stones from neighbouring parts included."""
+    def __init__(self, x0, y0, x1, y1, region):
         self.x0, self.y0 = x0, y0
         self.nx, self.ny = int(math.ceil((x1 - x0) / VOXEL)), int(math.ceil((y1 - y0) / VOXEL))
         self.nz = int(round(DEPTH / VOXEL))
-        self.free = np.ones((self.nx, self.ny, self.nz), dtype=bool)
+        self.owner = np.full((self.nx, self.ny, self.nz), -1, dtype=np.int8)
+        cx = self.x0 + (np.arange(self.nx) + 0.5) * VOXEL
+        cy = self.y0 + (np.arange(self.ny) + 0.5) * VOXEL
+        X, Y = np.meshgrid(cx, cy, indexing="ij")
+        self.inreg = region(np.stack([X.ravel(), Y.ravel()], axis=1)).reshape(self.nx, self.ny)
+        self.vox = VOXEL ** 3
 
-    def mark(self, v, nrm, faces):
+    @property
+    def free(self):
+        return self.owner < 0
+
+    def class_volume(self, cls):
+        return np.count_nonzero((self.owner == cls) & self.inreg[:, :, None]) * self.vox
+
+    def mark(self, v, nrm, faces, cls):
         lo, hi = v.min(axis=0), v.max(axis=0)
         ix = np.arange(max(0, int((lo[0] - self.x0) / VOXEL)), min(self.nx, int((hi[0] - self.x0) / VOXEL) + 1))
         iy = np.arange(max(0, int((lo[1] - self.y0) / VOXEL)), min(self.ny, int((hi[1] - self.y0) / VOXEL) + 1))
@@ -57,7 +78,10 @@ class Space:
         for (a, b, c), n in zip(faces, nrm):
             ok &= (P - v[a]) @ n <= 0
         I, J, K = np.meshgrid(ix, iy, iz, indexing="ij")
-        self.free[I.ravel()[ok], J.ravel()[ok], K.ravel()[ok]] = False
+        I, J, K = I.ravel()[ok], J.ravel()[ok], K.ravel()[ok]
+        new = self.owner[I, J, K] < 0
+        self.owner[I[new], J[new], K[new]] = cls
+        return np.count_nonzero(self.inreg[I[new], J[new]]) * self.vox
 
     def room(self, clearance, region):
         m = self.free.copy()
@@ -83,62 +107,91 @@ class Placed:
         return q
 
 
+class Near:
+    """Centres and reaches of a list of stones as arrays, so a candidate tests only the stones within reach."""
+    def __init__(self, stones):
+        self.s = list(stones)
+        self.C = np.array([o.c for o in self.s]) if self.s else np.zeros((0, 3))
+        self.R = np.array([o.r for o in self.s]) if self.s else np.zeros(0)
+
+    def add(self, o):
+        self.s.append(o)
+        self.C = np.vstack([self.C, o.c]); self.R = np.append(self.R, o.r)
+
+    def clear(self, A, r, c, skip=-1):
+        if not len(self.s):
+            return True
+        near = np.nonzero(np.linalg.norm(self.C - c, axis=1) < self.R + r)[0]
+        for i in near:
+            if i != skip and sp.overlap(A, (self.s[i].v, self.s[i].n, self.s[i].e)):
+                return False
+        return True
+
+
 def clear(A, r, c, others):
-    for o in others:
-        if np.linalg.norm(o.c - c) < o.r + r and sp.overlap(A, (o.v, o.n, o.e)):
-            return False
-    return True
+    return Near(others).clear(A, r, c)
 
 
-def pack_region(seed, box, region, area, fixed):
-    """Stones with centres where region(xy) is true, `area` mm2 of plan, against `fixed` stones (world coords)."""
+def pack_region(seed, box, region, area, fixed, ci, frac=1.0, rmax=None):
+    """Stones of size class `ci` with centres where region(xy) is true (`area` mm2 of plan), against `fixed` stones
+    (world coords: neighbouring parts and this part's larger classes). Classes go largest first across the whole
+    set, as in one packing: packing a part to the end before its neighbour left the later part's large stones no
+    room near the shared border, so they crowded into its middle."""
     rnd = random.Random(seed)
-    space = Space(*box)
+    space = Space(*box, region)
     for o in fixed:
-        space.mark(o.v, o.n, o.faces)
-    target = [mix.V_AGG * c[3] * area * DEPTH for c in CLASSES]
-    got = [0.0] * len(CLASSES)
+        space.mark(o.v, o.n, o.faces, o.cls)
+    target = frac * mix.V_AGG * CLASSES[ci][3] * area * DEPTH   # this round's share of the class, cumulative
+    got = space.class_volume(ci)              # what neighbouring parts and earlier rounds already put here
     out = []
-    for ci in range(len(CLASSES)):
-        failed, cand, since = 0, None, 99
-        while got[ci] < target[ci] and failed < sp.GIVE_UP:
-            lo, hi = CLASSES[ci][0], CLASSES[ci][1]
-            if since > 40:
-                cand, since = space.room(0.35 * lo, region), 0
-            if len(cand) == 0:
+    near_fixed, near_out = Near(fixed), Near([])
+    lo, hi = CLASSES[ci][0], CLASSES[ci][1]
+    failed, cand, since = 0, None, 99
+    while got < target and failed < sp.GIVE_UP:
+        if since > 40:
+            cand, since = space.room(0.35 * lo, region), 0
+        if len(cand) == 0:
+            break
+        verts = None
+        while verts is None:
+            verts = sp.xu_stone(rnd, hi)
+        st = sp.Stone(sp.sieve_scale(verts, lo * (hi / lo) ** rnd.random()), ci)
+        if st.r > (rmax if rmax is not None else R):   # reaching past its band: could meet a part it was not checked against
+            continue
+        if got + 0.5 * st.vol > target:      # less than half a stone left: stopping here is unbiased
+            break
+        done = False
+        for _ in range(sp.TRIES):
+            rot = sp.random_rotation(rnd)
+            vz = st.v0 @ rot.T
+            zlo, zhi = -DEPTH - vz[:, 2].min(), -vz[:, 2].max()
+            if zlo > zhi:
                 break
-            verts = None
-            while verts is None:
-                verts = sp.xu_stone(rnd, hi)
-            st = sp.Stone(sp.sieve_scale(verts, lo * (hi / lo) ** rnd.random()), ci)
-            if st.r > R:          # a stone reaching past the strips could cross a part it was not checked against
+            i, j, k = cand[rnd.randrange(len(cand))]
+            pos = np.array([box[0] + (i + rnd.random()) * VOXEL, box[1] + (j + rnd.random()) * VOXEL,
+                            min(max(-(k + 0.5) * VOXEL, zlo), zhi)])
+            if not region(pos[None, :2])[0]:
                 continue
-            done = False
-            for _ in range(sp.TRIES):
-                rot = sp.random_rotation(rnd)
-                vz = st.v0 @ rot.T
-                zlo, zhi = -DEPTH - vz[:, 2].min(), -vz[:, 2].max()
-                if zlo > zhi:
-                    break
-                i, j, k = cand[rnd.randrange(len(cand))]
-                pos = np.array([box[0] + (i + rnd.random()) * VOXEL, box[1] + (j + rnd.random()) * VOXEL,
-                                min(max(-(k + 0.5) * VOXEL, zlo), zhi)])
-                if not region(pos[None, :2])[0]:
-                    continue
-                A = sp.placed(st, rot, pos)
-                if clear(A, st.r, pos, fixed) and clear(A, st.r, pos, out):
-                    p = Placed(st, rot, pos)
-                    out.append(p); space.mark(p.v, p.n, p.faces)
-                    got[ci] += st.vol; since += 1; done = True
-                    break
-            failed = 0 if done else failed + 1
-            since += 0 if done else 5
-    # the roller: stones of this part near the surface turn onto a face and move up, where they fit
+            A = sp.placed(st, rot, pos)
+            if near_fixed.clear(A, st.r, pos) and near_out.clear(A, st.r, pos):
+                p = Placed(st, rot, pos)
+                out.append(p); near_out.add(p)
+                got += space.mark(p.v, p.n, p.faces, ci); since += 1; done = True
+                break
+        failed = 0 if done else failed + 1
+        since += 0 if done else 5
+    return out
+
+
+def press(own, fixed):
+    """The roller, after every class is in: this part's stones near the surface turn onto a face and move up, where
+    they fit among `fixed` (neighbouring parts, already pressed) and the part's own stones."""
+    out = list(own)
+    near_fixed, near_out = Near(fixed), Near(out)
     for i in sorted(range(len(out)), key=lambda i: -out[i].v[:, 2].max()):
         p = out[i]
         if -p.v[:, 2].max() > p.r:
             continue
-        # recover the stone's rotation-free shape: vertices relative to centre
         local = p.v - p.c
         st = sp.Stone.__new__(sp.Stone)
         st.v0, st.faces, st.r = local, p.faces, p.r
@@ -151,41 +204,71 @@ def pack_region(seed, box, region, area, fixed):
             if -DEPTH - v[:, 2].min() > new[2]:
                 continue
             A = (v + new, st.n0 @ rot.T, st.e0 @ rot.T)
-            others = fixed + out[:i] + out[i + 1:]
-            if clear(A, p.r, new, others):
+            if near_fixed.clear(A, p.r, new) and near_out.clear(A, p.r, new, skip=i):
                 q = Placed.__new__(Placed)
                 q.v, q.n, q.e, q.faces, q.c, q.r, q.cls, q.vol = A[0], A[1], A[2], p.faces, new, p.r, p.cls, p.vol
                 out[i] = q
+                near_out.s[i] = q; near_out.C[i] = q.c
                 break
     return out
 
 
 # ---------------------------------------------------------------- the parts of a corner-tile set
+# Each part: its region, its plan box (region plus the reach of its neighbours), and the neighbouring stones it is
+# checked against, given the set so far (P: corner patches by colour; H, V: strips by end colours; T: interiors).
 
-def corner_patch(seed):
-    region = lambda xy: (np.abs(xy[:, 0]) <= R) & (np.abs(xy[:, 1]) <= R)
-    return pack_region(seed, (-2 * R, -2 * R, 2 * R, 2 * R), region, (2 * R) ** 2, [])
-
-
-def h_strip(args):
-    """Edge along x from corner (0, 0) of colour a to (TILE, 0) of colour b; centres R < x < TILE - R, |y| <= R."""
-    seed, a, b, P = args
-    fixed = [o for o in P[a]] + [o.moved(np.array([TILE, 0, 0])) for o in P[b]]
-    region = lambda xy: (xy[:, 0] > R) & (xy[:, 0] < TILE - R) & (np.abs(xy[:, 1]) <= R)
-    return pack_region(seed, (-R, -2 * R, TILE + R, 2 * R), region, (TILE - 2 * R) * 2 * R, fixed)
+def regions(b):
+    """Centre regions of each kind of part for a band half-width b."""
+    return {"P": lambda xy: (np.abs(xy[:, 0]) <= b) & (np.abs(xy[:, 1]) <= b),
+            "H": lambda xy: (xy[:, 0] > b) & (xy[:, 0] < TILE - b) & (np.abs(xy[:, 1]) <= b),
+            "V": lambda xy: (xy[:, 1] > b) & (xy[:, 1] < TILE - b) & (np.abs(xy[:, 0]) <= b),
+            "T": lambda xy: (xy[:, 0] > b) & (xy[:, 0] < TILE - b) & (xy[:, 1] > b) & (xy[:, 1] < TILE - b)}
 
 
-def v_strip(args):
-    """Edge along y from corner (0, 0) of colour a to (0, TILE) of colour b, against the corner patches and every
-    horizontal strip that can end at either corner (both colours on the far side, west and east)."""
-    seed, a, b, P, H = args
-    fixed = [o for o in P[a]] + [o.moved(np.array([0, TILE, 0])) for o in P[b]]
+def areas(b):
+    return {"P": (2 * b) ** 2, "H": (TILE - 2 * b) * 2 * b, "V": (TILE - 2 * b) * 2 * b, "T": (TILE - 2 * b) ** 2}
+
+
+def patch_nb(col, P, H, V, T):
+    """Around a corner of colour `col`: the strips leaving it (east, north) and arriving (from west, south), both
+    colours at their far ends, and every interior that has this corner (four positions)."""
+    f = []
+    for other in (0, 1):
+        f += H[(col, other)] + [o.moved(np.array([-TILE, 0, 0.0])) for o in H[(other, col)]]
+        f += V[(col, other)] + [o.moved(np.array([0, -TILE, 0.0])) for o in V[(other, col)]]
+    for code, st in T.items():
+        for k, (dx, dy) in enumerate(((0, 0), (-TILE, 0), (-TILE, -TILE), (0, -TILE))):   # this corner as bl, br, tr, tl
+            if code[k] == col:
+                f += [o.moved(np.array([dx, dy, 0.0])) for o in st]
+    return f
+
+
+def h_nb(a, b, P, H, V, T):
+    f = list(P[a]) + [o.moved(np.array([TILE, 0, 0.0])) for o in P[b]]
+    for cx, col in ((0.0, a), (TILE, b)):                       # vertical strips through its end corners
+        for other in (0, 1):
+            f += [o.moved(np.array([cx, 0, 0.0])) for o in V[(col, other)]]
+            f += [o.moved(np.array([cx, -TILE, 0.0])) for o in V[(other, col)]]
+    for code, st in T.items():                                  # interiors above (its bottom edge) and below (top)
+        if (code[0], code[1]) == (a, b):
+            f += st
+        if (code[3], code[2]) == (a, b):
+            f += [o.moved(np.array([0, -TILE, 0.0])) for o in st]
+    return f
+
+
+def v_nb(a, b, P, H, V, T):
+    f = list(P[a]) + [o.moved(np.array([0, TILE, 0.0])) for o in P[b]]
     for cy, col in ((0.0, a), (TILE, b)):
         for other in (0, 1):
-            fixed += [o.moved(np.array([0, cy, 0])) for o in H[(col, other)]]                 # strip going east
-            fixed += [o.moved(np.array([-TILE, cy, 0])) for o in H[(other, col)]]             # strip coming from west
-    region = lambda xy: (xy[:, 1] > R) & (xy[:, 1] < TILE - R) & (np.abs(xy[:, 0]) <= R)
-    return pack_region(seed, (-2 * R, -R, 2 * R, TILE + R), region, (TILE - 2 * R) * 2 * R, fixed)
+            f += [o.moved(np.array([0, cy, 0.0])) for o in H[(col, other)]]
+            f += [o.moved(np.array([-TILE, cy, 0.0])) for o in H[(other, col)]]
+    for code, st in T.items():                                  # interiors to the east (left edge) and west (right)
+        if (code[0], code[3]) == (a, b):
+            f += st
+        if (code[1], code[2]) == (a, b):
+            f += [o.moved(np.array([-TILE, 0, 0.0])) for o in st]
+    return f
 
 
 def tile_fixed(code, P, H, V):
@@ -199,10 +282,15 @@ def tile_fixed(code, P, H, V):
     return f
 
 
-def interior(args):
-    seed, code, fixed = args
-    region = lambda xy: (xy[:, 0] > R) & (xy[:, 0] < TILE - R) & (xy[:, 1] > R) & (xy[:, 1] < TILE - R)
-    return code, pack_region(seed, (-R, -R, TILE + R, TILE + R), region, (TILE - 2 * R) ** 2, fixed)
+def job(args):
+    """One part, one size class (or the roller when ci is None)."""
+    kind, key, ci, seed, own, nb, frac = args
+    box = {"P": (-2 * R, -2 * R, 2 * R, 2 * R), "H": (-R, -2 * R, TILE + R, 2 * R),
+           "V": (-2 * R, -R, 2 * R, TILE + R), "T": (-R, -R, TILE + R, TILE + R)}[kind]
+    if ci is None:
+        return kind, key, press(own, nb)
+    b = R if ci < BIG else B_SMALL
+    return kind, key, own + pack_region(seed, box, regions(b)[kind], areas(b)[kind], nb + own, ci, frac, rmax=b)
 
 
 # ---------------------------------------------------------------- assembly and checks
@@ -269,18 +357,25 @@ if __name__ == "__main__":
     print("Tile %.0f mm; 19 mm stones' reach: median %.1f, max %.1f mm; seams R = %.1f mm (%.1f %% of those stones,"
           " the most elongated, are redrawn)" % (TILE, reach[len(reach) // 2], reach[-1], R, 100 * np.mean(np.array(reach) > R)))
     t0 = time.time()
+    keys = [(a, b) for a in (0, 1) for b in (0, 1)]
+    codes = [(a, b, c, d) for a in (0, 1) for b in (0, 1) for c in (0, 1) for d in (0, 1)]
+    P = {0: [], 1: []}; H = {k: [] for k in keys}; V = {k: [] for k in keys}; tiles = {c: [] for c in codes}
+    stores = {"P": P, "H": H, "V": V, "T": tiles}
     with Pool(4) as pool:
-        P = dict(enumerate(pool.map(corner_patch, [101, 202])))
-        print("  2 corner patches: %d stones (%.0f s)" % (sum(len(p) for p in P.values()), time.time() - t0))
-        keys = [(a, b) for a in (0, 1) for b in (0, 1)]
-        H = dict(zip(keys, pool.map(h_strip, [(300 + i, a, b, P) for i, (a, b) in enumerate(keys)])))
-        print("  4 horizontal strips: %d stones (%.0f s)" % (sum(len(h) for h in H.values()), time.time() - t0))
-        V = dict(zip(keys, pool.map(v_strip, [(400 + i, a, b, P, H) for i, (a, b) in enumerate(keys)])))
-        print("  4 vertical strips: %d stones (%.0f s)" % (sum(len(v) for v in V.values()), time.time() - t0))
-        codes = [(a, b, c, d) for a in (0, 1) for b in (0, 1) for c in (0, 1) for d in (0, 1)]
-        res = pool.map(interior, [(500 + i, code, tile_fixed(code, P, H, V)) for i, code in enumerate(codes)])
-    tiles = dict(res)
-    print("  16 interiors: %d stones (%.0f s)" % (sum(len(t) for t in tiles.values()), time.time() - t0))
+        stages = [("P", list(P), lambda k: patch_nb(k, P, H, V, tiles)),
+                  ("H", keys, lambda k: h_nb(*k, P, H, V, tiles)),
+                  ("V", keys, lambda k: v_nb(*k, P, H, V, tiles)),
+                  ("T", codes, lambda k: tile_fixed(k, P, H, V))]
+        for si, (kind, ks, nb) in enumerate(stages):       # parts in order; within each, largest class first, then the roller
+            for ci in list(range(len(CLASSES))) + [None]:
+                args = [(kind, k, ci, 100000 * (ci if ci is not None else 9) + 100 * si + i, stores[kind][k], nb(k), 1.0)
+                        for i, k in enumerate(ks)]
+                for kind_, k, st in pool.map(job, args):
+                    stores[kind_][k] = st
+            print("  %s done: %d stones so far (%.0f s)" % ({"P": "corner patches", "H": "horizontal strips", "V": "vertical strips",
+                  "T": "interiors"}[kind], sum(len(x) for st in stores.values() for x in st.values()), time.time() - t0))
+    print("  2 corner patches %d, 8 strips %d, 16 interiors %d stones" % (sum(len(x) for x in P.values()),
+          sum(len(x) for x in H.values()) + sum(len(x) for x in V.values()), sum(len(x) for x in tiles.values())))
     with open(os.path.join(out, "corner_tiles.pkl"), "wb") as f:
         pickle.dump({"tile": TILE, "depth": DEPTH, "R": R, "P": P, "H": H, "V": V, "tiles": tiles}, f)
 

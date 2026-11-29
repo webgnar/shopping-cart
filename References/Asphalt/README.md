@@ -85,6 +85,14 @@ in this folder with the file names below.
   1,900-2,800; granite sphericity 0.60-0.68, 3:1 5.2-9.7 %, angularity 2,900-3,200. Sphericity per AIMS is
   cbrt(d_s d_i / d_l^2) (Masad; AASHTO TP 81; the formula is not printed in this report).
 
+- `iwama_2009_specimen_size_orientation_thesis.pdf` (from zack): Masahiko Iwama, "Influence of Specimen Size and
+  Orientation on the Mechanical Properties of Laboratory Compacted Asphalt Specimens", MPhil thesis, University of
+  Nottingham (July 2009). Ch. 2 reviews aggregate orientation: vector magnitude (Masad et al. 1999, eq. 2.2); Hunter et
+  al. 2004: mould compaction (gyratory, vibratory) orients aggregate, roller compaction gives random particle
+  orientation; Airey et al. 2006: roller-compacted specimens resemble field cores; Tashman et al. 2001: field cores
+  more random than gyratory specimens, whatever the rolling pattern. Its own orientation slopes (Tables 6.1-6.4)
+  measure circumferential orientation in cores (mould and coring effects), not horizontal alignment in a road.
+
 ## Road tiling (surface composition, T2 step 6b)
 - `lagae_2007_tile_based_methods_thesis.pdf`: Ares Lagae, "Tile-Based Methods in Computer Graphics", PhD thesis,
   KU Leuven (2007), promotor Philip Dutré. Wang tiles and corner tiles, stochastic tilings, texture synthesis and

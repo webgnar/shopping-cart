@@ -376,6 +376,7 @@ func _run() -> void:
 		grey_ok = grey_ok and mat.get_shader_parameter("use_albedo") == true and is_equal_approx(mat.get_shader_parameter("albedo"), lsim.albedo())
 	_check("the plan is drawn at the model's albedo", grey_ok and shaded > 0, "albedo %.3f at year %.1f, %d plan(s)"
 		% [lsim.albedo(), lsim.surface_age(), shaded])
+	_stone_plan_check(lab, lsim)
 	# The lab shows only what is sourced: no placeholder damage, ruts or repairs (docs/ASPHALT_SCIENCE.md, Scope).
 	_check("the lab shows only sourced models", not lsim.placeholders and lsim.cracks.is_empty() and lsim.rut_depth() == 0.0
 		and lab.get_node_or_null("Panel/Scroll/Box/Repair0") == null, "year %.1f, %d cracks, rut %.1f mm" % [lsim.time,
@@ -408,6 +409,7 @@ func _run() -> void:
 	var view := lab.get_node("Panel/Scroll/Box/PlayRow/View") as OptionButton
 	view.select(5)
 	view.item_selected.emit(5)
+	_stone_section_check(lab, lsim)
 	var section: CrossSectionCanvas = lab.get_node("Stage/SectionView")
 	lsim.placeholders = true   # the drawings are checked on the placeholder road, which has distresses to draw
 	lsim.reset()
@@ -615,3 +617,138 @@ func _binder_ageing_checks() -> void:
 		% [cc.albedo(0), cc.albedo(1), cc.albedo(3), cc.albedo(5), cc.albedo(10), aged[btv].albedo(5)])
 	_check("a hotter climate ages the binder faster", hotter, "Concord %.2f against Burlington %.2f at the surface, 10 yr"
 		% [aged[ccr].log_g(0.0, 10), aged[btv].log_g(0.0, 10)])
+	_stone_tile_checks()
+
+
+## T2 step 6c part 2: the plan is drawn from the stones, its mean held at the model's albedo; tiles laid from corner
+## colours seeded by the sim, one per 100 mm tile corner, even odds, the same each time and new with each surface.
+func _stone_plan_check(lab: Control, lsim: AsphaltSim) -> void:
+	var stones_ok := false
+	var detail := "no stone plan"
+	for cv: AsphaltCanvas in lab.find_children("*", "AsphaltCanvas", true, false):
+		if cv.stone_tiles == null or cv.mode != AsphaltCanvas.Mode.COLOR:
+			continue
+		var mat: ShaderMaterial = cv.base.material
+		var set := cv.stone_tiles
+		var depth := set.depth_for_albedo(lsim.albedo())
+		var row: Vector2 = set.row_at(depth)
+		var corners: Image = (mat.get_shader_parameter("stone_corners") as ImageTexture).get_image()
+		var ones := 0
+		for y in corners.get_height():
+			for x in corners.get_width():
+				ones += int(corners.get_pixel(x, y).r > 0.5)
+		var ones_share := float(ones) / (corners.get_width() * corners.get_height())
+		var again := set.corner_colours(7, lsim.size)
+		var same := again.get_data() == set.corner_colours(7, lsim.size).get_data() and again.get_data() != set.corner_colours(8, lsim.size).get_data()
+		stones_ok = (mat.get_shader_parameter("use_stones") == true and absf(set.albedo_at(depth) - lsim.albedo()) < 0.001
+			and mat.get_shader_parameter("stone_row") == int(row.x) and is_equal_approx(mat.get_shader_parameter("stone_row_f"), row.y)
+			and corners.get_width() == 101 and corners.get_height() == 101 and absf(ones_share - 0.5) < 0.03 and same
+			and set.depth_for_albedo(BinderAgeing.ALBEDO_FRESH) == 0.0
+			# one plan pixel per stone cell: a pixel that isn't a whole cell draws some cells twice, a line every ~20 cm
+			and is_equal_approx(cv.px_per_m * set.cell_mm / 1000.0, 1.0))
+		detail = "%.0f px/m, worn %.2f mm for albedo %.3f (tiles' mean %.3f), %d x %d corners, %.1f %% colour 1" % [cv.px_per_m, depth, lsim.albedo(),
+			set.albedo_at(depth), corners.get_width(), corners.get_height(), 100.0 * ones_share]
+	_check("the plan is drawn from the stones", stones_ok, detail)
+
+
+## T2 step 6c part 3: the true-scale detail at the cut shows the stones the plan shows. Along 4 cuts of 1.5 m: the
+## stone share of the cut matches the mix (38.6 % of the baked cuts; 38.1 % by volume, Delesse); the fresh surface
+## lies on or over every stone top and its MPD is the Python render's (0.41 mm; FHWA-HRT-25-100 0.35, VTRC
+## 0.39-0.49); worn, the share of the cut where stone shows matches the plan's share at that depth (the 0.5 mm depth
+## pixels count tops up to 0.25 mm under the worn level: about +2 points over the whole atlas).
+func _stone_section_check(lab: Control, lsim: AsphaltSim) -> void:
+	var detail: StoneDetailCanvas = lab.get_node("Stage/Views/StoneDetail")
+	var set := detail.stone_tiles
+	detail.refresh()
+	var plan_corners: Image = null
+	for cv: AsphaltCanvas in lab.find_children("*", "AsphaltCanvas", true, false):
+		if cv.stone_tiles and cv.mode == AsphaltCanvas.Mode.COLOR:
+			plan_corners = ((cv.base.material as ShaderMaterial).get_shader_parameter("stone_corners") as ImageTexture).get_image()
+	var corners := set.corner_colours(StoneTileSet.surface_seed(lsim.seed, lsim.surface_born, lsim.size), lsim.size)
+	var same_stones := plan_corners != null and plan_corners.get_data() == corners.get_data()
+	var px := set.section_px_mm
+	var n := 0
+	var st := 0
+	var on_top := true
+	var mpd := 0.0
+	var segs := 0
+	var on := [0, 0]
+	var cols_all := 0
+	for cut_y in [1.07, 3.33, 5.51, 7.89]:
+		var sl := set.section_slice(corners, cut_y, 1000.0, int(1500.0 / px))
+		var rows: int = sl["rows"]
+		var cls: PackedByteArray = sl["cls"]
+		var fr: PackedFloat32Array = sl["fresh"]
+		for i in int(sl["cols"]):
+			var top := -set.depth_mm
+			for k in rows:
+				if cls[i * rows + k] > 0:
+					top = -k * px
+					break
+			on_top = on_top and fr[i] >= top + set.film_mm - 1e-4
+			for k in rows:
+				if -(k + 0.5) * px <= fr[i]:
+					n += 1
+					st += int(cls[i * rows + k] > 0)
+			# worn 0.5 and 2 mm: stone shows in this column (the plan's rule)
+			on[0] += int(set.held_top(sl, i, 0.5) >= 0)
+			on[1] += int(set.held_top(sl, i, 2.0) >= 0)
+		cols_all += int(sl["cols"])
+		# MPD (ISO 13473-1 as render_road.py): per 100 mm, the mean of the two halves' peaks less the mean level
+		var seg := int(100.0 / px)
+		for i0 in range(0, fr.size() - seg + 1, seg):
+			var p1 := -INF
+			var p2 := -INF
+			var m := 0.0
+			for j in seg:
+				var v := fr[i0 + j]
+				m += v / seg
+				if j < seg / 2:
+					p1 = maxf(p1, v)
+				else:
+					p2 = maxf(p2, v)
+			mpd += 0.5 * (p1 + p2) - m
+			segs += 1
+	mpd /= segs
+	var share := float(st) / n
+	var shows := [float(on[0]) / cols_all, float(on[1]) / cols_all]
+	# The section bake against the plan bake, then the game's cuts against the section bake. Four cuts of 1.5 m
+	# sample about 600 stones: their 99 % range (bake_stone_tiles.py's atlas, random layouts) is +-0.025 on the
+	# stone share, +-0.035 / +-0.06 on stone showing at 0.5 / 2 mm.
+	var s05 := set.section_show_share[set.wear_mm.find(0.5)]
+	var s20 := set.section_show_share[set.wear_mm.find(2.0)]
+	_check("the stone detail cuts the plan's stones", detail.visible and same_stones and not detail.surface.is_empty() and on_top
+		and absf(s05 - set.share_at(0.5)) < 0.04 and absf(s20 - set.share_at(2.0)) < 0.04
+		and absf(share - set.section_stone_share) < 0.025 and absf(shows[0] - s05) < 0.035 and absf(shows[1] - s20) < 0.06
+		and absf(mpd - 0.412) < 0.08,
+		"stone %.1f %% of the cuts (baked %.1f %%); showing %.1f / %.1f %% at 0.5 / 2 mm (section bake %.1f / %.1f, plan %.1f / %.1f %%); fresh MPD %.2f mm"
+		% [100.0 * share, 100.0 * set.section_stone_share, 100.0 * shows[0], 100.0 * shows[1], 100.0 * s05, 100.0 * s20,
+		100.0 * set.share_at(0.5), 100.0 * set.share_at(2.0), mpd])
+
+
+## T2 step 6c part 1: the baked stone tile set (docs/asphalt_checks/bake_stone_tiles.py on the accepted corner-tile
+## set). Targets from that bake: mean stone share 22.1 % at 0.5 mm worn and 43.8 % at 2 mm; fresh = binder film.
+func _stone_tile_checks() -> void:
+	var set: StoneTileSet = load("res://assets/asphalt/stones/cell18_corner_tiles.tres")
+	var n := set.cells()
+	var img := set.atlas.get_image()
+	var size_ok := n == 20 and img.get_width() == StoneTileSet.TILES * n and img.get_height() == set.wear_mm.size() * n
+	var mono := set.mean_share[0] == 0.0
+	for i in range(1, set.wear_mm.size()):
+		mono = mono and set.wear_mm[i] > set.wear_mm[i - 1] and set.mean_share[i] > set.mean_share[i - 1]
+	# The atlas agrees with the mean table: average every tile's cells at 0.5 mm worn.
+	var sum := 0.0
+	for c in StoneTileSet.TILES:
+		for cy in n:
+			for cx in n:
+				sum += set.cell_share(c, cx, cy, 0.5)
+	var atlas_mean := sum / (StoneTileSet.TILES * n * n)
+	_check("stone tile set baked", size_ok and mono and absf(set.share_at(0.5) - 0.221) < 0.002 and absf(set.share_at(2.0) - 0.438) < 0.002
+		and absf(atlas_mean - set.share_at(0.5)) < 0.003 and set.cell_share(StoneTileSet.code(1, 0, 1, 0), 3, 7, 0.0) == 0.0,
+		"%d tiles of %d cells, share %.3f / %.3f at 0.5 / 2 mm (atlas %.3f), albedo %.3f / %.3f" % [StoneTileSet.TILES, n,
+		set.share_at(0.5), set.share_at(2.0), atlas_mean, set.albedo_at(0.5), set.albedo_at(2.0)])
+	# Worn depth against age reproduces Pomerantz fig. 1 (Concord) through the stones: 0.08 / 0.11 / 0.12 at 1 / 3 / 5 yr.
+	var a1 := set.albedo_at(set.depth_at(1)); var a3 := set.albedo_at(set.depth_at(3)); var a5 := set.albedo_at(set.depth_at(5))
+	_check("stone albedo against age follows Pomerantz", absf(a1 - 0.08) < 0.003 and absf(a3 - 0.11) < 0.003 and absf(a5 - 0.12) < 0.003
+		and set.depth_at(10) >= set.depth_at(5), "%.3f / %.3f / %.3f at 1 / 3 / 5 yr (worn %.2f / %.2f / %.2f mm)"
+		% [a1, a3, a5, set.depth_at(1), set.depth_at(3), set.depth_at(5)])

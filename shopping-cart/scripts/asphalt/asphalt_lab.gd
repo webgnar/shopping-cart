@@ -11,6 +11,7 @@ extends Control
 @export var relief_exaggeration := 6.0       ## slopes are shaded this many times steeper than they are
 @export var preview_view: TextureRect        ## the 3D preview: the road displaced by the real height map
 @export var section_view: CrossSectionCanvas  ## the cross-section across the road; click or drag on the plan to move it
+@export var stone_detail: StoneDetailCanvas  ## beside the plan with the section: the stones at the cut, true scale
 @export var map_view: DistressMapCanvas      ## the LTPP distress map of both lanes, with the data sheet totals
 @export var preview_road: MeshInstance3D
 @export var preview_pivot: Node3D            ## drag on the preview to orbit it, wheel to zoom
@@ -158,6 +159,7 @@ func _on_view_selected(index: int) -> void:
 	relief_view.visible = index == 3
 	preview_view.visible = index == 4
 	section_view.visible = index == 5
+	stone_detail.visible = index == 5
 	map_view.visible = index == 6
 	color_view.get_parent().visible = index != 6
 	color_view.queue_redraw()
