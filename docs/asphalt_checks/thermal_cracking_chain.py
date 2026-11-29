@@ -1,6 +1,6 @@
 """Model 2 (thermal cracking) checked against its sources, before any code. See docs/ASPHALT_SCIENCE.md, Model 2.
 
-    python3 thermal_cracking_chain.py [--quick | --revised]  (numpy only; --quick stops after 5;
+    python3 thermal_cracking_chain.py [--quick | --revised | --depth]  (numpy only; --quick stops after 5;
                                        --revised runs the chain revised after Appendix HH)
 
 Sources (References/Asphalt):
@@ -503,7 +503,12 @@ def sublayers(h_in):
 
 
 def run_road2(days, lat, h_m, C, tanphi, rho, dlogG, c_low, ageing=True, line_m=1000.0, alpha=None, jump=None,
-              snap_window=None, trace=None):
+              snap_window=None, trace=None, depth_rule="tcmodel", profile=None):
+    """depth_rule "tcmodel": second run (sublayers, jump at `jump` or the IDT strength, lognormal sd 0.769).
+    depth_rule "site_strength" (option c, zack Nov 29): no lognormal factor; each site keeps the strength it broke
+    at, and its crack reaches as deep as the stress stays at or above that strength (contiguous from the surface,
+    the deepest reached so far). profile=[start, end, store]: keeps the stress and temperature profiles at the hour of
+    the highest surface stress between the dates."""
     """Sites from the frictional model (initiation at the TSRST strength, halving), growth from TCMODEL (Paris law,
     sublayers, jump when the stress at the tip exceeds the IDT strength), lognormal depth factor per site."""
     global ALPHA_CONST
@@ -532,6 +537,15 @@ def run_road2(days, lat, h_m, C, tanphi, rho, dlogG, c_low, ageing=True, line_m=
         dmin = sig.copy() if dmin is None else np.minimum(dmin, sig)
         peak = max(peak, sig[0])
         s0 = sig[0]
+        if profile is not None and profile[0] <= date <= profile[1] and (not profile[2] or s0 > profile[2][2][0]):
+            profile[2][:] = [date, k % 24, [float(v) for v in sig], [float(v) for v in T[k]], [float(v) for v in la],
+                             list(map(float, depths_cm))]
+        if depth_rule == "site_strength" and sites:
+            for st in sites.values():
+                over = sig >= st["st"]
+                if over[0]:
+                    dz = h_m * 100 if over.all() else float(depths_cm[np.argmin(over)])
+                    st["d"] = max(st["d"], dz)
         if trace is not None and trace[0] <= date <= trace[1]:
             trace[2].append((date, k % 24, round(float(T[k][0]), 2), round(float(s0) / 1e6, 3)))
         if s0 >= 0.8 * SIGMA_T:
@@ -547,9 +561,9 @@ def run_road2(days, lat, h_m, C, tanphi, rho, dlogG, c_low, ageing=True, line_m=
                     segs.remove(sg)
                     segs += [[a, pos, SIGMA_T * (1 + CV * rng.standard_normal())],
                              [pos, b, SIGMA_T * (1 + CV * rng.standard_normal())]]
-                    sites[pos] = dict(c0=0.01, z=rng.standard_normal())
+                    sites[pos] = dict(c0=0.01, z=rng.standard_normal(), st=st, d=0.0)
                     changed = True
-        if k % 24 == 23:                                # one cooling cycle per day (Appendix HH 2.5.5.2)
+        if k % 24 == 23 and depth_rule == "tcmodel":     # one cooling cycle per day (Appendix HH 2.5.5.2)
             for st in sites.values():
                 c0 = st["c0"]
                 if c0 >= h_in:
@@ -563,11 +577,16 @@ def run_road2(days, lat, h_m, C, tanphi, rho, dlogG, c_low, ageing=True, line_m=
                 st["c0"] = bottom if (smax > (jump or SIGMA_M) or c0 + dc >= bottom) else c0 + dc
             dmax = None; dmin = None
         if date[5:] == "06-30" and k % 24 == 23:
-            vis = [p for p, st in sites.items() if st["c0"] * 10 ** (SIGMA_LOG * st["z"]) >= h_in]
-            c0m = float(np.mean([st["c0"] for st in sites.values()])) if sites else 0.0
+            if depth_rule == "site_strength":
+                vis = [p for p, st in sites.items() if st["d"] >= h_m * 100 - 1e-6]
+                c0m = float(np.mean([st["d"] for st in sites.values()])) / 2.54 if sites else 0.0
+            else:
+                vis = [p for p, st in sites.items() if st["c0"] * 10 ** (SIGMA_LOG * st["z"]) >= h_in]
+                c0m = float(np.mean([st["c0"] for st in sites.values()])) if sites else 0.0
             yearly.append((yr - 1, peak / 1e6, len(sites), len(vis), c0m * 2.54))
             if snap_window is not None:
-                snap_window.append((yr - 1, [(round(p, 2), round(min(h_in, st["c0"] * 10 ** (SIGMA_LOG * st["z"])) * 2.54, 2),
+                snap_window.append((yr - 1, [(round(p, 2), round(st["d"] if depth_rule == "site_strength" else
+                                              min(h_in, st["c0"] * 10 ** (SIGMA_LOG * st["z"])) * 2.54, 2),
                                              p in vis) for p, st in sorted(sites.items()) if p < 60.0]))
             peak = 0.0
     return yearly, tau, logA, n
@@ -628,7 +647,101 @@ def revised():
     print("     field: most cracks in winter 1995-96; spacing 4.8 m by 2003; MN 19 observed 547 ft per 500 ft by 2006")
 
 
+# ---------------------------------------------------------------- depth study (Nov 29)
+KIC = [(0.0, 0.3), (-12.0, 0.9), (-24.0, 0.9)]      # SCB fracture toughness, MPa m^0.5, 64-22:U1:4:GR (Mn/DOT Table 6.4)
+
+
+def kic(T):
+    return float(np.interp(-T, [-t for t, _ in KIC], [k for _, k in KIC]))
+
+
+def arrest_depths(z_cm, sig, T, strength):
+    """Where a surface crack stops on this stress profile, under three rules (depth in cm)."""
+    out = {}
+    over = sig >= strength
+    out["strength"] = float(z_cm[-1]) if over.all() else float(z_cm[np.argmin(over)])
+    for name in ("edge", "tcm_ft", "tcm_in"):
+        d = 0.0
+        for i in range(1, len(z_cm)):
+            a_m = max(z_cm[i - 1], 0.3) / 100.0          # crack length so far (at least 3 mm: the surface flaw)
+            s_tip = sig[i]                                # far-field stress where the tip would go next
+            if name == "edge":                            # shallow edge crack, K = 1.12 sigma sqrt(pi a)
+                K = 1.12 * s_tip * math.sqrt(math.pi * a_m) / 1e6
+            else:                                         # Appendix HH eq. 2.20, C0 in ft or in, K in psi*unit^0.5
+                c = a_m / 0.3048 if name == "tcm_ft" else a_m / 0.0254
+                unit = 0.3048 if name == "tcm_ft" else 0.0254
+                K = (s_tip / PSI) * (0.45 + 1.99 * c ** 0.56) * PSI * math.sqrt(unit) / 1e6
+            if K >= kic(T[i]):
+                d = float(z_cm[i])
+            else:
+                break
+        out[name] = d
+    return out
+
+
+def depth_study():
+    global AT_MODE
+    AT_MODE = "tcmodel"
+    bur = daily(os.path.join(HERE, "data", "ghcnd_USW00014742_burlington_vt_1991-2020.csv"))
+    msp = daily(os.path.join(HERE, "data", "ghcnd_USW00014922_minneapolis_mn_1991-2020.csv"))
+    btx, btn = monthly_means(bur); mtx, mtn = monthly_means(msp)
+    dG_b, _, _ = ageing_by_year(btx, btn, 44.4683, 30)
+    dG_m, _, _ = ageing_by_year(mtx, mtn, 44.8831, 30)
+    c_low, _, _ = fit_c_low(dG_m)
+    print(f"=== Depth study (option c; c = {c_low:.2f}, alpha eq. 2.1) ===")
+    print("D1. Option c over 30 winters (sites, through, mean depth):")
+    cases = [("Burlington", bur, 44.4683, 0.0762, dG_b, ("2014-07-01", "2015-06-30")),
+             ("Minneapolis", msp, 44.8831, 0.0762, dG_m, ("2018-07-01", "2019-06-30"))]
+    for name, days, lat, h, dG, win in cases:
+        prof = [win[0], win[1], []]
+        globals()["rng"] = np.random.default_rng(1)
+        yearly, tau, _, _ = run_road2(days, lat, h, 62.1e3, 1.299, 2289, dG, c_low, depth_rule="site_strength", profile=prof)
+        last = None
+        print(f"   {name}:")
+        for (y, pk, ns, nv, cm) in yearly:
+            if (ns, nv, round(cm, 1)) != last:
+                print(f"     winter {y}-{(y+1)%100:02d}: peak {pk:.2f} MPa, sites {ns}, through {nv}, mean depth {cm*2.54:.1f} cm")
+            last = (ns, nv, round(cm, 1))
+        date, hr, sig, T, la, z = prof[2]
+        sig, T, la, z = map(np.array, (sig, T, la, z))
+        print(f"   coldest-stress hour {date} {hr:02d}:00 - profile through the layer:")
+        print("     depth cm:      " + " ".join(f"{v:6.1f}" for v in z))
+        print("     temperature C: " + " ".join(f"{v:6.1f}" for v in T))
+        print("     ageing shift:  " + " ".join(f"{v:6.2f}" for v in la) + "   (log10 aA = c x Delta log|G*|)")
+        print("     stress MPa:    " + " ".join(f"{v/1e6:6.2f}" for v in sig))
+        print("     toughness:     " + " ".join(f"{kic(v):6.2f}" for v in T) + "   (K_IC, MPa m^0.5)")
+        ar = arrest_depths(z, sig, T, SIGMA_T)
+        print(f"   a crack from the surface stops at: strength rule {ar['strength']:.1f} cm; toughness rule with an edge "
+              f"crack K {ar['edge']:.1f} cm; with HH eq. 2.20 (C in ft) {ar['tcm_ft']:.1f} cm, (C in in) {ar['tcm_in']:.1f} cm")
+        # which cause: rerun that winter with the ageing gradient removed (surface ageing at all depths)
+        sub = [d for d in days if win[0] <= d[0] <= win[1]]
+        off = int(win[0][:4]) - int(days[0][0][:4])
+        for lab, dfun in (("as modelled", lambda y, zz: dG(min(y + off, 30), zz)),
+                          ("no ageing gradient (surface ageing at all depths)", lambda y, zz: dG(min(y + off, 30), 0))):
+            p2 = [win[0], win[1], []]
+            run_road2(sub, lat, h, 62.1e3, 1.299, 2289, dfun, c_low, depth_rule="site_strength", profile=p2)
+            s2 = np.array(p2[2][2])
+            print(f"     stress profile, {lab}: " + " ".join(f"{v/1e6:5.2f}" for v in s2))
+    print("D2. MnROAD cell 18 structure, Minneapolis 1994-2003, option c:")
+    sub = [d for d in msp if "1994-07-01" <= d[0] <= "2003-06-30"]
+    prof = ["1995-07-01", "1996-06-30", []]
+    yearly, tau, _, _ = run_road2(sub, 44.8831, 0.200, 62.1e3, 1.299, 2289, dG_m, c_low, depth_rule="site_strength", profile=prof)
+    for (y, pk, ns, nv, cm) in yearly:
+        print(f"   winter {y}-{(y+1)%100:02d}: peak {pk:.2f} MPa, sites {ns}, through {nv}")
+    date, hr, sig, T, la, z = prof[2]
+    print(f"   1995-96 coldest-stress hour {date} {hr:02d}:00: surface {T[0]:.1f} C, stress {sig[0]/1e6:.2f} MPa "
+          f"(strength 2.92); MnROAD's own air low was -39 C against the airport's -35.6 C")
+    print("D3. T2's pavement temperature against measurements (FHWA-RD-97-103 Tables 2, 7, 8; site 27SA, MN, lat 46.0,")
+    print("    112 mm; January 1994, monthly low air -40 C): sensors at 25 mm, mid-depth (56 mm), 1 in above the bottom (87 mm)")
+    for H, meas in ((25.4, -30), (56, -28), (86.6, -26)):
+        print(f"    {H:5.1f} mm: measured {meas} C, eq. 7 {t2.t_low(-40, 45.995, H):.1f} C")
+    print(f"    surface (eq. 7 extrapolated, no sensor): {t2.t_low(-40, 45.995, 0):.1f} C")
+
+
 if __name__ == "__main__":
+    if "--depth" in sys.argv:
+        depth_study()
+        sys.exit()
     if "--revised" in sys.argv:
         MC_ = MC
         revised()
