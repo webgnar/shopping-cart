@@ -726,5 +726,23 @@ func _loads_checks() -> void:
 		rows.append("%d yr: DI %.3f e-4, rut %.2f mm (%.2f / %.2f / %.2f)" % [yr, st.damage * 1e4, peak * 1000.0, at_peak.ac * 1000.0,
 			at_peak.base * 1000.0, at_peak.sg * 1000.0])
 	_check("loads match the chain", close, "; ".join(rows) + "; strains in %d ms" % solve_ms)
+	# Step 6, between topics (T1 -> T4): a thicker asphalt ruts less; more traffic damages more (Model 3 check 6).
+	var thick := b.duplicate(true) as PavementBuildup
+	thick.layers[0].thickness = 0.127
+	var lt := PavementLoads.new(thick, btv, BinderAgeing.for_layer(btv, thick.surface(), 40))
+	var peak_of := func(st: Dictionary) -> float:
+		var pk := 0.0
+		for j in st.ac.size():
+			pk = maxf(pk, st.ac[j] + st.base[j] + st.sg[j])
+		return pk
+	var r3: float = peak_of.call(loads.at(20))
+	var r5: float = peak_of.call(lt.at(20))
+	var d500: float = loads.at(20).damage
+	loads.esals_per_year = 5000.0
+	var d5000: float = loads.at(20).damage
+	var r3h: float = peak_of.call(loads.at(20))
+	_check("thicker ruts less, more traffic more", r5 < r3 and r3h > r3 and absf(d5000 / d500 - 10.0) < 0.01,
+		"20 yr: 76 mm %.1f mm, 127 mm %.1f mm at 500 ESAL/yr; 76 mm at 5000: %.1f mm, damage x %.2f" % [r3 * 1000.0,
+		r5 * 1000.0, r3h * 1000.0, d5000 / d500])
 	sim.free()
 
