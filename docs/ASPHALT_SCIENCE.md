@@ -830,6 +830,112 @@ and the IDT strength drop out. Then re-run, and check MnROAD's timing again with
 1995-96, the gap is in the cold surface temperature (LTPP eq. 7 damps a -36 C air minimum to -27 C at the
 surface), which is T2's model, not T3's.
 
+### Option c and the depth study (Nov 29; `thermal_cracking_chain.py --depth`)
+
+**Decision (zack, Nov 29): option c.** No lognormal factor: each site keeps the strength it broke at (drawn from the
+measured scatter, CV 6.5 %), and its crack goes down as far as the stress stays at or above that strength.
+
+| # | Check | Result |
+|---|---|---|
+| D1 | Option c, 30 winters | Burlington: 158 sites in 2008-09, 215 in 2014-15, mean depth 2.5 cm, **none through**. Minneapolis: sites from 1995-96 on, mean depth 2.5 cm, 4.7 cm after 2018-19 (peak 5.37 MPa), none through |
+| D2 | **Stress through the layer on the coldest night** (Burlington 24 Feb 2015, 06:00) | Temperature -21.0 at the surface to -17.2 C at 76 mm (3.8 C). Ageing shift c x Delta log abs(G\*): 1.56 at the surface, 0.94 at 1 cm, 0.46 at the bottom. **Stress 3.59 MPa at the surface, 1.89 at 1 cm, 0.71 at the bottom** |
+| D3 | Same night, ageing gradient removed (surface ageing at every depth) | Stress 3.59 / 3.20 / 2.12 MPa (surface / 1 cm / bottom): **the drop with depth is mostly the ageing gradient**, the temperature gradient a quarter of it |
+| D4 | Crack-tip rule instead of strength (toughness 0.9 MPa m^0.5 measured, Mn/DOT Table 6.4; K = 1.12 sigma sqrt(pi a), or HH eq. 2.20 in either unit reading) | Stops at 0-5 cm: no deeper than the strength rule. At 2.92 MPa a surface crack needs to be 2.4 cm deep before the measured toughness lets it run, so the toughness rule can't start cracks, and below 1-2 cm the stress is too low to carry them |
+| D5 | T2's pavement temperature against measurements (FHWA-RD-97-103 Tables 2, 7, 8: site 27SA, MN, 112 mm, Jan 1994, air -40 C) | 25 / 56 / 87 mm: measured -30 / -28 / -26 C, eq. 7 -28.2 / -26.9 / -26.0 C. Within 2 C, slightly warm near the top; the surface itself has no sensor (eq. 7 gives -30.1 C there) |
+| D6 | MnROAD 1995-96 | Peak stress 2.39 MPa against the reference mix's 2.92 MPa: no crack. The MnROAD AC-20 mixes measured 2.27 MPa (cell 18, Li Table 4) and 2.23 / 2.44 MPa (cells 16 / 17, Appendix HH Table A-1): with the build-up's own mix strength the stress would pass it that winter |
+
+**What it says about depth:**
+1. **T2's temperatures are not the problem.** They match the Minnesota sensors to 2 C, and the gradient through
+   76 mm (about 4 C) only takes a quarter of the stress away.
+2. **The ageing gradient is.** NCHRP 973 eq. 22 hardens a skin about 1 cm thick (its depth scale is z + 1 cm):
+   the surface is far more aged than 1 cm down, and the stress follows. Cracks that ageing starts stop in that skin,
+   at 1-2.5 cm (4.7 cm after Minneapolis's 2018-19 cold). On this model, **ageing-driven thermal cracks are shallow
+   surface cracks**; a crack through the layer needs cold strong enough to break the less-aged material below.
+3. **A crack-tip rule doesn't change that.** With the measured toughness, a crack has to be centimetres deep before
+   fracture mechanics lets it run, and by then the stress at its tip is far below what it needs.
+4. **What would take cracks deeper over the years is thermal fatigue**, a crack growing a little on each cold
+   night below the strength. TCMODEL is built on that (Paris law), but as printed its constants make the growth
+   negligible (10^-5 in a day; units and beta2 unresolved). Only the TCMODEL program, or another sourced fatigue law
+   for asphalt at low temperature, would settle it.
+5. **MnROAD's miss is about the mix, not depth.** The reference lab mix is about 25 % stronger than MnROAD's AC-20
+   mixes; with their measured strength (2.23-2.44 MPa) the 1995-96 peak (2.39 MPa) would start cracks.
+
+**Choices for zack:**
+- **(a) Accept shallow ageing cracks.** The section draws them 1-5 cm deep, and the plan draws them, held almost
+  closed (a crack that hasn't gone through can't open by the segment's shrinkage; eq. 7's opening applies only once
+  through). Full-depth cracks come only from extreme cold.
+- **(b) Use the build-up's own mix strength** (MnROAD AC-20: about 2.3 MPa, IDT) instead of the reference mix's
+  TSRST 2.92 MPa. MnROAD's 1995-96 cracking would then start, but the strength would come from a different mix and
+  test than the creep compliance.
+- **(c) Find a sourced thermal-fatigue law** (the TCMODEL code, or a low-temperature fatigue study) so cracks deepen
+  over the years. Wanted; until then (a).
+
+**Decision (zack, Nov 29): (a), and keep looking for (c).** Ageing-driven thermal cracks are drawn as the model
+gives them: 1-5 cm deep in the section, almost closed in plan (a crack that hasn't gone through can't open by the
+segment's shrinkage); full-depth cracks come from extreme cold only.
+
+### (c) A thermal-fatigue law: Lytton, Shanmugham and Garrett 1983 (TTI 284-4; filed Nov 29)
+
+"Design of Asphalt Pavements for Thermal Fatigue Cracking", Texas Transportation Institute research report 284-4
+(1983), https://library.ctr.utexas.edu/hostedPDFs/tti/284-4.pdf (also ROSAP, dot/85736). The source of TCMODEL's
+crack-growth parameters. Read so far: abstract, ch. 2 (the model: fracture mechanics, stress intensity, A and n,
+ageing), ch. 3 opening (verification), ch. 5 (conclusions). What it gives:
+- **The mechanism we lack:** thermal-fatigue cracking, "temperature cycling that eventually results in the fatigue
+  resistance of the asphalt concrete being exceeded", for climates that never reach the fracture temperature.
+  Cracks start at the surface and grow down on each daily cycle, dc/dN = A (Delta K)^n, Delta K from the day's
+  maximum to minimum temperature (eq. 1).
+- **Units, settled:** crack depth in inches, modulus in psi (eq. 4 and the text around it), so Delta K in
+  psi in^0.5. That is the reading to use for TCMODEL's eq. 2.20 too (same CRACKTIP finite element program, Chang,
+  Lytton and Carpenter).
+- **n and A from tests:** n = (2 / b)(1 + 1/m), b = 2.5 (eq. 34: TCMODEL's 0.8 (1 + 1/m)); **A from n by TTI's crack
+  propagation tests: n = -0.69 - 0.511 log A** (eq. 35). For our mix (m 0.49, n 2.43): log A = -6.1, against -13.8
+  from TCMODEL's calibrated Molenaar form with k = 10,000. Its own examples: A 10^-6 to 10^-7, n 2.0-2.7 (Tables 3, 4).
+  So TCMODEL's calibration made the fatigue growth about 10^7 times slower than the lab law; that is why its Paris
+  term does nothing and only its strength jump moves cracks.
+- **Ageing:** fracture parameters recomputed every year from aged binder properties (penetration, softening
+  point; eqs. 32, 33). In our chain, T2 and AMAC would take that role.
+- **Verification:** 32 Michigan pavements (Novak 1973 cracking index, cracks per 500 ft, against age); reasonably
+  reliable by its authors' standard errors. Limits it states: no healing between cycles; the moduli range of its
+  stress-intensity regression is 10,000-100,000 psi (69-690 MPa), treated as glassy above.
+
+**Ch. 2-3 read in full (Nov 29); what changes:**
+- **Its stress intensity is not built from a computed stress.** Eq. 25: K = (T_R - m1) m2 c^(m3 + m4 T_R), with T_R the
+  day's air temperature below a stress-free 75 F, c the crack depth (in), and m1-m4 from the layer thickness and an
+  effective modulus between 10,000 and 100,000 psi (eqs. 17-21), held at 100,000 psi ("glassy") whenever stiffer, as
+  it always is in winter. It is an elastic finite-element regression on air temperature.
+- **Its n comes from the mix's relaxation slope at 25 C** (computed from the binder's penetration and softening
+  point by Van der Poel's nomograph, eqs. 26-31), not from the low-temperature creep slope TCMODEL uses.
+- So THERM is consistent only as a whole: its A cannot be put into TCMODEL's crack-tip equation and our
+  viscoelastic stress.
+- **Its verification is weak.** It doesn't place or count cracks: it sums a daily damage index and regresses the
+  Michigan cracking index on it (eq. 40, R2 0.17 with ageing; eq. 41, R2 0.40 without; standard error 5.2 cracks per
+  500 ft, observed 0-21). The authors note the result is "very sensitive to the initial crack length" (0.2 in assumed).
+  Its Table 8 has the first crack through after about 32 months on most Michigan sections.
+
+**Checks (`docs/asphalt_checks/therm_lytton_1983.py`):**
+- Eq. 35 reproduces its Table 3: n 2.16 / 2.36 / 2.45 / 2.67 / 2.73 give A 2.6 / 1.1 / 0.72 / 0.27 / 0.20 x 10^-6, as
+  printed.
+- THERM as published, on our daily records (its eq. 25, A and n from eqs. 34-35 with m 0.49-0.6, crack 0.2 in to
+  start): **the first crack goes through within about 2 years in every case**, Burlington by spring 1993, Minneapolis
+  by 1993-94, at 76 mm and at 200 mm alike; Burlington, the milder site, slightly sooner (larger daily ranges).
+  That matches its own 32 months, and it doesn't tell climates or thicknesses apart.
+
+**Where that leaves (c):** the two sourced fatigue rates bracket the answer by a factor of about 10^7 and both
+fail as a crack-growth law for us. THERM's lab law takes every pavement through in about two years. TCMODEL
+calibrated A down by 10^7 against 35 field sections, which makes fatigue negligible and leaves only its strength
+jump. A rate between them would be a fit (one number: A, against MnROAD's or LTPP's yearly crack counts), not a
+sourced law. Still wanted: SHRP-A-357 (TCMODEL's development report, blocked) and any low-temperature fatigue
+crack-growth test on asphalt mixes (e.g. later TTI or Illinois work). Until then (a) stands.
+
+**New in References (zack, Nov 29): AAPTP 06-01** (Blankenship, Anderson, King, Hanson; Asphalt Institute / AMEC, 2010,
+`Report.Final.06-01.pdf`), "A Laboratory and Field Investigation to Develop Test Procedures for Predicting Non-Load
+Associated Cracking of Airfield HMA Pavements". Executive summary read only. It is about cracking from ageing,
+mainly **block cracking** (a Gap here): aged binder or mix loses flexibility until environmental strains exceed its
+failure strain. Proposed onset thresholds: binder G'/(eta'/G') = 9 x 10^-4 MPa/s or Delta Tc 2.5 C, mix BBR m-value
+0.12 at the lowest pavement temperature, DC(T) fracture energy 300 J/m2. Validation is limited (three binders; four
+airfield pavements, none highly cracked). Not a crack-growth law, but possibly an onset criterion tied to binder
+ageing; whether T2's log abs(G\*) at 64 C can give those binder parameters is the question for a full read.
+
 ### Not in it, and gaps
 
 - **Crack widening over the years (LTPP L/M/H): Gap.** No source with rates found. FHWA-HRT-16-084 (p. 9) says widths

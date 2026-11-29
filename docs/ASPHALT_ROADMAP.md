@@ -225,6 +225,9 @@ flowchart LR
 | NCHRP 1-37A Part 3 ch. 3; aashtowarepavementme.org documents | Wanted (trb.org and aashtowarepavementme.org refused by this session's network) | Background |
 | AASHTO MEPDG Manual of Practice, 2008 interim edition (`AASHTO08.pdf`, zack) | Read (5.2.4) | TCMODEL equations from the primary text; kt by input level |
 | NRC Canada RR-216 (Ali 2005); Maryland SHA vol. 2 (Schwartz & Carvalho 2007) (zack) | Read (TC sections) | TC amount is ft per 500 ft, at most 200 of 400; TCMODEL does not age the mix |
+| Lytton, Shanmugham & Garrett 1983, TTI 284-4, thermal fatigue cracking (`lytton_1983_tti_284-4_...`) | Read (ch. 2, 3, 5) | A thermal-fatigue law (dc/dN = A dK^n; n, A from tests; inch-psi units); Michigan verification |
+| SHRP-A-357 (Lytton et al. 1993) | Wanted (onlinepubs.trb.org blocked) | TCMODEL's development |
+| AAPTP 06-01 (Blankenship et al. 2010), non-load associated cracking of airfield HMA (`Report.Final.06-01.pdf`, zack) | In hand (executive summary read) | Ageing-driven (block) cracking onset thresholds: G'/(eta'/G'), Delta Tc, mix m-value, DC(T) energy |
 | Hiltunen & Roque 1994; Jones et al. 1968 (AAPT) | Wanted (paywalled) | Originals of TCMODEL and of alpha's volumetric estimate |
 | Thermal contraction coefficient of the mix | **Sourced** (was Gap): measured, Mn/DOT 2007-43 Tables 6.19, 6.22 | Thermal stress |
 | Crack width growth over the years | Gap (Alaska AK-RD-86-26 host refused; LTPP surveys in InfoPave, blocked) | LTPP severity (L/M/H by width) |
@@ -259,6 +262,19 @@ Steps (one commit each; stop for zack's review where marked):
   winter (Burlington 2008-09, 2014-15). TCMODEL's Paris term is negligible: growth is its strength jump, and with
   the IDT strength no Burlington crack goes through; MnROAD 1995-96 now missed. **Proposal: one strength (TSRST)
   for starting and deepening -> zack's review**
+- [x] Option c (zack): per-site strength sets the depth, no lognormal. Depth study (`--depth`): T2's temperatures
+  match Minnesota sensors to 2 C; the stress falls with depth mostly because of the ageing gradient (NCHRP 973's
+  1 cm skin); cracks stop at 1-5 cm, none through; a crack-tip (toughness) rule doesn't go deeper; MnROAD's miss is
+  the reference mix's strength (2.92 against AC-20's 2.23-2.44 MPa). **Choices (a) shallow ageing cracks, (b) the
+  build-up's own strength, (c) a thermal-fatigue law -> zack's review**
+- [x] Decision (zack): (a) shallow ageing cracks; keep looking for (c)
+- [ ] (c) Thermal fatigue: Lytton et al. 1983 (TTI 284-4) filed. It is TCMODEL's source for n and A: its lab law
+  (log A from n, eq. 35) gives A about 10^7 larger than TCMODEL's calibrated form, and settles the units (inch, psi).
+  Read in full (Nov 29): its K is an elastic regression on air temperature (eq. 25) and its n comes from the 25 C
+  relaxation slope, so its A can't be grafted onto our chain; its Michigan fit is R2 0.17-0.40. Eq. 35 reproduces its
+  Table 3. Run as published on our weather, it takes the first crack through in about 2 years everywhere
+  (`therm_lytton_1983.py`). The two sourced rates differ by 10^7 and neither works; a rate between them would be one
+  fitted number. **-> zack's review: fit A to MnROAD / LTPP crack counts, or stay with (a)**
 - [ ] 1. Daily climate input and the new layer inputs (shared table rows agreed in the hub first)
 - [ ] 2. Relaxation modulus with the AMAC shift, by depth and year (own file)
 - [ ] 3. Restrained thermal stress through the winter, by depth (own file)
@@ -513,3 +529,6 @@ around the topics' content, not the content; T2's surface drawing (step 6b) stay
 | Nov 29 2026 | T2 | Step 6c part 2 follow-up: lab plan at 200 px/m; repeated corner patches found | c2e898a |
 | Nov 29 2026 | T2 | Step 6c part 3: true-scale stone detail at the cut | d071486 |
 | Nov 29 2026 | T2 | Step 6c part 3 follow-up: worn depth dimensioned; close-up of the top | 0010e5a |
+| Nov 29 2026 | T3 | Option c; depth study | 7ae7a66 |
+| Nov 29 2026 | T3 | Decision (a); Lytton 1983 thermal-fatigue law filed and first read | f165d72 |
+| Nov 29 2026 | T3 | Lytton 1983 read in full and run: no usable sourced fatigue rate | 66638f7 |
