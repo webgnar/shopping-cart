@@ -874,13 +874,34 @@ ageing), ch. 3 opening (verification), ch. 5 (conclusions). What it gives:
   reliable by its authors' standard errors. Limits it states: no healing between cycles; the moduli range of its
   stress-intensity regression is 10,000-100,000 psi (69-690 MPa), treated as glassy above.
 
-**Next for (c), before any code:** read ch. 2-3 in full (its stress-intensity regression, eqs. 4 and 14-20, and the
-Michigan comparison); reproduce its Tables 3-4 A and n in the Python check; then test the lab law (eq. 35 A with
-TCMODEL's K in inch-psi) in our chain against MnROAD (crack timing, cracks through) and Lytton's Michigan data.
-A first sum (not yet a check): with A from eq. 35, a 0.7 MPa (100 psi) daily stress range on a 0.5 in crack grows it
-about 0.2 in a day, fast enough to take a crack through 76 mm in one winter. Healing (not in the law) and the moduli
-range will matter. SHRP-A-357 (Lytton et al. 1993, TCMODEL's own development report) is on onlinepubs.trb.org,
-blocked from this session: wanted.
+**Ch. 2-3 read in full (Nov 29); what changes:**
+- **Its stress intensity is not built from a computed stress.** Eq. 25: K = (T_R - m1) m2 c^(m3 + m4 T_R), with T_R the
+  day's air temperature below a stress-free 75 F, c the crack depth (in), and m1-m4 from the layer thickness and an
+  effective modulus between 10,000 and 100,000 psi (eqs. 17-21), held at 100,000 psi ("glassy") whenever stiffer, as
+  it always is in winter. It is an elastic finite-element regression on air temperature.
+- **Its n comes from the mix's relaxation slope at 25 C** (computed from the binder's penetration and softening
+  point by Van der Poel's nomograph, eqs. 26-31), not from the low-temperature creep slope TCMODEL uses.
+- So THERM is consistent only as a whole: its A cannot be put into TCMODEL's crack-tip equation and our
+  viscoelastic stress.
+- **Its verification is weak.** It doesn't place or count cracks: it sums a daily damage index and regresses the
+  Michigan cracking index on it (eq. 40, R2 0.17 with ageing; eq. 41, R2 0.40 without; standard error 5.2 cracks per
+  500 ft, observed 0-21). The authors note the result is "very sensitive to the initial crack length" (0.2 in assumed).
+  Its Table 8 has the first crack through after about 32 months on most Michigan sections.
+
+**Checks (`docs/asphalt_checks/therm_lytton_1983.py`):**
+- Eq. 35 reproduces its Table 3: n 2.16 / 2.36 / 2.45 / 2.67 / 2.73 give A 2.6 / 1.1 / 0.72 / 0.27 / 0.20 x 10^-6, as
+  printed.
+- THERM as published, on our daily records (its eq. 25, A and n from eqs. 34-35 with m 0.49-0.6, crack 0.2 in to
+  start): **the first crack goes through within about 2 years in every case**, Burlington by spring 1993, Minneapolis
+  by 1993-94, at 76 mm and at 200 mm alike; Burlington, the milder site, slightly sooner (larger daily ranges).
+  That matches its own 32 months, and it doesn't tell climates or thicknesses apart.
+
+**Where that leaves (c):** the two sourced fatigue rates bracket the answer by a factor of about 10^7 and both
+fail as a crack-growth law for us. THERM's lab law takes every pavement through in about two years. TCMODEL
+calibrated A down by 10^7 against 35 field sections, which makes fatigue negligible and leaves only its strength
+jump. A rate between them would be a fit (one number: A, against MnROAD's or LTPP's yearly crack counts), not a
+sourced law. Still wanted: SHRP-A-357 (TCMODEL's development report, blocked) and any low-temperature fatigue
+crack-growth test on asphalt mixes (e.g. later TTI or Illinois work). Until then (a) stands.
 
 ### Not in it, and gaps
 
