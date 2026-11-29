@@ -79,6 +79,32 @@ in this folder with the file names below.
   counts per size group n_i = 6 phi g_i G / (pi D_i^3 rho) (eq. 4); packing largest first, a smaller stone tried
   where one doesn't fit; fines under 2.36 mm treated as mastic.
 
+- `fhwa_2011_hif-11-030_aims2_aggregate_shape.pdf`: Gates, Masad, Pyle, Bushee (Texas A&M), "Aggregate Imaging
+  Measurement System 2 (AIMS2): Final Report", FHWA-HIF-11-030 (Jan 2011). Interlaboratory averages (Tables 3.4-3.6):
+  crushed gravel sphericity 0.68-0.70 (4.75-25 mm), flat or elongated beyond 3:1 0.6-3.8 %, gradient angularity
+  1,900-2,800; granite sphericity 0.60-0.68, 3:1 5.2-9.7 %, angularity 2,900-3,200. Sphericity per AIMS is
+  cbrt(d_s d_i / d_l^2) (Masad; AASHTO TP 81; the formula is not printed in this report).
+
+## Road tiling (surface composition, T2 step 6b)
+- `lagae_2007_tile_based_methods_thesis.pdf`: Ares Lagae, "Tile-Based Methods in Computer Graphics", PhD thesis,
+  KU Leuven (2007), promotor Philip Dutré. Wang tiles and corner tiles, stochastic tilings, texture synthesis and
+  Poisson disk distributions over tiles; covers Cohen et al. 2003 ("Wang Tiles for Image and Texture Generation",
+  SIGGRAPH; host still blocked from this session).
+- Not filed (PDF behind a browser check): "Determining the Size of Representative Volume Elements for a
+  Two-Dimensional Random Aggregate Numerical Model of Asphalt Mortar without Damage", Materials 17, 3387 (2024),
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC11277837/. Mortar RVEs of 3-6 mm, growing with the largest particle.
+  The dense-graded mix RVE (about 50-60 mm) is in Romero & Masad, J. Materials in Civil Engineering 13(1) 77-84
+  (2001) and Kim et al. 2009 (TRR 2127), both paywalled.
+
+## Surface wear
+- `akdot_2019_4000-175_studded_tire_pavement_impacts.pdf`: Abaza, "Survey and Economic Analysis of Pavement Impacts
+  from Studded Tire Use in Alaska", FHWA-AK-RD-4000(175) (May 2019). Asphalt wear 0.0116 in (0.29 mm) per 100,000
+  studded vehicles on freeways, 0.0062 / 0.0045 in on arterials / collectors; rutting from heavy loads 0.0049 in
+  per 100,000 trucks (deformation, T4); cites 0.0295 in per 100,000 studded passes for asphalt (Malik 2000).
+- `bahadori_2018_asphalt_studded_tire_wear.pdf`: Bahadori, Zhang, Li, Muhunthan, "Development of Asphalt Materials
+  to Mitigate Studded Tire Wear of Pavements" (WSU, Aug 2018). Lab and field studded wear of asphalt mixes.
+- Still wanted: surface wear under ordinary (non-studded) tyres; none found.
+
 ## Crack patterns in shrinking layers
 - `bohn_2005_hierarchical_crack_pattern_II.pdf`: Bohn, Platkiewicz, Andreotti, Adda-Bedia, Couder, "Hierarchical
   crack pattern as formed by successive domain divisions. II. From disordered to deterministic behavior", Phys. Rev. E
@@ -131,6 +157,37 @@ in this folder with the file names below.
   of the 42 calibration mixes incl. MnROAD cells 16, 17, 26, 27, 30 (Table A-1); level 3 regressions (eqs. 8-10);
   sensitivity by climate (Annex C).
 - Wanted (blocked or paywalled): NCHRP 1-37A Part 3 ch. 3; aashtowarepavementme.org documents (host refused); the 2020 Manual of Practice; Hiltunen & Roque 1994 and Jones, Darter & Littlefield 1968 (AAPT); Alaska DOT AK-RD-86-26 (crack widths).
+
+## Loads: fatigue cracking and rutting (T4)
+- `AASHTO08.pdf` (filed by zack): AASHTO, "Mechanistic-Empirical Pavement Design Guide: A Manual of Practice",
+  interim edition (July 2008). Ch. 5: rutting eqs. 5-1 to 5-3 and bottom-up fatigue eqs. 5-4 to 5-7 with the NCHRP
+  1-40D constants; JULEA (pp. 28, 34); temperature quintiles (fig. 5-1); dual tires 12 in, 120 psi, wander 10 in
+  (pp. 82-83); design limits (Table 8-1); level 3 unbound moduli (Table 11-10). Notes: docs/ASPHALT_SCIENCE.md,
+  Model 3.
+- `MDSHAEvaluationofMechanistic-EmpiricalDeisgnProcedure-Volume2.pdf` (filed by zack): Schwartz & Carvalho,
+  "Implementation of the NCHRP 1-37A Design Guide, Vol. 2: Evaluation of Mechanistic-Empirical Design Procedure",
+  Maryland SHA project SP0077B41 (2007). Ch. 3.2.4-3.2.5: layered elastic assumptions, sublayering, evaluation
+  points (fig. 4), 1-37A fatigue and rutting models incl. the unbound model in full (eqs. 36-41).
+- `20377776.pdf` (filed by zack): Ali, "Evaluation of the Mechanistic Empirical Pavement Design Guide (NCHRP 1-37A)",
+  NRC Canada RR-216 (2005), doi 10.4224/20377776. Wander normally distributed, sigma 10 in (p. 15); level 2
+  correlations incl. Mr = 2555 CBR^0.64; standard error equations.
+- `2003-Overview-of-NCHRP-1-37A.pdf` (filed by zack): Sharpe, NCHRP 1-37 project overview slides (TRB 2001).
+  Background only.
+- `gungor_alqadi_2018_ict-20-010_wheel_wander.pdf`: Gungor & Al-Qadi, "Development of a Flexible Pavement Design
+  Framework for Autonomous and Connected Trucks", Illinois Center for Transportation ICT-20-010 (2018),
+  https://rosap.ntl.bts.gov/view/dot/60755. NCHRP 2004's five-point wander average for fatigue (fig. 3); damage
+  profile across the lane under wander as an expectation (figs. 25-28).
+- `nchrp_1-37a_2004_part3_ch3_flexible_design.pdf` (filed by zack, Nov 28): NCHRP 1-37A, "Guide for
+  Mechanistic-Empirical Design of New and Rehabilitated Pavement Structures", Part 3 ch. 3, "Design of New and
+  Reconstructed Flexible Pavements" (2004). Ch. 3.3: speed and load pulse (Table 3.3.1), wander (eqs.
+  3.3.1-3.3.2, fig. 3.3.8), sublayering (fig. 3.3.9), JULEA analysis locations (fig. 3.3.12), rutting eqs.
+  3.3.5-3.3.23 incl. strain hardening, fatigue eqs. 3.3.26-3.3.31.
+- MassDOT 24-067 (filed under thermal cracking) ch. 4.1 and 6.1: the 2015 global rutting and fatigue constants.
+- Wanted (blocked or paywalled): Wang, Roesler & Guo 2011, J. Transp. Eng. 137(4), open access at
+  www.ideals.illinois.edu/items/18926 (file as `wang_roesler_guo_2011_multilayer_axisymmetric.pdf`); Burmister 1945, J. Applied Physics 16, 89-94, 126-127, 296-302, or his DTIC
+  reports AD0614693 / AD0646986 (file as `burmister_1945_layered_systems.pdf`); Huang, "Pavement Analysis and
+  Design" (2004) ch. 2; NCHRP 1-37A Part 2 ch. 2 and Appendix UU; AASHTO MEPDG Manual of Practice 2015 or 2020;
+  FHWA-RD-03-094 (LTPP traffic, phase 2), www.fhwa.dot.gov/pavement/ltpp/03094/03094.pdf (FHWA server erroring).
 
 ## Crack spacing in pavements
 - `chen_2022_transverse_crack_spacing_semi_rigid_base.pdf`: Chen, Li, Zhao et al., "Investigation of transverse
