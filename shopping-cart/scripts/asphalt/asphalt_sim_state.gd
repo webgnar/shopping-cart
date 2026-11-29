@@ -34,6 +34,12 @@ const SEAL_PROUD := 0.0015  ## m the overbanded crack sealant stands above the r
 @export var wheel_paths := PackedFloat32Array([2.11, 4.25, 5.75, 7.89])  ## m: centre of each wheel path
 @export var wheel_path_width := 0.35                    ## m: spread of the wheel load either side of a path
 
+@export_group("Traffic")
+## Loads (T4, PavementLoads): each ESAL is one pass of the 80 kN dual-tire standard axle. 500 a year: c620 Table 5's
+## lightest row (10,000 ESALs) over an assumed 20-year life (an assumption, zack Nov 28).
+@export var esals_per_year := 500.0
+@export var wander := 0.254                             ## m: standard deviation of the trucks' lateral wander (MEPDG 10 in)
+
 @export_group("Pavement and conditions")
 @export_range(0.3, 1.5, 0.05) var structure := 1.0     ## thickness and build quality (0.5 = thin or poorly compacted)
 @export_range(0.0, 2.0, 0.05) var traffic := 1.0       ## heavy traffic load
@@ -97,6 +103,10 @@ var time := 0.0
 var surface_born := 0.0
 var _binder: BinderAgeing
 var _binder_key := []
+var _loads: PavementLoads
+var _loads_key := []
+var _loads_state := { }
+var _loads_state_key := []
 var paint_born := 0.0                     ## year the lines were last painted
 var rut_born := 0.0
 var cracks: Array[Crack] = []
@@ -244,6 +254,54 @@ func binder_log_g(depth_m: float) -> float:
 ## 0 to 1: the surface's albedo at its age (T2), what the plan's grey is drawn from.
 func albedo() -> float:
 	return binder().albedo(surface_age())
+
+
+## The loads model (T4) for this build-up, site and binder, worked out again only when one of them changes (it
+## takes seconds: the strains of 300 structures). With the traffic set now.
+func loads() -> PavementLoads:
+	var b := pavement()
+	var key := [site(), b.subgrade_cbr, b.subgrade_poisson, b.subgrade_fine_grained, b.water_table]
+	for l in b.layers:
+		key.append_array([l.kind, l.thickness, l.poisson, l.resilient_modulus, l.binder_hpg, l.air_voids, l.effective_binder])
+	if _loads == null or key != _loads_key:
+		_loads = PavementLoads.new(b, site(), binder())
+		_loads_key = key
+	_loads.esals_per_year = esals_per_year
+	_loads.wander = wander
+	return _loads
+
+
+## The loads' state at the surface's age (T4, PavementLoads.at): damage, cracked (percent of lane area) and the rut
+## profiles of each layer across a wheel path. Empty with the placeholders on (the game's lots keep their old ruts).
+func loads_state() -> Dictionary:
+	if placeholders:
+		return { }
+	var l := loads()
+	var key := [l, surface_age(), esals_per_year, wander]
+	if key != _loads_state_key:
+		_loads_state = l.at(surface_age())
+		_loads_state_key = key
+	return _loads_state
+
+
+## m: how far each layer has rutted at `x` across the road (T4): { ac, base, sg }, from the wheel path whose rut is
+## deepest there (each carries one dual set of the standard axle). Not summed: the MEPDG analyses one dual set
+## (1-37A fig. 3.3.12) and is calibrated that way; adding the other paths' broad subgrade tails would overstate the
+## wheel-path rut by about 30 %. The surface is down by ac + base + sg, the top of the base by base + sg, the top
+## of the subgrade by sg. Zeros with the placeholders on.
+func rut_layers(x: float) -> Dictionary:
+	var out := { ac = 0.0, base = 0.0, sg = 0.0 }
+	var st := loads_state()
+	if st.is_empty():
+		return out
+	var best := -1.0
+	for wp in wheel_paths:
+		var r := _loads.rut_at(st, x - wp)
+		var tot: float = r.ac + r.base + r.sg
+		if tot > best:
+			best = tot
+			out = r
+	return out
 
 
 ## m of bound asphalt.

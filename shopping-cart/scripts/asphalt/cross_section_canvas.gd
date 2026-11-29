@@ -207,16 +207,26 @@ func _draw() -> void:
 	# What each column holds, top to bottom: the material bands [material, top z, bottom z].
 	var cols: Array[Array] = []
 	var patch_cols := { }
+	var ac_bottom := PackedFloat64Array()   # per column: the bottom of the asphalt and of the base, rutted (T4)
+	var base_bottom := PackedFloat64Array()
 	for i in n:
 		var x := i * res
 		var p := Vector2(x, cut_y)
 		var s := profile[i]
 		var bands: Array = []
 		var paved := sim.paved(p) if x > 0.0 and x < sim.size.x else false
+		var lr := sim.rut_layers(x) if paved else { ac = 0.0, base = 0.0, sg = 0.0 }
+		var z_ac: float = -h_a - lr.base - lr.sg        # the top of the base sinks by the base's and the subgrade's rut
+		var z_base: float = -h_total - lr.sg            # the top of the subgrade by the subgrade's
+		ac_bottom.append(z_ac)
+		base_bottom.append(z_base)
 		var patch := -1
 		for k in sim.patches.size():
 			if (sim.patches[k].rect as Rect2).has_point(p):
 				patch = k
+		if patch >= 0:
+			ac_bottom[i] = -h_a
+			base_bottom[i] = -h_total
 		if patch >= 0:
 			bands.append([M.PATCH, s, -h_total])
 			patch_cols[patch] = patch_cols.get(patch, []) + [i]
@@ -228,10 +238,10 @@ func _draw() -> void:
 			if sim.fill_born[ci] >= 0.0:
 				bands.append([M.FILL, s, -sim.fill_depth[ci]])
 				top = -sim.fill_depth[ci]
-			if top > -h_a:
-				bands.append([M.ASPHALT, top, -h_a])
-			bands.append([M.BASE, minf(top, -h_a), -h_total])
-		bands.append([M.SUBGRADE, -h_total, -h_total - subgrade_shown])
+			if top > z_ac:
+				bands.append([M.ASPHALT, top, z_ac])
+			bands.append([M.BASE, minf(top, z_ac), z_base])
+		bands.append([M.SUBGRADE, base_bottom[i] if paved and patch < 0 else -h_total, -h_total - subgrade_shown])
 		cols.append(bands)
 
 	# Fills: solid black for heavy patches (LTPP map symbol 7), as one polygon per patch; the rest stays paper and
@@ -322,15 +332,18 @@ func _draw() -> void:
 	for i in n:
 		var has := false
 		for band in cols[i]:
-			if band[0] == M.ASPHALT and is_equal_approx(band[2], -h_a):
+			if band[0] == M.ASPHALT and is_equal_approx(band[2], ac_bottom[i]):
 				has = true
 		if has:
-			run.append(Vector2(X.call(i * res), Y.call(-h_a)))
+			run.append(Vector2(X.call(i * res), Y.call(ac_bottom[i])))
 		if (not has or i == n - 1) and run.size() > 1:
 			draw_polyline(run, ink, 1.0)
 		if not has:
 			run = PackedVector2Array()
-	draw_line(Vector2(area.position.x, Y.call(-h_total)), Vector2(area.end.x, Y.call(-h_total)), ink, 1.0)
+	var base_line := PackedVector2Array()
+	for i in n:
+		base_line.append(Vector2(X.call(i * res), Y.call(base_bottom[i])))
+	draw_polyline(base_line, ink, 1.0)
 	for k in patch_cols:
 		var ii: Array = patch_cols[k]
 		var xa: float = X.call(ii[0] * res) - col_w * 0.5

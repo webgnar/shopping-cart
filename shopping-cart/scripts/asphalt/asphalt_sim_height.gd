@@ -20,6 +20,11 @@ func bake_height(res := 0.01) -> PackedFloat32Array:
 	var rd := rut_depth()
 	for ix in w:
 		var x := ix * res
+		if not placeholders:
+			# T4: the rut of the layers summed (PavementLoads, MEPDG).
+			var lr := rut_layers(x)
+			rut[ix] = -(lr.ac + lr.base + lr.sg)
+			continue
 		var r := 0.0
 		for wp in wheel_paths:
 			r += exp(-pow((x - wp) / 0.35, 2.0))

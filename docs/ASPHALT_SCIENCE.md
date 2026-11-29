@@ -105,8 +105,8 @@ references. No big-bang refactor.
 |---|---|---|---|
 | Binder oxidation | 1 - exp(-t climate / 9 yr) | Placeholder | Field oxidation kinetics (Glover group, Texas A&M) |
 | Crack opening drive | 0.4 + 0.9 x oxidation | Placeholder | Thermal stress E alpha dT from a climate record |
-| Fatigue rate | 0.085 x traffic / structure x (h0/h)^2 x multipliers | Placeholder (1/h^2 sourced) | Model 3 (T4): MEPDG eqs. 5-4, 5-5 (allowable loads from tensile strain, Miner's sum) |
-| Fatigue thresholds | crack at 1.0, cells at 1.2, broken at 1.4 | Placeholder | Model 3 (T4): MEPDG eq. 5-6 (damage -> % lane area) |
+| Fatigue rate | Placeholder rule with `placeholders` on; with it off, `PavementLoads`: MEPDG eqs. 5-4, 5-5 (2008 constants) on `LayeredElastic` strains | Sourced (off) / placeholder (on) | Model 3 |
+| Fatigue thresholds | Placeholder with it on; off: MEPDG eq. 5-6, percent of lane area (reported, not drawn) | Sourced amount; placement and cell size Gap | Model 3; thickness spread FHWA-RD-03-041, correlation length wanted |
 | Water damage, pothole birth | k_d 0.6, birth at damage 1.0 | Placeholder | LTPP data; pumping is ACP 15 |
 | Pothole depth | starts 12 mm, +30 mm/yr, stops at 90 mm | Placeholder | LTPP ACP 8 severity classes: < 25, 25-50, > 50 mm. The cross-section shows 90 mm cuts 14 mm into the base under 76 mm of asphalt, though the code says holes stop at the base course |
 
@@ -129,7 +129,7 @@ references. No big-bang refactor.
 |---|---|---|---|
 | Crack depth | 4 x width, 4-50 mm (`AsphaltSim.crack_depth`) | Placeholder | Drawn dashed in the cross-section. Next: top-down / bottom-up cracks and how far through the layers they have gone |
 | Spalls | 2.2 x width + 8 mm wide, 6 mm deep | Placeholder | LTPP: "spalled" is part of the fatigue and patch severity words |
-| Rutting | 1.1 mm/yr x traffic / structure, capped at 25 mm; only the surface sinks (the cross-section shows the layer interfaces flat) | Placeholder | Model 3 (T4): MEPDG eqs. 5-1, 5-2 split it between asphalt, base and subgrade; LTPP measures it with a 1.2 m straightedge, patch severity uses < 6, 6-12, > 12 mm |
+| Rutting | Placeholder with it on (the game's lots); off: `PavementLoads`, MEPDG 5-1 and 1-37A 3.3.9-3.3.23 by layer with wander; height map and section by layer | Sourced (off) | Model 3. Default road 4.4 mm at 12 years, 5.0 at 20 (500 ESAL/yr, an assumption) |
 | Shoulder drop, fret drop | -25 mm, -35 mm (fixed) | Placeholder | LTPP ACP 14 (not measured in LTPP) |
 | Patch, fill, sealant, paint proud | 3, 4, 1.5, 0.8 mm | Placeholder | |
 | Bleeding, shoving | none | Missing | LTPP ACP 10, 11 |
@@ -964,8 +964,8 @@ paywalled); Alaska DOT AK-RD-86-26 (crack widths; host refused).
 
 ## Model 3: loads, bottom-up fatigue cracking and rutting (proposal for review; T4)
 
-**Status: written up from the sources below; revised Nov 28 after NCHRP 1-37A Part 3 ch. 3 was filed; not yet
-checked in Python; no code.** Every number quoted is from
+**Status: written up from the sources below; revised Nov 28 after NCHRP 1-37A Part 3 ch. 3 was filed; checked in
+Python Nov 28 (results at the end of this model); coded Nov 29 (see "As coded").** Every number quoted is from
 the source named next to it. "Derived" marks our own algebra on a sourced equation; "assumption" marks a choice
 with no source; gaps are listed at the end. Units: the MEPDG equations are in inches, psi and F, so they keep
 those units inside each equation and are converted at the edges (the sim stays SI).
@@ -985,6 +985,16 @@ those units inside each equation and are converted at the edges (the sim stays S
 | c620 (`References/Levels/c620content.pdf`) | Tables 3-6 | Build-ups and design traffic in ESALs (Table 5) |
 | LTPP Distress Identification Manual (FHWA-HRT-13-092) | ACP 1, 9; fig. 136 | Fatigue definition and severities, rutting, wheel path positions |
 | FHWA-RD-03-094 (LTPP traffic, phase 2) and the LTPP release notes | search summaries only (FHWA page erroring, InfoPave blocked) | What LTPP records for traffic: axle load spectra from WIM, ESALs only for comparison and QA (below) |
+
+### Decisions (zack, Nov 28)
+
+1. Constants: the 2008 MOP (1-40D) set; the 2015 set only as a swap once the newer MOP is filed.
+2. Traffic: one ESAL = one pass of the 80 kN dual-tire standard axle, until the LTPP section's spectra arrive.
+   The default road's ESALs per year: still to set.
+3. Mix: the Mn/DOT 97-06 AC-20 50-blow Marshall mix (cell 18's mix design) is the unaged mix for the mix modulus,
+   Table 5.1 at the warm end. Which thread codes the shared mix-modulus file, and whether T3 moves to the same mix
+   (97-06 Tables 5.14-5.15 have its low-temperature creep and strength), is for the hub.
+4. Placement of fatigue cracking: weakest point first, as T3 does (see "Not in it").
 
 ### What it predicts
 
@@ -1042,7 +1052,7 @@ the subgrade, which add up to the rut. Across the lane, wander spreads both into
    the outer wheel path, so the tail cut off is 0.1 %, derived). For fatigue this is exact under Miner's rule (damage is linear in passes). For rutting, which is
    not linear in N, the expectation of the rut profile is an approximation (as ICT-20-010 applies it); the Python
    check compares the five-point average with it at the peak.
-5. **The structural response: layered elastic theory, primary text Wanted.** The MEPDG computes strains with
+5. **The structural response: layered elastic theory, from Pan et al. 2007 (filed Nov 28).** The MEPDG computes strains with
    JULEA, a Burmister multilayer linear elastic solution: homogeneous isotropic linear elastic layers, weightless
    and infinite in plan, the last a half-space, uniform circular loads, full continuity at the interfaces,
    wheels combined by superposition (MDSHA vol. 2 p. 25, citing Huang). The equations themselves (Burmister 1945;
@@ -1057,8 +1067,26 @@ the subgrade, which add up to the rut. Across the lane, wander spreads both into
    1993 AASHTO page (Pavement Interactive) is the empirical structural-number method MEPDG replaced, and computes
    no strains; Burmister's two-layer surface deflection, Delta = 1.5 p a F2 / E2, reads F2 off a chart and gives
    only the surface deflection of two layers, not strains at depth in three. It is kept as a check for the
-   solver (the two-layer case must reproduce Burmister's chart). **Until they are filed, the strain solver has no sourced equations
-   and cannot be coded.** This replaces T1's Westergaard radius, a slab-on-springs stand-in.
+   solver (the two-layer case must reproduce Burmister's chart).
+   **Found Nov 28, on ROSAP (reachable from here): Pan, Alkasawneh & Chen 2007, "An Exploratory Study on
+   Functionally Graded Materials with Applications to Multilayered Pavement Design", FHWA/OH-2007/12, Ohio DOT
+   (`pan_2007_fhwa-oh-2007-12_multilayer_elastic.pdf`), ch. 7.** It gives the multilayer solution in a form we can
+   code: equilibrium and isotropic constitutive law (eqs. 7.1-7.3, c11 = E(1-nu)/((1+nu)(1-2nu)),
+   c12 = E nu/((1+nu)(1-2nu)), c44 = E/(2(1+nu))); the Hankel-type expansion (Bessel J0, J1; eqs. 7.5-7.11); the
+   transformed equations, which for each layer are four first-order linear ODEs in z for
+   E = [U_L, lambda U_M, T_L/lambda, T_M] (eqs. 7.12-7.14); propagation layer to layer, bounded half-space, the
+   circular-load boundary condition T_L(lambda, 0) = -q R sqrt(2 pi) J1(lambda R) / lambda (eqs. 7.16-7.21); the
+   back-transform to displacements and stresses (eqs. 7.22-7.23); several wheels by superposition (eq. 7.24); and
+   the overflow fix (factor out the growing exponentials). Ch. 1 gives Boussinesq's point-load equations (Table
+   1.1, after Ullidtz). **What it doesn't print** are the elements of the layer propagator matrix (it cites Pan
+   1989). Proposed (derived): each layer's propagator is the solution of its constant-coefficient system 7.12-7.13
+   over the layer's thickness (the matrix exponential, written in closed form with e^(+-lambda h) and the factor
+   fix); full bond at interfaces is the continuity of E that the propagation assumes, as in JULEA (MDSHA). Checks:
+   one layer against Boussinesq integrated over the circle; two layers against Burmister's chart; three layers
+   against the report's worked example beside Everstress 5.0 (18 in at 350 ksi, 6 in at 30 ksi, subgrade 4.8 ksi,
+   125 psi on 4.072 in circles; its figs. 6.4-6.9, read off plots). Its normalisation (the 1/sqrt(2 pi) in S and
+   the factors in eqs. 7.22-7.23) is to be confirmed by the Boussinesq check, since the text extraction is
+   unclear there. This replaces T1's Westergaard radius, a slab-on-springs stand-in.
 
 ### Equations of the proposal (2008 MOP numbering unless stated)
 
@@ -1109,7 +1137,7 @@ the subgrade, which add up to the rut. Across the lane, wander spreads both into
 | Input | Value proposed (source) | Arrives from |
 |---|---|---|
 | Asphalt thickness H, sublayer depths; Poisson's ratios | build-up (c620 Table 3B: 3.0 in); 0.35 asphalt (build-up, unsourced; NRC RR-216 gives 0.15-0.5 for asphalt) | T1, built |
-| Subgrade Mr | 2555 CBR^0.64 psi (now also found restated as the 1-37A level 2 correlation in NRC RR-216); CBR 9: 104 MPa | T1, built |
+| Subgrade Mr | 2555 CBR^0.64 psi (now also found restated as the 1-37A level 2 correlation in NRC RR-216); CBR 9: 10,430 psi, 72 MPa (corrected Nov 28: the first draft said 104) | T1, built |
 | **Base Mr** | A-1-a 40,000 psi (276 MPa) for a flexible base (MOP Table 11-10, LTPP medians); MnROAD Class 6 as A-1-a is an assumption until its gradation is classified (Mn/ROAD aggregate profile, in hand) | **New input on the base layer** |
 | **Soil class** of base and subgrade (granular or fine, for ks1) | granular base; subgrade class unknown for c620's "good, CBR 9" (assumption needed) | **New input** |
 | **Groundwater table depth** (for Wc) | none in hand (gap; c620 doesn't give one) | **New input** |
@@ -1148,7 +1176,7 @@ MEPDG_AXLE_LOAD_DIST_FACTOR) kept "mainly for comparison and quality assurance".
 
 1. Transfer function arithmetic: CH, C1\*, C2\* for 3 in; FC 50 % at DI 1 (2008); both readings of MassDOT's 2015
    eq. 24.
-2. Layered elastic solver (once its equations are filed): the one-layer case against Boussinesq's closed form
+2. Layered elastic solver (Pan et al. 2007, propagator derived): the one-layer case against Boussinesq's closed form
    for a circular load; the two-layer surface deflection against Burmister's F2 chart (Delta = 1.5 p a F2 / E2,
    flexible load); a published multilayer example (Wang et al. 2011 or Huang, whichever is filed).
 3. Unbound rutting: eps0/epsr from the reconstructed form, its two terms equal (above); Wc for CBR 9.
@@ -1162,23 +1190,121 @@ MEPDG_AXLE_LOAD_DIST_FACTOR) kept "mainly for comparison and quality assurance".
 7. The 2008 and 2015 constant sets side by side for the default road, to show what the choice changes (asphalt
    rutting: eps_p/(eps_r kz) is about 250 with 2008 and 68 with 2015 at 10^6 passes and 70 F, derived).
 
+### Python check (Nov 28): `docs/asphalt_checks/loads_chain.py`, output in `loads_chain_output.txt`
+
+**Waiting for zack's review before any code.** Default road: c620 Table 3B (3.0 in asphalt on 4.0 in base, CBR 9),
+Burlington normals, PG 64-22 aged by T2's chain, 2008 constants, **500 ESAL/yr for 20 years (assumption: c620's
+lightest row, 10,000 ESALs, over an assumed 20-year life)**, base A-1-a 276 MPa, subgrade 72 MPa fine-grained, GWT
+10 ft and Poisson's ratio 0.35 throughout (assumptions), load pulse 0.1 s.
+
+1. **Layered elastic solver: passes.** One layer against Boussinesq (Pan Table 1.1 integrated over the circle):
+   stresses and strains at five points and the centre deflection agree to 0.01 %. Three layers against Pan's ODOT
+   example (Everstress 5.0, values read off Pan figs. 6.5-6.7): deflection 0.1072 in (read 0.107), sigma_xx -141.5 /
+   +42.9 psi at the surface / bottom of the asphalt (read -145 / +45), vertical strain in the base and subgrade
+   -221, -225, -248 microstrain (read -210, -210, -235), **but only if Pan's "circle with a diameter of 4.072 in" is the
+   radius** (with the diameter everything is 4x low; a 1,628 lb tire would be implausibly light for the class 14-15
+   truck described): a misprint, by arithmetic. One point disagrees: vertical strain at the bottom of the asphalt,
+   -134 against -80 read off fig. 6.6; ours is consistent with our own sigma_xx there through Hooke's law, which
+   matches Everstress, so the plot reading or Everstress's interface side is in doubt. Burmister's two-layer chart:
+   not run (no chart values in hand; Pan fig. 3.15 doesn't state the interface depth).
+2. **Transfer functions:** CH 582.8, C1\* 6.334, C2\* -3.167 for 3 in; FC 0.18 / 4.0 / 50 % at DI 0.01 / 0.1 / 1.
+   2015 set: 50 % at DI 0.164 if damage is a fraction; with MassDOT's two 100s it saturates (100 % at DI 0.01),
+   which is absurd, so **the fraction reading is right** and MassDOT's eq. 23 x 100 is the misprint (by
+   arithmetic). eps0/epsr: the two terms equal (22.3 / 23.8 / 31.9 at Wc 7 / 10 / 18 %). Wc: subgrade 18.3 %, base
+   6.8 % at GWT 10 ft.
+3. **Mix modulus.** The free six-parameter sigmoid through 97-06 Table 5.1 degenerates (the asymptotes run off):
+   -18 to 40 C at 0.1 and 1.0 s don't fix the curve's ends. Bounded (assumption: lower end at least 1 MPa, upper at
+   most 25 GPa) it fits to 0.049 log units: 13.5 / 8.0 / 2.3 / 0.72 GPa at -18 / 1 / 25 / 40 C, 0.1 s (measured
+   13.5 / 7.1 / 2.4 / 0.74; 1 C is 12 % high); other bounds move the most-aged value by -0.3 to +4.5 %. AMAC with
+   T2's ageing raises E at 25 C at the surface from 2.3 GPa to 2.9 / 5.1 / 7.7 / 11.3 GPa at 1 / 5 / 10 / 20 years
+   (log aA up to 4.6), at 7 cm to 4.4 GPa at 20 years. **A shift of 4.6 decades is far outside the one decade of
+   loading time the 97-06 data span**; AMAC was also fitted at 4-40 C only. The Hirsch maximum (AASHTO TP 133, as
+   NCHRP 973 uses it) would pin the upper end: Wanted.
+4. **Default road, 20 years: no fatigue cracking; a 4.6 mm rut.** Peak damage (with wander) 1.9 x 10^-4, FC 0.0 %.
+   Rut 2.2 / 3.4 / 4.0 / 4.4 / 4.6 mm at 1 / 5 / 10 / 15 / 20 years: asphalt 0.6, base 0.7, subgrade 3.3 mm (of
+   which 0.34 mm is the subgrade below 8 ft). Tensile strain at the bottom of the asphalt 250-450 microstrain, but
+   at 3 in the thickness factor CH = 583 makes the allowable passes about 2 x 10^7 per pass at 450 microstrain, against
+   10,000 passes in 20 years. **To crack 1 / 10 / 25 % of the lane this road would need about 92,000 / 530,000 /
+   1,170,000 ESAL a year** (derived: DI is linear in traffic). Rut profile across the wheel path (mm, every 0.1 m):
+   0.5 1.0 1.6 2.3 3.2 4.0 4.5 4.6 4.1 3.3 2.5 1.7 1.1 0.6, a single trough about 1.2 m wide over the dual set; no
+   humps (MEPDG has none).
+5. **Wander: passes.** The five-point average (NCHRP) and the full expectation agree at the peak: DI 1.90 against
+   1.92 x 10^-4, rut 4.6 against 4.6 mm.
+6. **Trends: pass for rutting; fatigue can't be tested** (all FC under 0.2 %). At 5,000 ESAL/yr: 3.0 on 4.0 in, 8.0
+   mm; 4.0 on 4.0 in, 7.0 mm; 3.0 on 8.0 in, 7.3 mm; and 500 against 5,000 ESAL/yr, 4.6 against 8.0 mm. **c620 Table 5
+   rows at their own traffic** (CBR 9, 20 years): ruts 4.4 / 5.6 / 6.3 / 7.5 / 8.5 / 9.7 mm from 2.5/8.5 in at 10,000
+   ESALs to 6.0/15.5 in at 1,000,000, all under the MOP's 0.65 in (16.5 mm) for low-speed roads; FC 0.0-0.1 % (limit
+   35 %). The c620 designs are safe by MEPDG's measure, as a design table should be.
+7. **2015 constants:** default road rut 2.6 mm at 20 years (against 4.6), FC 0.0 % either way.
+8. **Found in 1-37A's deep subgrade term** (eqs. 3.3.18-3.3.23): away from the wheels the plastic strain grows from
+   the top of the subgrade to 6 in down, k comes out negative (down to -2.5 per inch), the floor of 10^-6 applies and,
+   with no bedrock, the term is unbounded: the first run gave a 3.7 m rut. Replaced (derived) by k from the two
+   deepest computed points (89.6 and 96 in), where the strain falls everywhere: 0.34 mm. A bedrock depth input would
+   be the alternative.
+
+**What this means for the picture:** with MEPDG's 2008 calibration the default lot, and every c620 build-up at its
+design traffic, ruts a few millimetres and shows no alligator cracking in 20 years. Crocodile cells appear only with
+traffic hundreds of times heavier than the lot is designed for, or with a weaker structure than c620's. That is
+MEPDG's verdict, not a bug found so far, but it should be checked against the LTPP section (V) before it decides
+what the game shows. Points for zack:
+- the default traffic (500 ESAL/yr is ours, not c620's);
+- whether 97-06's resilient modulus (indirect tension) stands for MEPDG's |E\*| (compression), the AMAC
+  extrapolation, and the Hirsch maximum;
+- the deep-subgrade replacement.
+
+**zack's review (Nov 28):** the deep-subgrade replacement accepted; the "light lots don't alligator-crack"
+verdict to be revisited against the LTPP section when InfoPave is back. zack sees severe cracking in warm-climate
+parking lots: by FHWA-HRT-16-084 Table 3 that is most likely **block cracking**, "caused by the permanent shrinking
+and hardening of the asphalt due to age" (material primary, load not a cause) and "aggravated by low-traffic
+volume", rectangles of 0.1-10 m2 (LTPP ACP 2); no cold needed. It has no sourced model yet (Model 2 lists it as a
+gap); it belongs with ageing and shrinkage, not loads. Alligator cracking in real lots sits where trucks drive or
+park (aisles, docks, dumpster pads: c620 Table 6's "heavily loaded areas"), and where water softens the base and
+subgrade (c620: "drainage problems are also a major cause of pavement failures"). Model 3 leaves out both
+aggravators: seasonal moisture in the unbound layers, and slow or standing trucks (longer load pulses make the
+asphalt softer: at 25 C the mix is 2.3 GPa at 0.1 s and 1.4 GPa at 1 s).
+
+**Weakest point first: the spread is now sourced.** FHWA-RD-03-041 (2002), "Evaluation and Analysis of LTPP Pavement
+Layer Thickness Data" (`fhwa_2002_rd-03-041_ltpp_layer_thickness.pdf`, filed this thread from ROSAP), Table 25:
+within-section asphalt surface thickness from cores, mean COV 9.76 % (SD 5.44 mm, 506 GPS layers; SPS 10.21 %);
+Table 26: dense-graded aggregate base 8.78 % (elevation data); thickness normally distributed for most sections
+(84 % of SPS layers, ch. 5). Proposed: each cell along a wheel path draws its asphalt and base thickness from these
+normals; each cell's damage comes from its own thickness; the lane's area FC (at the mean thickness) is filled
+weakest cells first. **Still a gap: the length over which thickness stays correlated** (the report gives 1-9 cores per
+section, no correlation length), which sets the cell length. On the default road it doesn't matter yet: FC is zero.
+
+### As coded (Nov 29; zack: "code the ruts and fatigue now")
+
+`LayeredElastic` (Pan 2007 ch. 7; propagator and projectors derived; Bessel by Abramowitz & Stegun 9.4), `MixModulus`
+(97-06 AC-20 curve; AMAC c = 0.54, T3's fit, one value for both threads), `PavementLoads` (everything above, 2008
+constants), wired into `AsphaltSim` (`loads()`, `loads_state()`, `rut_layers()`), the height map, the cross-section and
+the lab (Traffic box, status text). Choices made in coding, each checked:
+- The fast form of the solver (layer recursion, cut at 40 / z, the surface by subtracting the top layer's half-space
+  closed form): 0.06 % from the reference (`docs/asphalt_checks/loads_fast.py`); in GDScript 0.39 % (test).
+- Profiles run 3 m either side of a wheel path (the subgrade rut is broad: about 0.5 mm still at 0.9 m), strains
+  every 5 cm to 1 m then sparser; far-field strain error under 0.5 microstrain.
+- Across the road each point takes the rut of the wheel path deepest there, **not the sum**: the MEPDG analyses one
+  dual set (1-37A fig. 3.3.12) and is calibrated that way; summing the neighbours' subgrade tails would raise the
+  wheel-path rut by about 30 %.
+- The shallow asphalt sublayer interpolates from the true surface (the Python check used 0.05 a); the top sublayer
+  is in vertical tension under the duals anyway, so it doesn't rut.
+- Reproduces the chain: default road 4.95 mm and DI 2.07e-4 at 20 years (chain 4.94, 2.06e-4).
+
+Not drawn yet: the alligator area (amount computed; placement weakest point first needs the thickness correlation
+length, cell size has no source). The game's lots keep the placeholders (and their old ruts) until G.
+
 ### Not in it, and gaps
 
-- **Layered elastic equations: Wanted, blocking the strain solver.** Any one of: Wang, Roesler & Guo 2011,
-  "Innovative Algorithm to Solve Axisymmetric Displacement and Stress Fields in Multilayered Pavement Systems",
-  J. Transportation Engineering 137(4), open access at www.ideals.illinois.edu/items/18926 (the n-layer
-  Hankel-transform solution, the best fit); Burmister 1945, J. Applied Physics 16, 89-94, 126-127, 296-302;
-  Huang, *Pavement Analysis and Design* (2004), ch. 2.
+- **Layered elastic equations: found (Pan et al. 2007), no longer blocking.** The propagator's elements are
+  derived, not printed; Wang, Roesler & Guo 2011 (www.ideals.illinois.edu/items/18926) or Huang ch. 2 would let
+  us check them against print, if zack can get either. Not needed to proceed.
 - **NCHRP 1-37A Part 3 ch. 3: filed (zack, Nov 28) and read.** Still Wanted from 1-37A (onlinepubs.trb.org
   blocked): Part 2 ch. 2 (the level 3 E* predictive equation), Appendix UU (pulse time from speed), Appendices
   GG-1 and II-1 (the rutting and fatigue calibrations). How the software applies wander to rutting is not in
   ch. 3 and may not be published anywhere.
 - **AASHTO MEPDG Manual of Practice, 2015 or 2020 edition: Wanted** (paywalled): settles the 2015 constants and
   the FD x 100 question.
-- **Where along the wheel path the cracking appears: Gap.** MEPDG gives an amount for the lane; the road in the
-  sim is uniform, so nothing places the first patches. MEPDG's scatter (eq. 5-7) is section to section, not within
-  one. Options for zack: (a) leave placement out and draw the amount as a band of the right area centred on the
-  wheel path, (b) take a measured along-road variability (thickness, modulus) once one is sourced.
+- **Where along the wheel path the cracking appears: weakest point first (zack, Nov 28).** Spread sourced
+  (FHWA-RD-03-041, see the Python check); the correlation length along the road is a gap.
 - **Crocodile cell size: Gap.** LTPP ACP 1: pieces usually under 0.3 m. The present 0.7 x 1.0 Westergaard radius
   rule is derived, not sourced, and goes with Westergaard.
 - **LTPP fatigue severity (L/M/H): Gap.** MEPDG predicts area only.

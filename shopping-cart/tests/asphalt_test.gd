@@ -377,6 +377,27 @@ func _run() -> void:
 	_check("the plan is drawn at the model's albedo", grey_ok and shaded > 0, "albedo %.3f at year %.1f, %d plan(s)"
 		% [lsim.albedo(), lsim.surface_age(), shaded])
 	_stone_plan_check(lab, lsim)
+	# T4 -> T0: the plan and the section rut by the loads model's amounts (placeholders off).
+	var wp0: float = lsim.wheel_paths[0]
+	var lr := lsim.rut_layers(wp0)
+	var model_rut: float = lr.ac + lr.base + lr.sg
+	var t4res := 0.02
+	var t4hm := lsim.bake_height(t4res)
+	var t4w := int(round(lsim.size.x / t4res)) + 1
+	var t4row := int(round(5.0 / t4res))
+	var t4at := t4hm[t4row * t4w + int(round(wp0 / t4res))]
+	var t4between := t4hm[t4row * t4w + int(round((wp0 + 1.07) / t4res))]
+	_check("the plan ruts with the loads", model_rut > 0.002 and absf(t4at + model_rut) < 2e-4 and t4between > t4at
+		and lr.base > 0.0 and lr.sg > lr.base,
+		"%.1f mm in the wheel path at year %.1f (asphalt %.1f, base %.1f, subgrade %.1f), %.1f mm between the paths"
+		% [-t4at * 1000.0, lsim.surface_age(), lr.ac * 1000.0, lr.base * 1000.0, lr.sg * 1000.0, -t4between * 1000.0])
+	var esals0 := lsim.esals_per_year
+	(lab.get_node("Panel/Scroll/Box/TrafficRow/Esals") as SpinBox).value = 5000.0
+	var lr2 := lsim.rut_layers(wp0)
+	var heavier: float = lr2.ac + lr2.base + lr2.sg
+	_check("more traffic ruts deeper", heavier > model_rut and lsim.esals_per_year == 5000.0,
+		"%.1f mm at %d ESAL/yr, %.1f mm at 5000" % [model_rut * 1000.0, esals0, heavier * 1000.0])
+	(lab.get_node("Panel/Scroll/Box/TrafficRow/Esals") as SpinBox).value = esals0
 	# The lab shows only what is sourced: no placeholder damage, ruts or repairs (docs/ASPHALT_SCIENCE.md, Scope).
 	_check("the lab shows only sourced models", not lsim.placeholders and lsim.cracks.is_empty() and lsim.rut_depth() == 0.0
 		and lab.get_node_or_null("Panel/Scroll/Box/Repair0") == null, "year %.1f, %d cracks, rut %.1f mm" % [lsim.time,
@@ -462,6 +483,7 @@ func _run() -> void:
 		and map.survey != null and not map.survey.areas.is_empty(), "%d areas, %d crack lines" % [map.survey.areas.size(), map.survey.lines.size()])
 
 	_binder_ageing_checks()
+	_loads_checks()
 
 	print("\n%s: %d failure(s)" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)
@@ -752,3 +774,112 @@ func _stone_tile_checks() -> void:
 	_check("stone albedo against age follows Pomerantz", absf(a1 - 0.08) < 0.003 and absf(a3 - 0.11) < 0.003 and absf(a5 - 0.12) < 0.003
 		and set.depth_at(10) >= set.depth_at(5), "%.3f / %.3f / %.3f at 1 / 3 / 5 yr (worn %.2f / %.2f / %.2f mm)"
 		% [a1, a3, a5, set.depth_at(1), set.depth_at(3), set.depth_at(5)])
+
+
+## T4 loads: fatigue and rutting (docs/ASPHALT_ROADMAP.md, ASPHALT_SCIENCE.md Model 3). Targets from
+## docs/asphalt_checks/loads_chain.py and loads_fast.py.
+func _loads_checks() -> void:
+	var b: PavementBuildup = load("res://assets/asphalt/buildups/c620_table3b_cbr9.tres")
+	var sim := AsphaltSim.new()
+	# Step 1: the new inputs, as Model 3 sets them.
+	_check("the build-up carries the load inputs", b.surface().air_voids == 3.2 and b.surface().effective_binder == 12.1
+		and b.base().resilient_modulus == 275790000.0 and b.base().poisson == 0.35 and b.subgrade_poisson == 0.35
+		and b.subgrade_fine_grained and absf(b.water_table - 3.048) < 1e-9 and sim.esals_per_year == 500.0
+		and sim.wander == 0.254,
+		"Va %.1f %%, Vbe %.1f %%, base %.0f MPa, water table %.2f m, %d ESAL/yr, wander %.3f m" % [b.surface().air_voids,
+		b.surface().effective_binder, b.base().resilient_modulus / 1e6, b.water_table, sim.esals_per_year, sim.wander])
+
+	# Step 2a: the mix modulus (Mn/DOT 97-06 Table 5.1 fit, loads_chain.py): 13.45 / 7.97 / 2.32 / 0.72 GPa at
+	# -18 / 1 / 25 / 40 C, 0.1 s (measured 13.5 / 7.1 / 2.4 / 0.74); stiffer with ageing (AMAC, c 0.54).
+	var mods := []
+	for t in [-18.0, 1.0, 25.0, 40.0]:
+		mods.append(MixModulus.modulus(t) / 1e6)
+	_check("mix modulus follows its fit", absf(mods[0] - 13454) < 2 and absf(mods[1] - 7970) < 2 and absf(mods[2] - 2321) < 2
+		and absf(mods[3] - 724) < 2 and MixModulus.modulus(25.0, MixModulus.ageing_shift(1.0)) > MixModulus.modulus(25.0)
+		and is_equal_approx(MixModulus.ageing_shift(1.0), 0.54),
+		"%.0f / %.0f / %.0f / %.0f MPa at -18 / 1 / 25 / 40 C; aged by 1 log unit at 25 C: %.0f MPa" % [mods[0], mods[1],
+		mods[2], mods[3], MixModulus.modulus(25.0, 0.54) / 1e6])
+
+	# Step 2b: layered elastic. One layer against Boussinesq's closed form on the axis (Pan Table 1.1 integrated over
+	# the circle, derived): eps_z = -(1 + nu) q / E (1 - 2 nu + 2 nu z / sqrt(a^2 + z^2) - z^3 / (a^2 + z^2)^1.5).
+	var q := 827.4e3
+	var a := 0.0877
+	var hs := LayeredElastic.new(PackedFloat64Array([0.0]), PackedFloat64Array([0.05, 0.1, 0.3]))
+	var e1 := hs.strains(PackedFloat64Array(), PackedFloat64Array([100e6]), PackedFloat64Array([0.35]), q, a)
+	var worst := 0.0
+	for k in 3:
+		var z: float = [0.05, 0.1, 0.3][k]
+		var bz := -(1.35) * q / 100e6 * (1.0 - 0.7 + 0.7 * z / sqrt(a * a + z * z) - pow(z, 3) / pow(a * a + z * z, 1.5))
+		worst = maxf(worst, absf(e1[k][0] / bz - 1.0))
+	_check("layered elastic: one layer is Boussinesq", worst < 0.002, "worst %.3f %% on the axis at 50, 100, 300 mm" % (worst * 100.0))
+	# Six layers (the default road's July structure, year 10) against the reference solver of loads_chain.py.
+	var radii := PackedFloat64Array([0.0, 0.1, 0.1525, 0.3, 0.6])
+	var depths := PackedFloat64Array([0.0, 0.2 * a, 1.5 * 0.0254, 3.0 * 0.0254 - 1e-6, 7.0 * 0.0254 + 1e-6, 26.1 * 0.0254])
+	var le := LayeredElastic.new(radii, depths)
+	var t0 := Time.get_ticks_usec()
+	var res := le.strains(PackedFloat64Array([0.0127, 0.0127, 0.0254, 0.0254, 0.1016]),
+		PackedFloat64Array([4411e6, 3471e6, 3110e6, 2983e6, 275.79e6, 2555.0 * pow(9.0, 0.64) * 6894.757]),
+		PackedFloat64Array([0.35, 0.35, 0.35, 0.35, 0.35, 0.35]), q, a)
+	var ms := (Time.get_ticks_usec() - t0) / 1000.0
+	var ref := [   # microstrain: eps_zz then eps_rr (eps_tt equals eps_rr at r = 0)
+		[[227.871, 175.392, 98.242, 17.049, -3.08], [-320.124, -75.394, -5.532, 43.454, 25.366]],
+		[[13.485, 94.434, 61.86, 13.291, -0.682], [-138.345, -104.602, -26.537, 18.4, 14.054]],
+		[[-143.058, -23.81, 9.624, 7.062, 1.978], [29.441, -32.713, -28.471, -7.743, 0.949]],
+		[[-418.404, -202.851, -85.296, -4.157, 6.775], [343.767, 79.943, -33.002, -55.759, -23.07]],
+		[[-1049.902, -812.715, -608.283, -225.941, -18.446], [391.523, 240.333, 120.95, -49.583, -61.62]],
+		[[-190.12, -183.234, -174.614, -138.508, -61.65], [70.644, 66.238, 60.778, 38.67, -2.195]]]
+	var worst6 := 0.0
+	for d in 6:
+		var peak := 0.0
+		for v in ref[d][0] + ref[d][1]:
+			peak = maxf(peak, absf(v))
+		for j in 5:
+			worst6 = maxf(worst6, absf(res[d][j] * 1e6 - ref[d][0][j]) / peak)
+			worst6 = maxf(worst6, absf(res[d][5 + j] * 1e6 - ref[d][1][j]) / peak)
+	_check("layered elastic matches the reference", worst6 < 0.01,
+		"worst %.2f %% of each depth's peak (surface against the reference at 0.1 mm); bottom of the asphalt eps_rr %.0f ue under a tire; %.0f ms" % [worst6 * 100.0, res[3][5] * 1e6, ms])
+
+	# Steps 3-4: the default road against loads_chain.py (c 0.54, 0.05 m grid): DI 1.05e-5 / 5.22e-5 / 1.04e-4 /
+	# 2.06e-4 and ruts 2.20 / 3.50 / 4.19 / 4.94 mm at 1 / 5 / 10 / 20 years; year 20 asphalt 0.76, base 0.74,
+	# subgrade 3.43 mm. The game takes the surface itself where the check used 0.05 a (top sublayer only).
+	var btv: SiteClimate = load("res://assets/asphalt/climates/burlington_vt.tres")
+	var t1 := Time.get_ticks_msec()
+	var loads := PavementLoads.new(b, btv, BinderAgeing.for_layer(btv, b.surface(), 40))
+	var solve_ms := Time.get_ticks_msec() - t1
+	var want := { 1: [1.046e-5, 2.199], 5: [5.216e-5, 3.505], 10: [1.0393e-4, 4.186], 20: [2.0644e-4, 4.937] }
+	var rows := []
+	var close := true
+	for yr: int in want:
+		var st := loads.at(yr)
+		var ruts: Array = []
+		var peak := 0.0
+		var at_peak := {}
+		for j in st.ac.size():
+			var tot: float = st.ac[j] + st.base[j] + st.sg[j]
+			if tot > peak:
+				peak = tot
+				at_peak = { ac = st.ac[j], base = st.base[j], sg = st.sg[j] }
+		close = close and absf(st.damage / want[yr][0] - 1.0) < 0.03 and absf(peak * 1000.0 / want[yr][1] - 1.0) < 0.03
+		rows.append("%d yr: DI %.3f e-4, rut %.2f mm (%.2f / %.2f / %.2f)" % [yr, st.damage * 1e4, peak * 1000.0, at_peak.ac * 1000.0,
+			at_peak.base * 1000.0, at_peak.sg * 1000.0])
+	_check("loads match the chain", close, "; ".join(rows) + "; strains in %d ms" % solve_ms)
+	# Step 6, between topics (T1 -> T4): a thicker asphalt ruts less; more traffic damages more (Model 3 check 6).
+	var thick := b.duplicate(true) as PavementBuildup
+	thick.layers[0].thickness = 0.127
+	var lt := PavementLoads.new(thick, btv, BinderAgeing.for_layer(btv, thick.surface(), 40))
+	var peak_of := func(st: Dictionary) -> float:
+		var pk := 0.0
+		for j in st.ac.size():
+			pk = maxf(pk, st.ac[j] + st.base[j] + st.sg[j])
+		return pk
+	var r3: float = peak_of.call(loads.at(20))
+	var r5: float = peak_of.call(lt.at(20))
+	var d500: float = loads.at(20).damage
+	loads.esals_per_year = 5000.0
+	var d5000: float = loads.at(20).damage
+	var r3h: float = peak_of.call(loads.at(20))
+	_check("thicker ruts less, more traffic more", r5 < r3 and r3h > r3 and absf(d5000 / d500 - 10.0) < 0.01,
+		"20 yr: 76 mm %.1f mm, 127 mm %.1f mm at 500 ESAL/yr; 76 mm at 5000: %.1f mm, damage x %.2f" % [r3 * 1000.0,
+		r5 * 1000.0, r3h * 1000.0, d5000 / d500])
+	sim.free()
+
