@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StoneTileSet" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/asphalt/stone_tile_set.gd" id="1_set"]
+[ext_resource type="Texture2D" path="res://assets/asphalt/stones/cell18_share_atlas.png" id="2_atlas"]
+
+[resource]
+script = ExtResource("1_set")
+title = "MnROAD cell 18 wear course, corner tiles"
+source = "Baked by docs/asphalt_checks/bake_stone_tiles.py from the corner-tile set of corner_tiles.py (16 tiles of 100 mm, two corner colours). Mix: Mn/DOT 97-06 Table 3.5 (cell 18 wear course). Stones: Xu et al. 2010 rules. Albedos: Pomerantz et al. 2000 Table 1 (binder 0.05; aggregate 0.216, river pebble and granite stand-ins for Crow River gravel). Wear against age: calibrated to Pomerantz fig. 1 (Concord) until traffic wear (T4)."
+tile_mm = 100.0
+cell_mm = 5.0
+atlas = ExtResource("2_atlas")
+wear_mm = PackedFloat32Array(0.00, 0.05, 0.10, 0.25, 0.50, 0.75, 1.00, 1.50, 2.00, 3.00)
+mean_share = PackedFloat32Array(0.0000, 0.1188, 0.1326, 0.1682, 0.2206, 0.2690, 0.3169, 0.3967, 0.4378, 0.4929)
+binder_albedo = 0.050
+stone_albedo = 0.2160
+wear_years = PackedFloat32Array(0.0, 1.0, 3.0, 5.0, 10.0)
+wear_depth_mm = PackedFloat32Array(0.000, 0.310, 1.279, 1.804, 1.804)

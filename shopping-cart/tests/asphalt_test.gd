@@ -615,3 +615,32 @@ func _binder_ageing_checks() -> void:
 		% [cc.albedo(0), cc.albedo(1), cc.albedo(3), cc.albedo(5), cc.albedo(10), aged[btv].albedo(5)])
 	_check("a hotter climate ages the binder faster", hotter, "Concord %.2f against Burlington %.2f at the surface, 10 yr"
 		% [aged[ccr].log_g(0.0, 10), aged[btv].log_g(0.0, 10)])
+	_stone_tile_checks()
+
+
+## T2 step 6c part 1: the baked stone tile set (docs/asphalt_checks/bake_stone_tiles.py on the accepted corner-tile
+## set). Targets from that bake: mean stone share 22.1 % at 0.5 mm worn and 43.8 % at 2 mm; fresh = binder film.
+func _stone_tile_checks() -> void:
+	var set: StoneTileSet = load("res://assets/asphalt/stones/cell18_corner_tiles.tres")
+	var n := set.cells()
+	var img := set.atlas.get_image()
+	var size_ok := n == 20 and img.get_width() == StoneTileSet.TILES * n and img.get_height() == set.wear_mm.size() * n
+	var mono := set.mean_share[0] == 0.0
+	for i in range(1, set.wear_mm.size()):
+		mono = mono and set.wear_mm[i] > set.wear_mm[i - 1] and set.mean_share[i] > set.mean_share[i - 1]
+	# The atlas agrees with the mean table: average every tile's cells at 0.5 mm worn.
+	var sum := 0.0
+	for c in StoneTileSet.TILES:
+		for cy in n:
+			for cx in n:
+				sum += set.cell_share(c, cx, cy, 0.5)
+	var atlas_mean := sum / (StoneTileSet.TILES * n * n)
+	_check("stone tile set baked", size_ok and mono and absf(set.share_at(0.5) - 0.221) < 0.002 and absf(set.share_at(2.0) - 0.438) < 0.002
+		and absf(atlas_mean - set.share_at(0.5)) < 0.003 and set.cell_share(StoneTileSet.code(1, 0, 1, 0), 3, 7, 0.0) == 0.0,
+		"%d tiles of %d cells, share %.3f / %.3f at 0.5 / 2 mm (atlas %.3f), albedo %.3f / %.3f" % [StoneTileSet.TILES, n,
+		set.share_at(0.5), set.share_at(2.0), atlas_mean, set.albedo_at(0.5), set.albedo_at(2.0)])
+	# Worn depth against age reproduces Pomerantz fig. 1 (Concord) through the stones: 0.08 / 0.11 / 0.12 at 1 / 3 / 5 yr.
+	var a1 := set.albedo_at(set.depth_at(1)); var a3 := set.albedo_at(set.depth_at(3)); var a5 := set.albedo_at(set.depth_at(5))
+	_check("stone albedo against age follows Pomerantz", absf(a1 - 0.08) < 0.003 and absf(a3 - 0.11) < 0.003 and absf(a5 - 0.12) < 0.003
+		and set.depth_at(10) >= set.depth_at(5), "%.3f / %.3f / %.3f at 1 / 3 / 5 yr (worn %.2f / %.2f / %.2f mm)"
+		% [a1, a3, a5, set.depth_at(1), set.depth_at(3), set.depth_at(5)])
