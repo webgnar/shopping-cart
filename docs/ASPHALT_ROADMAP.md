@@ -215,6 +215,8 @@ flowchart LR
 | NCHRP 1-37A Part 3 ch. 3; aashtowarepavementme.org documents | Wanted (trb.org and aashtowarepavementme.org refused by this session's network) | Background |
 | AASHTO MEPDG Manual of Practice, 2008 interim edition (`AASHTO08.pdf`, zack) | Read (5.2.4) | TCMODEL equations from the primary text; kt by input level |
 | NRC Canada RR-216 (Ali 2005); Maryland SHA vol. 2 (Schwartz & Carvalho 2007) (zack) | Read (TC sections) | TC amount is ft per 500 ft, at most 200 of 400; TCMODEL does not age the mix |
+| Lytton, Shanmugham & Garrett 1983, TTI 284-4, thermal fatigue cracking (`lytton_1983_tti_284-4_...`) | In hand (ch. 2, 3 opening, 5 read) | A thermal-fatigue law (dc/dN = A dK^n; n, A from tests; inch-psi units); Michigan verification |
+| SHRP-A-357 (Lytton et al. 1993) | Wanted (onlinepubs.trb.org blocked) | TCMODEL's development |
 | Hiltunen & Roque 1994; Jones et al. 1968 (AAPT) | Wanted (paywalled) | Originals of TCMODEL and of alpha's volumetric estimate |
 | Thermal contraction coefficient of the mix | **Sourced** (was Gap): measured, Mn/DOT 2007-43 Tables 6.19, 6.22 | Thermal stress |
 | Crack width growth over the years | Gap (Alaska AK-RD-86-26 host refused; LTPP surveys in InfoPave, blocked) | LTPP severity (L/M/H by width) |
@@ -254,6 +256,11 @@ Steps (one commit each; stop for zack's review where marked):
   1 cm skin); cracks stop at 1-5 cm, none through; a crack-tip (toughness) rule doesn't go deeper; MnROAD's miss is
   the reference mix's strength (2.92 against AC-20's 2.23-2.44 MPa). **Choices (a) shallow ageing cracks, (b) the
   build-up's own strength, (c) a thermal-fatigue law -> zack's review**
+- [x] Decision (zack): (a) shallow ageing cracks; keep looking for (c)
+- [ ] (c) Thermal fatigue: Lytton et al. 1983 (TTI 284-4) filed. It is TCMODEL's source for n and A: its lab law
+  (log A from n, eq. 35) gives A about 10^7 larger than TCMODEL's calibrated form, and settles the units (inch, psi).
+  Next: read ch. 2-3 in full, reproduce its Tables 3-4, test the lab law in the chain against MnROAD and its
+  Michigan data -> zack's review
 - [ ] 1. Daily climate input and the new layer inputs (shared table rows agreed in the hub first)
 - [ ] 2. Relaxation modulus with the AMAC shift, by depth and year (own file)
 - [ ] 3. Restrained thermal stress through the winter, by depth (own file)
@@ -498,3 +505,4 @@ codes it. T4 adds traffic, wander and rut depth to the shared quantities table o
 | Nov 27 2026 | T4 | Sources read and filed; Model 3 (fatigue and rutting) written up for review | 4bf704e |
 | Nov 28 2026 | T4 | NCHRP 1-37A Part 3 ch. 3 filed and read; Model 3 revised | 96dff6d |
 | Nov 29 2026 | T3 | Option c; depth study | 7ae7a66 |
+| Nov 29 2026 | T3 | Decision (a); Lytton 1983 thermal-fatigue law filed and first read | this commit |

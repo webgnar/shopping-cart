@@ -156,7 +156,12 @@ in this folder with the file names below.
   calibration (Annex A ch. 4, Annex B: k 10,000, beta1 400, sigma 0.769, beta2 5 / 1.5 / 3 by level); creep and strength
   of the 42 calibration mixes incl. MnROAD cells 16, 17, 26, 27, 30 (Table A-1); level 3 regressions (eqs. 8-10);
   sensitivity by climate (Annex C).
-- Wanted (blocked or paywalled): NCHRP 1-37A Part 3 ch. 3; aashtowarepavementme.org documents (host refused); the 2020 Manual of Practice; Hiltunen & Roque 1994 and Jones, Darter & Littlefield 1968 (AAPT); Alaska DOT AK-RD-86-26 (crack widths).
+- `lytton_1983_tti_284-4_thermal_fatigue_cracking.pdf`: Lytton, Shanmugham & Garrett, "Design of Asphalt Pavements
+  for Thermal Fatigue Cracking", TTI research report 284-4 (1983), https://library.ctr.utexas.edu/hostedPDFs/tti/284-4.pdf
+  (also rosap dot/85736). Thermal-fatigue model THERM: Paris law per daily cycle (eq. 1), stress intensity regression
+  (eqs. 4, 14-20; inch, psi), n = (2/b)(1 + 1/m) with b 2.5 (eq. 34), log A from n by TTI crack tests (eq. 35), yearly
+  ageing (eqs. 32-33); verified on 32 Michigan pavements (ch. 3).
+- Wanted (blocked or paywalled): SHRP-A-357 (Lytton et al. 1993); NCHRP 1-37A Part 3 ch. 3 is now filed by the T4 thread; aashtowarepavementme.org documents (host refused); the 2020 Manual of Practice; Hiltunen & Roque 1994 and Jones, Darter & Littlefield 1968 (AAPT); Alaska DOT AK-RD-86-26 (crack widths).
 
 ## Loads: fatigue cracking and rutting (T4)
 - `AASHTO08.pdf` (filed by zack): AASHTO, "Mechanistic-Empirical Pavement Design Guide: A Manual of Practice",

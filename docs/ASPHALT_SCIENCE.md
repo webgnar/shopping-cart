@@ -846,6 +846,42 @@ measured scatter, CV 6.5 %), and its crack goes down as far as the stress stays 
 - **(c) Find a sourced thermal-fatigue law** (the TCMODEL code, or a low-temperature fatigue study) so cracks deepen
   over the years. Wanted; until then (a).
 
+**Decision (zack, Nov 29): (a), and keep looking for (c).** Ageing-driven thermal cracks are drawn as the model
+gives them: 1-5 cm deep in the section, almost closed in plan (a crack that hasn't gone through can't open by the
+segment's shrinkage); full-depth cracks come from extreme cold only.
+
+### (c) A thermal-fatigue law: Lytton, Shanmugham and Garrett 1983 (TTI 284-4; filed Nov 29)
+
+"Design of Asphalt Pavements for Thermal Fatigue Cracking", Texas Transportation Institute research report 284-4
+(1983), https://library.ctr.utexas.edu/hostedPDFs/tti/284-4.pdf (also ROSAP, dot/85736). The source of TCMODEL's
+crack-growth parameters. Read so far: abstract, ch. 2 (the model: fracture mechanics, stress intensity, A and n,
+ageing), ch. 3 opening (verification), ch. 5 (conclusions). What it gives:
+- **The mechanism we lack:** thermal-fatigue cracking, "temperature cycling that eventually results in the fatigue
+  resistance of the asphalt concrete being exceeded", for climates that never reach the fracture temperature.
+  Cracks start at the surface and grow down on each daily cycle, dc/dN = A (Delta K)^n, Delta K from the day's
+  maximum to minimum temperature (eq. 1).
+- **Units, settled:** crack depth in inches, modulus in psi (eq. 4 and the text around it), so Delta K in
+  psi in^0.5. That is the reading to use for TCMODEL's eq. 2.20 too (same CRACKTIP finite element program, Chang,
+  Lytton and Carpenter).
+- **n and A from tests:** n = (2 / b)(1 + 1/m), b = 2.5 (eq. 34: TCMODEL's 0.8 (1 + 1/m)); **A from n by TTI's crack
+  propagation tests: n = -0.69 - 0.511 log A** (eq. 35). For our mix (m 0.49, n 2.43): log A = -6.1, against -13.8
+  from TCMODEL's calibrated Molenaar form with k = 10,000. Its own examples: A 10^-6 to 10^-7, n 2.0-2.7 (Tables 3, 4).
+  So TCMODEL's calibration made the fatigue growth about 10^7 times slower than the lab law; that is why its Paris
+  term does nothing and only its strength jump moves cracks.
+- **Ageing:** fracture parameters recomputed every year from aged binder properties (penetration, softening
+  point; eqs. 32, 33). In our chain, T2 and AMAC would take that role.
+- **Verification:** 32 Michigan pavements (Novak 1973 cracking index, cracks per 500 ft, against age); reasonably
+  reliable by its authors' standard errors. Limits it states: no healing between cycles; the moduli range of its
+  stress-intensity regression is 10,000-100,000 psi (69-690 MPa), treated as glassy above.
+
+**Next for (c), before any code:** read ch. 2-3 in full (its stress-intensity regression, eqs. 4 and 14-20, and the
+Michigan comparison); reproduce its Tables 3-4 A and n in the Python check; then test the lab law (eq. 35 A with
+TCMODEL's K in inch-psi) in our chain against MnROAD (crack timing, cracks through) and Lytton's Michigan data.
+A first sum (not yet a check): with A from eq. 35, a 0.7 MPa (100 psi) daily stress range on a 0.5 in crack grows it
+about 0.2 in a day, fast enough to take a crack through 76 mm in one winter. Healing (not in the law) and the moduli
+range will matter. SHRP-A-357 (Lytton et al. 1993, TCMODEL's own development report) is on onlinepubs.trb.org,
+blocked from this session: wanted.
+
 ### Not in it, and gaps
 
 - **Crack widening over the years (LTPP L/M/H): Gap.** No source with rates found. FHWA-HRT-16-084 (p. 9) says widths
