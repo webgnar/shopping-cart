@@ -178,6 +178,17 @@ in this folder with the file names below.
   "Calibration and Implementation of the AASHTO MEPDG in Arizona", FHWA-AZ-14-606 (2014).
   https://rosap.ntl.bts.gov/view/dot/27993  pp. 69-73: transverse cracks about 30 ft apart in 10-15 years in
   Phoenix and Tucson, up to 1 in wide; shrinkage suspected; MEPDG can't predict them.
+- `Report.Final.06-01.pdf` (filed by zack): Blankenship, Anderson, King, Hanson, "A Laboratory and Field Investigation
+  to Develop Test Procedures for Predicting Non-Load Associated Cracking of Airfield HMA Pavements", AAPTP Project
+  06-01 final report (Dec. 2010). The block cracking study: delta Tc and G'/(eta'/G') limits, four field pavements,
+  the low-phase-angle / slow-cooling hypothesis (App. A). Its p. 34 prints the 3 cm limit as 1.00E-03 MPa/s: a
+  misprint for 3.00E-03 (Model 3b).
+- `AI_IS240_DeltaTC.pdf` (filed by zack): Asphalt Institute, "State-of-the-Knowledge: Use of the Delta Tc Parameter
+  to Characterize Asphalt Binder Behavior", IS-240 (2019). Origin and sign of delta Tc; Indiana SR 13 map cracking
+  against in-place air voids; NCAT and PANYNJ cases. Copyrighted (Asphalt Institute).
+- `Asphalt-Surfaced-Airfields-Distress-Manual.pdf` (filed by zack): "Asphalt Surfaced Airfields PAVER Distress
+  Identification Manual" (June 2009). Block cracking (43): blocks 0.3-3 m a side, shrinkage and daily temperature
+  cycling, severity by width and spalling.
 
 ## Loads: fatigue cracking and rutting (T4)
 - `AASHTO08.pdf` (filed by zack): AASHTO, "Mechanistic-Empirical Pavement Design Guide: A Manual of Practice",
