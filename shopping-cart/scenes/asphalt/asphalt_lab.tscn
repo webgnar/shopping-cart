@@ -104,13 +104,13 @@ paint_colors = PackedColorArray(0.92, 0.92, 0.88, 1, 0.92, 0.92, 0.88, 1, 0.95, 
 
 [node name="ColorViewport" type="SubViewport" parent="."]
 disable_3d = true
-size = Vector2i(2048, 2048)
+size = Vector2i(2000, 2000)
 render_target_update_mode = 4
 
 [node name="Base" type="ColorRect" parent="ColorViewport"]
 material = SubResource("ShaderMaterial_color")
-offset_right = 2048.0
-offset_bottom = 2048.0
+offset_right = 2000.0
+offset_bottom = 2000.0
 mouse_filter = 2
 
 [node name="Damage" type="Node2D" parent="ColorViewport" node_paths=PackedStringArray("sim", "base")]
@@ -119,6 +119,7 @@ texture_repeat = 2
 script = ExtResource("3_canvas")
 sim = NodePath("../../Sim")
 mode = 0
+px_per_m = 200.0
 base = NodePath("../Base")
 grain = ExtResource("5_grain")
 stone_tiles = ExtResource("44_stones")
@@ -132,13 +133,13 @@ shoulder_texture = ExtResource("13_shoulder")
 
 [node name="HeightViewport" type="SubViewport" parent="."]
 disable_3d = true
-size = Vector2i(2048, 2048)
+size = Vector2i(2000, 2000)
 render_target_update_mode = 4
 
 [node name="Base" type="ColorRect" parent="HeightViewport"]
 material = SubResource("ShaderMaterial_height")
-offset_right = 2048.0
-offset_bottom = 2048.0
+offset_right = 2000.0
+offset_bottom = 2000.0
 mouse_filter = 2
 
 [node name="Damage" type="Node2D" parent="HeightViewport" node_paths=PackedStringArray("sim", "base")]
@@ -146,6 +147,7 @@ texture_repeat = 2
 script = ExtResource("3_canvas")
 sim = NodePath("../../Sim")
 mode = 1
+px_per_m = 200.0
 base = NodePath("../Base")
 grain = ExtResource("5_grain")
 

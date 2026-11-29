@@ -642,8 +642,10 @@ func _stone_plan_check(lab: Control, lsim: AsphaltSim) -> void:
 		stones_ok = (mat.get_shader_parameter("use_stones") == true and absf(set.albedo_at(depth) - lsim.albedo()) < 0.001
 			and mat.get_shader_parameter("stone_row") == int(row.x) and is_equal_approx(mat.get_shader_parameter("stone_row_f"), row.y)
 			and corners.get_width() == 101 and corners.get_height() == 101 and absf(ones_share - 0.5) < 0.03 and same
-			and set.depth_for_albedo(BinderAgeing.ALBEDO_FRESH) == 0.0)
-		detail = "worn %.2f mm for albedo %.3f (tiles' mean %.3f), %d x %d corners, %.1f %% colour 1" % [depth, lsim.albedo(),
+			and set.depth_for_albedo(BinderAgeing.ALBEDO_FRESH) == 0.0
+			# one plan pixel per stone cell: a pixel that isn't a whole cell draws some cells twice, a line every ~20 cm
+			and is_equal_approx(cv.px_per_m * set.cell_mm / 1000.0, 1.0))
+		detail = "%.0f px/m, worn %.2f mm for albedo %.3f (tiles' mean %.3f), %d x %d corners, %.1f %% colour 1" % [cv.px_per_m, depth, lsim.albedo(),
 			set.albedo_at(depth), corners.get_width(), corners.get_height(), 100.0 * ones_share]
 	_check("the plan is drawn from the stones", stones_ok, detail)
 
