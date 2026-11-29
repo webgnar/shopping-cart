@@ -243,6 +243,48 @@ in this folder with the file names below.
   Design" (2004) ch. 2; NCHRP 1-37A Part 2 ch. 2 and Appendix UU; AASHTO MEPDG Manual of Practice 2015 or 2020;
   FHWA-RD-03-094 (LTPP traffic, phase 2), www.fhwa.dot.gov/pavement/ltpp/03094/03094.pdf (FHWA server erroring).
 
+## Water and potholes (T5)
+- `ltrc_2020_621_seasonal_base_subgrade_eicm.pdf`: Gaspard, Zhang, Gautreau, Abu-Farsakh, Zapata, Martinez, "Assessment of
+  Environmental, Seasonal, and Regional Variations in Pavement Base and Subgrade Properties", Louisiana Transportation
+  Research Center Final Report 621, FHWA/LA.18/621 (2020). https://rosap.ntl.bts.gov/view/dot/56242. EICM chapter
+  (pp. 5-27): the unbound-layer equations restated (eqs. 1-46), incl. the moisture-modulus model (eq. 35, Table 3),
+  frozen modulus, thaw reduction factor (Tables 4-5), recovery, Fenv. Notes: docs/ASPHALT_SCIENCE.md, Model 5.
+- `fhwa_2006_hrt-04-079_ltpp_smp_seasonal_moduli.pdf`: Richter, "Seasonal Variations in the Moduli of Unbound Pavement
+  Layers", FHWA-HRT-04-079 (2006). LTPP Seasonal Monitoring Program: size of seasonal variation (non-frozen), EICM
+  moisture accuracy by version, moisture often not the main driver (ch. 7).
+- `mndot_2000-35_mnroad_seasonal_moduli.pdf`: Ovik, Birgisson, Newcomb, "Characterizing Seasonal Variations in Pavement
+  Material Properties for Use in a Mechanistic-Empirical Design Procedure", Mn/DOT MN/RC-2000-35 (2000).
+  https://rosap.ntl.bts.gov/view/dot/14706. Scanned. Freezing and thawing indices (eqs. 3.4-3.5, p. 63); five seasons
+  (Table 3.9); MnROAD base factors by season (Table 4.15), subgrade moduli (Table 4.27).
+- `fhwa_2020_hrt-20-006_smp_moisture_fatigue_cracking.pdf`: Masud & Haider, "Use of LTPP SMP Data to Quantify Moisture
+  Impacts on Fatigue Cracking in Flexible Pavements", FHWA-HRT-20-006 (2020). Base moisture against cracking on four
+  SMP sections (36-0801, 83-1801 wet-freeze; 16-1010, 30-0114 dry-freeze). Its eq. 1 prints a = +0.3123 (misprint).
+- `fhwa_1992_sa-92-008_drainable_pavement_systems.pdf`: FHWA Demonstration Project 87, "Drainable Pavement Systems,
+  Participant Notebook", FHWA-SA-92-008 (1992). https://www.fhwa.dot.gov/pavement/pubs/013226.pdf. Crack infiltration
+  (pp. 26-29: I_c = 2.4 ft3/day/ft), time to drain (pp. 55-58, chart).
+- Also used: FHWA-HRT-16-084 (filed for T3), ch. 6 (SPS-8 fatigue) and fig. 167 (potholes on LTPP).
+- `Part2_Chapter3_Environmen.pdf` (filed by zack, Nov 29): NCHRP 1-37A (2004), Guide for Mechanistic-Empirical Design,
+  Part 2 ch. 3, "Environmental Effects". The EICM: Level 2 correlations (Table 2.3.3), SWCC (Table 2.3.6), Fenv
+  (eqs. 2.3.4-2.3.13, Tables 2.3.8-2.3.13), CMS heat model (2.3.4). The primary for Model 5's unbound moduli.
+- `NHCRP_DD.pdf` (filed by zack): NCHRP 1-37A Appendix DD-1 to DD-4 (Witczak, Andrei, Houston and others, 2000):
+  resilient modulus as a function of moisture (DD-1), its expected changes at 10 LTPP sites with a hand calculation
+  of S_equil (DD-2, Table 4), frozen and thawed moduli (DD-3), EICM moisture predictions (DD-4).
+- `The Highway Design and Maintenance Model - Description of the HDM-III Model.pdf` (filed by zack): Watanatada,
+  Harral, Paterson, Dhareshwar, Bhandari, Tsunokawa, The Highway Design and Maintenance Standards Model, vol. 1 (World
+  Bank, 1987). Sec. 4.2.4 (pp. 101-104): pothole initiation and progression, after Paterson 1987.
+- `MPhil_Thesis(M.Iwama).pdf` (filed by zack): Iwama, "Influence of Specimen Size and Orientation on the Mechanical
+  Properties of Laboratory Compacted Asphalt Specimens", MPhil, University of Nottingham (2009). Aggregate orientation
+  and segregation by image analysis: for T2 step 6b (stone orientation), not T5; not yet read.
+- `mndot_1997_larson_dempsey_icm_v2.pdf`: Larson & Dempsey, "Enhanced Integrated Climatic Model Version 2.0", Mn/DOT
+  DTFA MN/DOT 72114 (1997), https://sll.dot.state.mn.us/research/pdf/1997MRRDOC002.pdf. Scanned user manual: the
+  EICM's component models in words (ch. 1), crack infiltration 0.1 ft3/h per ft of crack for asphalt (ch. 3).
+- Wanted for the EICM's equations: Lytton et al., FHWA-RD-90-033 (1990; NTIS PB94121043); Dempsey, Herlach & Patel,
+  FHWA/RD-84/115 vol. 3 (1985); Guymon, Berg & Johnson, CRREL (1986).
+- `NHCRP_HH.pdf`: byte-identical copy of `nchrp_1-37a_2003_appendix_hh_thermal_cracking.pdf`.
+- LTRC 621 (above) restates the later NCHRP 1-40D EICM; its correlations differ from 1-37A's, so Model 5 uses 1-37A.
+- Wanted (sold or not found): HDM-4 vol. 6, Morosiuk, Riley & Odoki 2004 (PIARC); Paterson 1987 (World Bank / Johns
+  Hopkins); NCHRP 1-40D report (EICM).
+
 ## Crack spacing in pavements
 - `chen_2022_transverse_crack_spacing_semi_rigid_base.pdf`: Chen, Li, Zhao et al., "Investigation of transverse
   crack spacing in an asphalt pavement with a semi-rigid base", Scientific Reports 12, 18079 (2022).
