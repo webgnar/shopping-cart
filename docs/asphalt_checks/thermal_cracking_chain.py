@@ -502,7 +502,8 @@ def sublayers(h_in):
     return [0.5, 0.5 + r / 6, 0.5 + r / 2, h_in]
 
 
-def run_road2(days, lat, h_m, C, tanphi, rho, dlogG, c_low, ageing=True, line_m=1000.0, alpha=None):
+def run_road2(days, lat, h_m, C, tanphi, rho, dlogG, c_low, ageing=True, line_m=1000.0, alpha=None, jump=None,
+              snap_window=None, trace=None):
     """Sites from the frictional model (initiation at the TSRST strength, halving), growth from TCMODEL (Paris law,
     sublayers, jump when the stress at the tip exceeds the IDT strength), lognormal depth factor per site."""
     global ALPHA_CONST
@@ -531,6 +532,8 @@ def run_road2(days, lat, h_m, C, tanphi, rho, dlogG, c_low, ageing=True, line_m=
         dmin = sig.copy() if dmin is None else np.minimum(dmin, sig)
         peak = max(peak, sig[0])
         s0 = sig[0]
+        if trace is not None and trace[0] <= date <= trace[1]:
+            trace[2].append((date, k % 24, round(float(T[k][0]), 2), round(float(s0) / 1e6, 3)))
         if s0 >= 0.8 * SIGMA_T:
             changed = True
             while changed:
@@ -557,12 +560,15 @@ def run_road2(days, lat, h_m, C, tanphi, rho, dlogG, c_low, ageing=True, line_m=
                 dK = BETA2 * max(Kf(smax) - Kf(smin), 0.0)
                 bottom = next(b for b in subs if b > c0 + 1e-9)
                 dc = A * dK ** n * 12.0                                        # ft -> in
-                st["c0"] = bottom if (smax > SIGMA_M or c0 + dc >= bottom) else c0 + dc
+                st["c0"] = bottom if (smax > (jump or SIGMA_M) or c0 + dc >= bottom) else c0 + dc
             dmax = None; dmin = None
         if date[5:] == "06-30" and k % 24 == 23:
             vis = [p for p, st in sites.items() if st["c0"] * 10 ** (SIGMA_LOG * st["z"]) >= h_in]
             c0m = float(np.mean([st["c0"] for st in sites.values()])) if sites else 0.0
             yearly.append((yr - 1, peak / 1e6, len(sites), len(vis), c0m * 2.54))
+            if snap_window is not None:
+                snap_window.append((yr - 1, [(round(p, 2), round(min(h_in, st["c0"] * 10 ** (SIGMA_LOG * st["z"])) * 2.54, 2),
+                                             p in vis) for p, st in sorted(sites.items()) if p < 60.0]))
             peak = 0.0
     return yearly, tau, logA, n
 
