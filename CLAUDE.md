@@ -1,8 +1,8 @@
 # Shopping Cart
 
-A Godot 4.7 game (Jolt physics, 120 Hz) in `shopping-cart/`. **Until further notice there are only two areas of
-work: the cart's physics and the asphalt simulator.** Start from the files below and leave the rest of the repo
-alone unless the task names it.
+A Godot 4.7 game (Jolt physics, 120 Hz) in `shopping-cart/`. **Until further notice the areas of work are the
+cart's physics and controls, the UI/HUD, and the cart model.** Start from the files below and leave the rest of the
+repo alone unless the task names it.
 
 ## Cart physics: the files that matter
 
@@ -20,22 +20,11 @@ All paths are under `shopping-cart/`.
 - `tests/drive_test.gd`: presses the real keys and checks that the cart does what the design says.
 - `tools/rig_cart.py` (repo root): builds the cart model and its pivots in Blender. Only touch it for model changes.
 
-## Asphalt simulator: the files that matter
+## Asphalt simulator: not in this branch
 
-The asphalt lab is a 2D prototype for procedural roads. It shows a road section ageing year by year (cracks,
-potholes) and getting repaired, drawn as a colour map and a height map. In 3D it only goes as far as the lab's
-3D preview and the asphalt test lot, until zack asks for more.
-
-- `scripts/asphalt/asphalt_sim.gd` (`AsphaltSim`): the simulation. `bake_height()` gives real heights in metres.
-- `scripts/asphalt/asphalt_canvas.gd`: draws the maps. `scripts/asphalt/asphalt_lab.gd`: the lab UI.
-- `scenes/asphalt/asphalt_lab.tscn`: the lab scene. `assets/asphalt/`: the surface shader and grain.
-- `scenes/asphalt/asphalt_section.tscn` (`asphalt_section.gd`): a 10 x 10 m section in 3D, displaced and with matching
-  collision. `scenes/levels/asphalt_lot.tscn` (console `asphalt`): a 50 x 40 m test lot of 20 sections, the middle column
-  repaired by the road crew. Its sections are baked (`tools/bake_asphalt_sections_cli.gd`, steps in its header) and load
-  from `assets/asphalt/baked/`; re-bake after changing a section or the simulator.
-- Test: `godot --headless -s res://tests/asphalt_test.gd`. Screenshots:
-  `xvfb-run godot --rendering-method gl_compatibility -s res://tests/asphalt_screenshot.gd -- <out dir>`.
-- Reference: zack's Asphalt Cracking Quick Guide (crack types), in the project files under `asphalt/`.
+The asphalt simulator is a separate research project and is kept out of `main` and the game branches, because it is
+heavy to run and isn't game-ready. Its code, scenes, assets, tests and references live on the `asphalt/*` branches
+(hub `claude/focused-hamilton-r9x9hq`). Don't add asphalt sim files, scenes, autoloads or assets back to the game.
 
 ## Curbs
 
@@ -48,9 +37,8 @@ swept along a Path3D, for the parking lot generator. Test: `godot --headless -s 
 `@export`s (size, stall angle 90/60/45/30, two-way or one-way aisles, islands, wheel stops, perimeter curb, corrals),
 sized from `References/Levels/c620content.pdf` Table 1, out of the curb, wheel stop, corral, `stripe.tscn` and
 `island_fill.tscn` scenes. Its Generate button bakes the lot into the scene; left empty, it generates on load.
-Level `scenes/levels/generated_lot.tscn`, console `lotgen [angle] [seed] [oneway]`. With `section_scene` set it paves
-the lot with aged AsphaltSections whose sims paint the stall lines: `scenes/levels/lot90.tscn` (console `sandbox`, and the game's start scene), baked
-with `tools/bake_lot_cli.gd` then `tools/bake_asphalt_sections_cli.gd` (steps in the first's header).
+Level `scenes/levels/generated_lot.tscn`, console `lotgen [angle] [seed] [oneway]`. `scenes/levels/lot90.tscn` (console
+`sandbox`, and the game's start scene) is a 60 x 40 m lot from it, baked with `tools/bake_lot_cli.gd`.
 The lab, `scenes/lot_gen/lot_lab.tscn` (console `lotlab`), puts every setting on a panel, rebuilds as you change
 them, and lists the sizes used next to Table 1.
 Test: `godot --headless -s res://tests/lot_generator_test.gd`. Screenshots:
@@ -59,7 +47,7 @@ Test: `godot --headless -s res://tests/lot_generator_test.gd`. Screenshots:
 
 ## Testing a cart change
 
-Run only the drive test, from `shopping-cart/` (for an asphalt change, run only `asphalt_test.gd`):
+Run only the drive test, from `shopping-cart/`:
 
     godot --headless --fixed-fps 120 -s res://tests/drive_test.gd
 
@@ -69,7 +57,7 @@ when the task changes that part of the game, or when someone asks for it. The fu
 
 ## What to skip
 
-These folders aren't about the cart or the asphalt, so don't read or search them unless the task is about them:
+These folders aren't about the cart, so don't read or search them unless the task is about them:
 `scenes/levels`, `scenes/race`, `scenes/sweep`, `scenes/net`, `scenes/coast`, `scenes/props`,
 `scripts/net`, `scripts/race`, `scripts/sweep`, `scripts/levels`, `scripts/props`, `scripts/cart_bot.gd`,
 `assets/models`, `assets/textures`, `assets/audio`, `assets/navigation`, `addons/`, `services/`, `Reference Images/`,

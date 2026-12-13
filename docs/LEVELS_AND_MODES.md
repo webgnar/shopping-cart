@@ -74,17 +74,11 @@ of this to work on how the cart drives.
   aisles) — a parking lot laid out on load by `LotGenerator` (`scenes/lot_gen/lot_generator.tscn`): stall rows,
   aisles, curbed end islands, wheel stops, striping, a perimeter curb and cart corrals. `CartSpawn` is just outside
   the entrance on the lot's -X edge.
-- `scenes/levels/lot90.tscn` (console `sandbox`; the game starts here) — a 60 x 40 m 90 degree lot from the same generator, paved with 24
-  aged asphalt sections (year 12) whose sims paint, wear and crack the stall lines; the traffic's wheel paths run down
-  the aisles. Baked into the scene: re-run `tools/bake_lot_cli.gd` and the asphalt section bake after changing it.
+- `scenes/levels/lot90.tscn` (console `sandbox`; the game starts here) — a 60 x 40 m 90 degree lot from the same generator, flat
+  asphalt with painted stripe meshes. Baked into the scene: re-run `tools/bake_lot_cli.gd` after changing it.
 - `scenes/lot_gen/lot_lab.tscn` (console `lotlab`) — the parking lot lab: the LotGenerator's settings (angle,
   aisles, lot size, islands, stops, curb, corrals, seed) on a panel, rebuilt live, top view or 3D orbit, with the
   sizes used next to Table 1 of the parking lot PDF.
-- `scenes/asphalt/asphalt_lab.tscn` — the 2D asphalt lab: a road section ageing year by year (the crack types in
-  zack's Asphalt Cracking Quick Guide, potholes) and being repaired (crack filling, pothole fill, heavy patches, chip
-  seal, overlay), drawn as a colour map and a height map (`AsphaltSim.bake_height()` gives real heights in metres for displacement;
-  the lab's "Colour + relief" view shades it). `scripts/asphalt/asphalt_sim.gd` simulates,
-  `asphalt_canvas.gd` draws, `assets/asphalt/asphalt_base.gdshader` is the surface. Prototype for procedural roads.
 - `scenes/props/` — reusable props. `scenes/environment/` — shared sky and sun, and the garage's sky shader
   (`skyline_sky.gdshader`). `assets/manhattan_skyline/` (not in git) — the garage's Manhattan skyline from
   zack's Google Earth tiles, made by `sh tools/manhattan_skyline.sh`; the garage shows it only where it exists.
@@ -135,5 +129,3 @@ From `shopping-cart/`:
 - Cart collection (console `collect`, count, nest two carts, drop at the door, points, can't drive in, time's up): `godot --headless --fixed-fps 120 -s res://tests/cart_collect_test.gd`
 - Cart collection multiplayer, host plus a second Godot as guest (real time, no --fixed-fps): `godot --headless -s res://tests/cart_collect_multiplayer_test.gd`
 - Cart collection screenshots: `xvfb-run godot --rendering-method gl_compatibility --fixed-fps 120 -s res://tests/cart_collect_screenshot.gd -- <out dir>`
-- Asphalt lab (ageing, crack types, repairs, replay): `godot --headless -s res://tests/asphalt_test.gd`
-- Asphalt lab screenshots (stages, close-ups, height maps): `xvfb-run godot --rendering-method gl_compatibility -s res://tests/asphalt_screenshot.gd -- <out dir>`

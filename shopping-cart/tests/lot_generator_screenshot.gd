@@ -1,6 +1,6 @@
 extends SceneTree
 ## Renders generated parking lots (scenes/levels/generated_lot.tscn) at each stall angle, and the 90 degree lot
-## on aged asphalt (scenes/levels/lot90.tscn). From the Godot project:
+## (scenes/levels/lot90.tscn, the sandbox). From the Godot project:
 ##   xvfb-run godot --rendering-method gl_compatibility -s res://tests/lot_generator_screenshot.gd -- <out dir>
 ## Writes <angle>_overview.png for 90/60/45/30 (60 and 30 with one-way aisles), plus 90_entrance.png and
 ## 45_island.png from near the ground; lot90_overview.png, lot90_entrance.png and lot90_stalls.png.

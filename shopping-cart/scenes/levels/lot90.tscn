@@ -4,63 +4,15 @@
 [ext_resource type="PhysicsMaterial" path="res://assets/physics/asphalt.tres" id="2_asphalt"]
 [ext_resource type="Material" path="res://assets/parking_lot/materials/sidewalk.tres" id="3_sidewalk"]
 [ext_resource type="PackedScene" path="res://scenes/lot_gen/lot_generator.tscn" id="4_gen"]
-[ext_resource type="PackedScene" path="res://scenes/asphalt/asphalt_section.tscn" id="5_section"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_0_0_color.webp" id="6_8s6xl"]
+[ext_resource type="PackedScene" path="res://scenes/lot_gen/stripe.tscn" id="5_p6g07"]
 [ext_resource type="PackedScene" path="res://scenes/props/parking_lot/parking_block.tscn" id="7_agv5t"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_0_0_height.res" id="7_isgui"]
-[ext_resource type="Shader" path="res://assets/asphalt/asphalt_base.gdshader" id="8_hg7t3"]
+[ext_resource type="PhysicsMaterial" path="res://assets/physics/solid.tres" id="7_nq1gb"]
 [ext_resource type="PackedScene" path="res://scenes/curb/curb.tscn" id="9_0d85t"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/textures/chip_seal.png" id="9_igrkg"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/textures/fresh_hotmix.png" id="10_7xsct"]
+[ext_resource type="Script" path="res://scripts/curb/curb.gd" id="9_agv5t"]
 [ext_resource type="PackedScene" path="res://scenes/lot_gen/island_fill.tscn" id="11_io5lc"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_0_1_color.webp" id="12_py6fn"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_0_1_height.res" id="13_tc87a"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_0_2_color.webp" id="14_batrt"]
+[ext_resource type="PhysicsMaterial" path="res://assets/physics/grass.tres" id="11_u5pul"]
+[ext_resource type="Script" path="res://scripts/lot_gen/island_fill.gd" id="12_0d85t"]
 [ext_resource type="PackedScene" path="res://scenes/props/parking_lot/cart_corral.tscn" id="14_emfil"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_0_2_height.res" id="15_6dix5"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_0_3_color.webp" id="16_rt7yt"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_0_3_height.res" id="17_yh7my"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_1_0_color.webp" id="18_8orgn"]
-[ext_resource type="Shader" path="res://assets/asphalt/asphalt_surface_3d.gdshader" id="19_8cfmg"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_1_0_height.res" id="19_tbs63"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_1_1_color.webp" id="20_ff7f4"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_1_1_height.res" id="21_errjn"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_1_2_color.webp" id="22_kxay2"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_1_2_height.res" id="23_uglg4"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_1_3_color.webp" id="24_njn31"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_1_3_height.res" id="25_fcjkd"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_2_0_color.webp" id="26_gpcrh"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_2_0_height.res" id="27_gljr0"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_2_1_color.webp" id="28_ymd30"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_2_1_height.res" id="29_hyun1"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_2_2_color.webp" id="30_cmud2"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_2_2_height.res" id="31_c3xxy"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_2_3_color.webp" id="32_aqkug"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_2_3_height.res" id="33_7qeo4"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_3_0_color.webp" id="34_sxm0m"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_3_0_height.res" id="35_lubsw"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_3_1_color.webp" id="36_bsd0o"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_3_1_height.res" id="37_hihv5"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_3_2_color.webp" id="38_4wj0c"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_3_2_height.res" id="39_kb4pp"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_3_3_color.webp" id="40_0gcj8"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_3_3_height.res" id="41_kdsal"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_4_0_color.webp" id="42_jjqwj"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_4_0_height.res" id="43_knoti"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_4_1_color.webp" id="44_xeaek"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_4_1_height.res" id="45_4uiox"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_4_2_color.webp" id="46_s6nls"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_4_2_height.res" id="47_oe5ul"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_4_3_color.webp" id="48_q0bm0"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_4_3_height.res" id="49_hku2u"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_5_0_color.webp" id="50_g5tvu"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_5_0_height.res" id="51_86ak5"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_5_1_color.webp" id="52_apa1e"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_5_1_height.res" id="53_j7bla"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_5_2_color.webp" id="54_f7xyn"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_5_2_height.res" id="55_rmkdb"]
-[ext_resource type="Texture2D" path="res://assets/asphalt/baked/lot90/section_5_3_color.webp" id="56_1dvmp"]
-[ext_resource type="Image" path="res://assets/asphalt/baked/lot90/section_5_3_height.res" id="57_0wc8i"]
 
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_ground"]
 
@@ -68,940 +20,23 @@
 material = ExtResource("3_sidewalk")
 size = Vector2(400, 400)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_8s6xl"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_surface"]
-size = Vector2(10, 10)
-subdivide_width = 499
-subdivide_depth = 499
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_isgui"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_py6fn"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tc87a"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_batrt"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_6dix5"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rt7yt"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yh7my"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_8orgn"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tbs63"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ff7f4"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_errjn"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kxay2"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_uglg4"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_njn31"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_fcjkd"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_gpcrh"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_gljr0"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ymd30"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hyun1"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_cmud2"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_c3xxy"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_aqkug"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_7qeo4"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sxm0m"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lubsw"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_bsd0o"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hihv5"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_4wj0c"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_kb4pp"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_0gcj8"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kdsal"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_jjqwj"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_knoti"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xeaek"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_4uiox"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_s6nls"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_oe5ul"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_q0bm0"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hku2u"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_g5tvu"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_86ak5"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_apa1e"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_j7bla"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_f7xyn"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rmkdb"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1dvmp"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_0wc8i"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_eo34y"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_bd8w0"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_4kous"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_r56m4"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_qyjaj"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_p7wg8"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3nik2"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_k5gtv"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_740m2"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_s7ia2"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_irhre"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_8gpxm"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_jxxdg"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_30wd6"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_703qo"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_g07lf"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mmcjm"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_dxjdj"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_a1u1x"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hgrgi"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_cj47a"]
-resource_local_to_scene = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_a87yo"]
-resource_local_to_scene = true
-shader = ExtResource("8_hg7t3")
-shader_parameter/height_mode = null
-shader_parameter/size_m = null
-shader_parameter/surface_age = null
-shader_parameter/ravel = null
-shader_parameter/rut_depth = null
-shader_parameter/chip_seal = null
-shader_parameter/wheel_paths = null
-shader_parameter/lane_joint = null
-shader_parameter/shoulder = null
-shader_parameter/seed = null
-shader_parameter/age_scale = null
-shader_parameter/fresh_color = null
-shader_parameter/aged_color = null
-shader_parameter/stone_color = null
-shader_parameter/chip_color = null
-shader_parameter/chip_texture = ExtResource("9_igrkg")
-shader_parameter/chip_texture_m = null
-shader_parameter/use_chip_texture = null
-shader_parameter/fresh_texture = ExtResource("10_7xsct")
-shader_parameter/fresh_texture_m = null
-shader_parameter/use_fresh_texture = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_iiba1"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("19_8cfmg")
-shader_parameter/height_texel = null
-shader_parameter/size_m = null
-shader_parameter/exaggeration = null
-shader_parameter/detail_bump = null
-shader_parameter/roughness = null
-
-[sub_resource type="HeightMapShape3D" id="HeightMapShape3D_va8l8"]
-resource_local_to_scene = true
-
-[sub_resource type="Curve3D" id="Curve3D_qyjaj"]
+[sub_resource type="Curve3D" id="Curve3D_p6g07"]
 closed = true
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0.24852814, 7.3152, 0, 5.0364003, -0.24852814, 0, 0, 0, 0, 0, 7.7651997, 0, 5.4864, 0, 0, 0, 0.24852814, 0, 0, 9.265201, 0, 5.4864, 0, 0, 0.24852814, 0, 0, 0, 9.7152, 0, 5.0364003, 0, 0, 0, 0, 0, -0.24852814, 9.7152, 0, -5.0364003, 0.24852814, 0, 0, 0, 0, 0, 9.265201, 0, -5.4864, 0, 0, 0, -0.24852814, 0, 0, 7.7651997, 0, -5.4864, 0, 0, -0.24852814, 0, 0, 0, 7.3152, 0, -5.0364003),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0.24852814, 7.3152, 0, 5.0364, -0.24852814, 0, 0, 0, 0, 0, 7.7651997, 0, 5.4863997, 0, 0, 0, 0.24852814, 0, 0, 9.265201, 0, 5.4863997, 0, 0, 0.24852814, 0, 0, 0, 9.7152, 0, 5.0364, 0, 0, 0, 0, 0, -0.24852814, 9.7152, 0, -5.036401, 0.24852814, 0, 0, 0, 0, 0, 9.265201, 0, -5.4864006, 0, 0, 0, -0.24852814, 0, 0, 7.7651997, 0, -5.4864006, 0, 0, -0.24852814, 0, 0, 0, 7.3152, 0, -5.036401),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 8
 
-[sub_resource type="Curve3D" id="Curve3D_p7wg8"]
+[sub_resource type="Curve3D" id="Curve3D_nq1gb"]
 closed = true
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0.24852814, 50.2848, 0, 5.0364003, -0.24852814, 0, 0, 0, 0, 0, 50.734802, 0, 5.4864, 0, 0, 0, 0.24852814, 0, 0, 52.234802, 0, 5.4864, 0, 0, 0.24852814, 0, 0, 0, 52.684803, 0, 5.0364003, 0, 0, 0, 0, 0, -0.24852814, 52.684803, 0, -5.0364003, 0.24852814, 0, 0, 0, 0, 0, 52.234802, 0, -5.4864, 0, 0, 0, -0.24852814, 0, 0, 50.734802, 0, -5.4864, 0, 0, -0.24852814, 0, 0, 0, 50.2848, 0, -5.0364003),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0.24852814, 50.2848, 0, 5.0364, -0.24852814, 0, 0, 0, 0, 0, 50.734802, 0, 5.4863997, 0, 0, 0, 0.24852814, 0, 0, 52.234802, 0, 5.4863997, 0, 0, 0.24852814, 0, 0, 0, 52.684803, 0, 5.0364, 0, 0, 0, 0, 0, -0.24852814, 52.684803, 0, -5.036401, 0.24852814, 0, 0, 0, 0, 0, 52.234802, 0, -5.4864006, 0, 0, 0, -0.24852814, 0, 0, 50.734802, 0, -5.4864006, 0, 0, -0.24852814, 0, 0, 0, 50.2848, 0, -5.036401),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 8
 
-[sub_resource type="Curve3D" id="Curve3D_3nik2"]
+[sub_resource type="Curve3D" id="Curve3D_agv5t"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, -3.6576, 0, 0, 0, 0, 0, -0.82842714, 0, 0, -18.5, -0.82842714, 0, 0, 0, 0, 0, 1.5000001, 0, -20, 0, 0, 0, 0.82842714, 0, 0, 58.5, 0, -20, 0, 0, -0.82842714, 0, 0, 0, 60, 0, -18.5, 0, 0, 0, 0, 0, 0.82842714, 60, 0, 18.5, 0.82842714, 0, 0, 0, 0, 0, 58.5, 0, 20, 0, 0, 0, -0.82842714, 0, 0, 1.5000001, 0, 20, 0, 0, 0.82842714, 0, 0, 0, 0, 0, 18.5, 0, 0, 0, 0, 0, 0, 0, 0, 3.6576),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -1026,771 +61,502 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)
 
 [node name="LotGenerator" parent="." unique_id=518349380 instance=ExtResource("4_gen")]
 size = Vector2(60, 40)
-section_scene = ExtResource("5_section")
 
 [node name="Surface" parent="LotGenerator" index="0"]
 transform = Transform3D(60, 0, 0, 0, 1, 0, 0, 0, 40, 30, 0, 0)
-visible = false
-
-[node name="Section_0_0" parent="LotGenerator/Sections" index="0" unique_id=178594320 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0, -15)
-seed = 1001
-year = 12.0
-color_map = ExtResource("6_8s6xl")
-height_map = ExtResource("7_isgui")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_0_0" index="0"]
-wheel_paths = PackedFloat32Array(-3.5348, -1.8347998, 0.12279987, 1.8227997)
-traffic = 0.35
-paint_lines = PackedVector2Array(2.8016005, 7.9782, 8.288, 7.9782)
-
-[node name="Base" parent="LotGenerator/Sections/Section_0_0/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_8s6xl")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_0_0" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_isgui")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_0_0/Body" index="0"]
-shape = SubResource("HeightMapShape3D_py6fn")
-
-[node name="Section_0_1" parent="LotGenerator/Sections" index="1" unique_id=803232013 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0, -5)
-seed = 1002
-year = 12.0
-color_map = ExtResource("12_py6fn")
-height_map = ExtResource("13_tc87a")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_0_1" index="0"]
-wheel_paths = PackedFloat32Array(6.4652, 8.1652, 10.1228, 11.8228)
-traffic = 0.35
-paint_lines = PackedVector2Array()
-
-[node name="Base" parent="LotGenerator/Sections/Section_0_1/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_tc87a")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_0_1" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_batrt")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_0_1/Body" index="0"]
-shape = SubResource("HeightMapShape3D_6dix5")
-
-[node name="Section_0_2" parent="LotGenerator/Sections" index="2" unique_id=2089339057 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0, 5)
-seed = 1003
-year = 12.0
-color_map = ExtResource("14_batrt")
-height_map = ExtResource("15_6dix5")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_0_2" index="0"]
-wheel_paths = PackedFloat32Array(-1.8227997, -0.12279987, 1.8347998, 3.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array()
-
-[node name="Base" parent="LotGenerator/Sections/Section_0_2/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_rt7yt")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_0_2" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_yh7my")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_0_2/Body" index="0"]
-shape = SubResource("HeightMapShape3D_8orgn")
-
-[node name="Section_0_3" parent="LotGenerator/Sections" index="3" unique_id=1055093401 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0, 15)
-seed = 1004
-year = 12.0
-color_map = ExtResource("16_rt7yt")
-height_map = ExtResource("17_yh7my")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_0_3" index="0"]
-wheel_paths = PackedFloat32Array(8.1772, 9.8772, 11.8348, 13.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(7.1983995, 7.9782, 1.7119999, 7.9782)
-
-[node name="Base" parent="LotGenerator/Sections/Section_0_3/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_tbs63")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_0_3" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_ff7f4")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_0_3/Body" index="0"]
-shape = SubResource("HeightMapShape3D_errjn")
-
-[node name="Section_1_0" parent="LotGenerator/Sections" index="4" unique_id=875764818 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15, 0, -15)
-seed = 1038
-year = 12.0
-color_map = ExtResource("18_8orgn")
-height_map = ExtResource("19_tbs63")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_1_0" index="0"]
-wheel_paths = PackedFloat32Array(-3.5348, -1.8347998, 0.12279987, 1.8227997)
-traffic = 0.35
-paint_lines = PackedVector2Array(2.8016005, 0.56900024, 8.288, 0.56900024, 2.8016005, 3.1597996, 8.288, 3.1597996, 2.8016005, 5.7506, 8.288, 5.7506, 2.8016005, 8.3414, 8.288, 8.3414)
-
-[node name="Base" parent="LotGenerator/Sections/Section_1_0/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_kxay2")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_1_0" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_uglg4")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_1_0/Body" index="0"]
-shape = SubResource("HeightMapShape3D_njn31")
-
-[node name="Section_1_1" parent="LotGenerator/Sections" index="5" unique_id=1598795908 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15, 0, -5)
-seed = 1039
-year = 12.0
-color_map = ExtResource("20_ff7f4")
-height_map = ExtResource("21_errjn")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_1_1" index="0"]
-wheel_paths = PackedFloat32Array(6.4652, 8.1652, 10.1228, 11.8228)
-traffic = 0.35
-paint_lines = PackedVector2Array(5.4864, 0.56900024, 0, 0.56900024, 5.4864, 3.1597996, 0, 3.1597996, 5.4864, 5.7506, 0, 5.7506, 5.4864, 8.3414, 0, 8.3414)
-
-[node name="Base" parent="LotGenerator/Sections/Section_1_1/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_fcjkd")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_1_1" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_gpcrh")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_1_1/Body" index="0"]
-shape = SubResource("HeightMapShape3D_gljr0")
-
-[node name="Section_1_2" parent="LotGenerator/Sections" index="6" unique_id=853275408 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15, 0, 5)
-seed = 1040
-year = 12.0
-color_map = ExtResource("22_kxay2")
-height_map = ExtResource("23_uglg4")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_1_2" index="0"]
-wheel_paths = PackedFloat32Array(-1.8227997, -0.12279987, 1.8347998, 3.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(4.5136, 0.56900024, 10, 0.56900024, 4.5136, 3.1597996, 10, 3.1597996, 4.5136, 5.7506, 10, 5.7506, 4.5136, 8.3414, 10, 8.3414)
-
-[node name="Base" parent="LotGenerator/Sections/Section_1_2/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_ymd30")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_1_2" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_hyun1")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_1_2/Body" index="0"]
-shape = SubResource("HeightMapShape3D_cmud2")
-
-[node name="Section_1_3" parent="LotGenerator/Sections" index="7" unique_id=1630594475 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15, 0, 15)
-seed = 1041
-year = 12.0
-color_map = ExtResource("24_njn31")
-height_map = ExtResource("25_fcjkd")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_1_3" index="0"]
-wheel_paths = PackedFloat32Array(8.1772, 9.8772, 11.8348, 13.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(7.1983995, 0.56900024, 1.7119999, 0.56900024, 7.1983995, 3.1597996, 1.7119999, 3.1597996, 7.1983995, 5.7506, 1.7119999, 5.7506, 7.1983995, 8.3414, 1.7119999, 8.3414)
-
-[node name="Base" parent="LotGenerator/Sections/Section_1_3/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_c3xxy")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_1_3" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_aqkug")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_1_3/Body" index="0"]
-shape = SubResource("HeightMapShape3D_7qeo4")
-
-[node name="Section_2_0" parent="LotGenerator/Sections" index="8" unique_id=199180219 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25, 0, -15)
-seed = 1075
-year = 12.0
-color_map = ExtResource("26_gpcrh")
-height_map = ExtResource("27_gljr0")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_2_0" index="0"]
-wheel_paths = PackedFloat32Array(-3.5348, -1.8347998, 0.12279987, 1.8227997)
-traffic = 0.35
-paint_lines = PackedVector2Array(2.8016005, 0.9321995, 8.288, 0.9321995, 2.8016005, 3.5230007, 8.288, 3.5230007, 2.8016005, 6.1138, 8.288, 6.1138, 2.8016005, 8.704599, 8.288, 8.704599)
-
-[node name="Base" parent="LotGenerator/Sections/Section_2_0/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_sxm0m")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_2_0" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_lubsw")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_2_0/Body" index="0"]
-shape = SubResource("HeightMapShape3D_bsd0o")
-
-[node name="Section_2_1" parent="LotGenerator/Sections" index="9" unique_id=1628233357 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25, 0, -5)
-seed = 1076
-year = 12.0
-color_map = ExtResource("28_ymd30")
-height_map = ExtResource("29_hyun1")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_2_1" index="0"]
-wheel_paths = PackedFloat32Array(6.4652, 8.1652, 10.1228, 11.8228)
-traffic = 0.35
-paint_lines = PackedVector2Array(5.4864, 0.9321995, 0, 0.9321995, 5.4864, 3.5230007, 0, 3.5230007, 5.4864, 6.1138, 0, 6.1138, 5.4864, 8.704599, 0, 8.704599)
-
-[node name="Base" parent="LotGenerator/Sections/Section_2_1/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_hihv5")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_2_1" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_4wj0c")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_2_1/Body" index="0"]
-shape = SubResource("HeightMapShape3D_kb4pp")
-
-[node name="Section_2_2" parent="LotGenerator/Sections" index="10" unique_id=2063611687 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25, 0, 5)
-seed = 1077
-year = 12.0
-color_map = ExtResource("30_cmud2")
-height_map = ExtResource("31_c3xxy")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_2_2" index="0"]
-wheel_paths = PackedFloat32Array(-1.8227997, -0.12279987, 1.8347998, 3.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(4.5136, 0.9321995, 10, 0.9321995, 4.5136, 3.5230007, 10, 3.5230007, 4.5136, 6.1138, 10, 6.1138, 4.5136, 8.704599, 10, 8.704599)
-
-[node name="Base" parent="LotGenerator/Sections/Section_2_2/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_0gcj8")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_2_2" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_kdsal")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_2_2/Body" index="0"]
-shape = SubResource("HeightMapShape3D_jjqwj")
-
-[node name="Section_2_3" parent="LotGenerator/Sections" index="11" unique_id=1820436791 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25, 0, 15)
-seed = 1078
-year = 12.0
-color_map = ExtResource("32_aqkug")
-height_map = ExtResource("33_7qeo4")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_2_3" index="0"]
-wheel_paths = PackedFloat32Array(8.1772, 9.8772, 11.8348, 13.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(7.1983995, 0.9321995, 1.7119999, 0.9321995, 7.1983995, 3.5230007, 1.7119999, 3.5230007, 7.1983995, 6.1138, 1.7119999, 6.1138, 7.1983995, 8.704599, 1.7119999, 8.704599)
-
-[node name="Base" parent="LotGenerator/Sections/Section_2_3/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_knoti")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_2_3" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_xeaek")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_2_3/Body" index="0"]
-shape = SubResource("HeightMapShape3D_4uiox")
-
-[node name="Section_3_0" parent="LotGenerator/Sections" index="12" unique_id=20398708 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 35, 0, -15)
-seed = 1112
-year = 12.0
-color_map = ExtResource("34_sxm0m")
-height_map = ExtResource("35_lubsw")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_3_0" index="0"]
-wheel_paths = PackedFloat32Array(-3.5348, -1.8347998, 0.12279987, 1.8227997)
-traffic = 0.35
-paint_lines = PackedVector2Array(2.8016005, 1.2954006, 8.288, 1.2954006, 2.8016005, 3.8862, 8.288, 3.8862, 2.8016005, 6.477001, 8.288, 6.477001, 2.8016005, 9.067799, 8.288, 9.067799)
-
-[node name="Base" parent="LotGenerator/Sections/Section_3_0/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_s6nls")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_3_0" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_oe5ul")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_3_0/Body" index="0"]
-shape = SubResource("HeightMapShape3D_q0bm0")
-
-[node name="Section_3_1" parent="LotGenerator/Sections" index="13" unique_id=936012623 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 35, 0, -5)
-seed = 1113
-year = 12.0
-color_map = ExtResource("36_bsd0o")
-height_map = ExtResource("37_hihv5")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_3_1" index="0"]
-wheel_paths = PackedFloat32Array(6.4652, 8.1652, 10.1228, 11.8228)
-traffic = 0.35
-paint_lines = PackedVector2Array(5.4864, 1.2954006, 0, 1.2954006, 5.4864, 3.8862, 0, 3.8862, 5.4864, 6.477001, 0, 6.477001, 5.4864, 9.067799, 0, 9.067799)
-
-[node name="Base" parent="LotGenerator/Sections/Section_3_1/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_hku2u")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_3_1" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_g5tvu")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_3_1/Body" index="0"]
-shape = SubResource("HeightMapShape3D_86ak5")
-
-[node name="Section_3_2" parent="LotGenerator/Sections" index="14" unique_id=2076374130 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 35, 0, 5)
-seed = 1114
-year = 12.0
-color_map = ExtResource("38_4wj0c")
-height_map = ExtResource("39_kb4pp")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_3_2" index="0"]
-wheel_paths = PackedFloat32Array(-1.8227997, -0.12279987, 1.8347998, 3.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(4.5136, 1.2954006, 10, 1.2954006, 4.5136, 3.8862, 10, 3.8862, 4.5136, 6.477001, 10, 6.477001, 4.5136, 9.067799, 10, 9.067799)
-
-[node name="Base" parent="LotGenerator/Sections/Section_3_2/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_apa1e")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_3_2" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_j7bla")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_3_2/Body" index="0"]
-shape = SubResource("HeightMapShape3D_f7xyn")
-
-[node name="Section_3_3" parent="LotGenerator/Sections" index="15" unique_id=1996222435 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 35, 0, 15)
-seed = 1115
-year = 12.0
-color_map = ExtResource("40_0gcj8")
-height_map = ExtResource("41_kdsal")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_3_3" index="0"]
-wheel_paths = PackedFloat32Array(8.1772, 9.8772, 11.8348, 13.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(7.1983995, 1.2954006, 1.7119999, 1.2954006, 7.1983995, 3.8862, 1.7119999, 3.8862, 7.1983995, 6.477001, 1.7119999, 6.477001, 7.1983995, 9.067799, 1.7119999, 9.067799)
-
-[node name="Base" parent="LotGenerator/Sections/Section_3_3/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_rmkdb")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_3_3" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_1dvmp")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_3_3/Body" index="0"]
-shape = SubResource("HeightMapShape3D_0wc8i")
-
-[node name="Section_4_0" parent="LotGenerator/Sections" index="16" unique_id=2003002636 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 45, 0, -15)
-seed = 1149
-year = 12.0
-color_map = ExtResource("42_jjqwj")
-height_map = ExtResource("43_knoti")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_4_0" index="0"]
-wheel_paths = PackedFloat32Array(-3.5348, -1.8347998, 0.12279987, 1.8227997)
-traffic = 0.35
-paint_lines = PackedVector2Array(2.8016005, 1.6585999, 8.288, 1.6585999, 2.8016005, 4.249401, 8.288, 4.249401, 2.8016005, 6.8401985, 8.288, 6.8401985, 2.8016005, 9.431, 8.288, 9.431)
-
-[node name="Base" parent="LotGenerator/Sections/Section_4_0/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_eo34y")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_4_0" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_bd8w0")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_4_0/Body" index="0"]
-shape = SubResource("HeightMapShape3D_4kous")
-
-[node name="Section_4_1" parent="LotGenerator/Sections" index="17" unique_id=2073102350 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 45, 0, -5)
-seed = 1150
-year = 12.0
-color_map = ExtResource("44_xeaek")
-height_map = ExtResource("45_4uiox")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_4_1" index="0"]
-wheel_paths = PackedFloat32Array(6.4652, 8.1652, 10.1228, 11.8228)
-traffic = 0.35
-paint_lines = PackedVector2Array(5.4864, 1.6585999, 0, 1.6585999, 5.4864, 4.249401, 0, 4.249401, 5.4864, 6.8401985, 0, 6.8401985, 5.4864, 9.431, 0, 9.431)
-
-[node name="Base" parent="LotGenerator/Sections/Section_4_1/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_r56m4")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_4_1" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_qyjaj")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_4_1/Body" index="0"]
-shape = SubResource("HeightMapShape3D_p7wg8")
-
-[node name="Section_4_2" parent="LotGenerator/Sections" index="18" unique_id=2035033793 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 45, 0, 5)
-seed = 1151
-year = 12.0
-color_map = ExtResource("46_s6nls")
-height_map = ExtResource("47_oe5ul")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_4_2" index="0"]
-wheel_paths = PackedFloat32Array(-1.8227997, -0.12279987, 1.8347998, 3.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(4.5136, 1.6585999, 10, 1.6585999, 4.5136, 4.249401, 10, 4.249401, 4.5136, 6.8401985, 10, 6.8401985, 4.5136, 9.431, 10, 9.431)
-
-[node name="Base" parent="LotGenerator/Sections/Section_4_2/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_3nik2")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_4_2" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_k5gtv")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_4_2/Body" index="0"]
-shape = SubResource("HeightMapShape3D_740m2")
-
-[node name="Section_4_3" parent="LotGenerator/Sections" index="19" unique_id=1507083138 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 45, 0, 15)
-seed = 1152
-year = 12.0
-color_map = ExtResource("48_q0bm0")
-height_map = ExtResource("49_hku2u")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_4_3" index="0"]
-wheel_paths = PackedFloat32Array(8.1772, 9.8772, 11.8348, 13.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(7.1983995, 1.6585999, 1.7119999, 1.6585999, 7.1983995, 4.249401, 1.7119999, 4.249401, 7.1983995, 6.8401985, 1.7119999, 6.8401985, 7.1983995, 9.431, 1.7119999, 9.431)
-
-[node name="Base" parent="LotGenerator/Sections/Section_4_3/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_s7ia2")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_4_3" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_irhre")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_4_3/Body" index="0"]
-shape = SubResource("HeightMapShape3D_8gpxm")
-
-[node name="Section_5_0" parent="LotGenerator/Sections" index="20" unique_id=1699827663 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55, 0, -15)
-seed = 1186
-year = 12.0
-color_map = ExtResource("50_g5tvu")
-height_map = ExtResource("51_86ak5")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_5_0" index="0"]
-wheel_paths = PackedFloat32Array(-3.5348, -1.8347998, 0.12279987, 1.8227997)
-traffic = 0.35
-paint_lines = PackedVector2Array(2.8016005, 2.021801, 8.288, 2.021801)
-
-[node name="Base" parent="LotGenerator/Sections/Section_5_0/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_jxxdg")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_5_0" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_30wd6")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_5_0/Body" index="0"]
-shape = SubResource("HeightMapShape3D_703qo")
-
-[node name="Section_5_1" parent="LotGenerator/Sections" index="21" unique_id=1018811451 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55, 0, -5)
-seed = 1187
-year = 12.0
-color_map = ExtResource("52_apa1e")
-height_map = ExtResource("53_j7bla")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_5_1" index="0"]
-wheel_paths = PackedFloat32Array(6.4652, 8.1652, 10.1228, 11.8228)
-traffic = 0.35
-paint_lines = PackedVector2Array()
-
-[node name="Base" parent="LotGenerator/Sections/Section_5_1/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_g07lf")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_5_1" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_mmcjm")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_5_1/Body" index="0"]
-shape = SubResource("HeightMapShape3D_dxjdj")
-
-[node name="Section_5_2" parent="LotGenerator/Sections" index="22" unique_id=1963908588 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55, 0, 5)
-seed = 1188
-year = 12.0
-color_map = ExtResource("54_f7xyn")
-height_map = ExtResource("55_rmkdb")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_5_2" index="0"]
-wheel_paths = PackedFloat32Array(-1.8227997, -0.12279987, 1.8347998, 3.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array()
-
-[node name="Base" parent="LotGenerator/Sections/Section_5_2/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_a1u1x")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_5_2" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_hgrgi")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_5_2/Body" index="0"]
-shape = SubResource("HeightMapShape3D_cj47a")
-
-[node name="Section_5_3" parent="LotGenerator/Sections" index="23" unique_id=940476514 instance=ExtResource("5_section")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55, 0, 15)
-seed = 1189
-year = 12.0
-color_map = ExtResource("56_1dvmp")
-height_map = ExtResource("57_0wc8i")
-
-[node name="Sim" parent="LotGenerator/Sections/Section_5_3" index="0"]
-wheel_paths = PackedFloat32Array(8.1772, 9.8772, 11.8348, 13.5348)
-traffic = 0.35
-paint_lines = PackedVector2Array(7.1983995, 2.021801, 1.7119999, 2.021801)
-
-[node name="Base" parent="LotGenerator/Sections/Section_5_3/ColorViewport" index="0"]
-material = SubResource("ShaderMaterial_a87yo")
-
-[node name="Surface" parent="LotGenerator/Sections/Section_5_3" index="2"]
-mesh = SubResource("PlaneMesh_surface")
-surface_material_override/0 = SubResource("ShaderMaterial_iiba1")
-
-[node name="Shape" parent="LotGenerator/Sections/Section_5_3/Body" index="0"]
-shape = SubResource("HeightMapShape3D_va8l8")
-
-[node name="ParkingBlock" parent="LotGenerator/WheelStops" index="0" unique_id=1662605783 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.2736, 0, -17.6784)
 
-[node name="ParkingBlock2" parent="LotGenerator/WheelStops" index="1" unique_id=1817453075 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11.8644, 0, -17.6784)
+[node name="Stripe" type="Node3D" parent="LotGenerator/Stripes" index="0" unique_id=15436952 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 7.9782, 0, -15.5448)
 
-[node name="ParkingBlock3" parent="LotGenerator/WheelStops" index="2" unique_id=10503899 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14.4552, 0, -17.6784)
+[node name="Stripe2" type="Node3D" parent="LotGenerator/Stripes" index="1" unique_id=748227440 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 10.569, 0, -15.5448)
 
-[node name="ParkingBlock4" parent="LotGenerator/WheelStops" index="3" unique_id=1482736329 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 17.046, 0, -17.6784)
+[node name="Stripe3" type="Node3D" parent="LotGenerator/Stripes" index="2" unique_id=1958365362 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 13.1598, 0, -15.5448)
 
-[node name="ParkingBlock5" parent="LotGenerator/WheelStops" index="4" unique_id=444430285 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 19.6368, 0, -17.6784)
+[node name="Stripe4" type="Node3D" parent="LotGenerator/Stripes" index="3" unique_id=2057634812 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 15.7506, 0, -15.5448)
 
-[node name="ParkingBlock6" parent="LotGenerator/WheelStops" index="5" unique_id=127254202 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 22.2276, 0, -17.6784)
+[node name="Stripe5" type="Node3D" parent="LotGenerator/Stripes" index="4" unique_id=847651988 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 18.3414, 0, -15.5448)
 
-[node name="ParkingBlock7" parent="LotGenerator/WheelStops" index="6" unique_id=1190646439 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 24.8184, 0, -17.6784)
+[node name="Stripe6" type="Node3D" parent="LotGenerator/Stripes" index="5" unique_id=1910618771 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 20.9322, 0, -15.5448)
 
-[node name="ParkingBlock8" parent="LotGenerator/WheelStops" index="7" unique_id=644501741 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 27.4092, 0, -17.6784)
+[node name="Stripe7" type="Node3D" parent="LotGenerator/Stripes" index="6" unique_id=202908862 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 23.523, 0, -15.5448)
 
-[node name="ParkingBlock9" parent="LotGenerator/WheelStops" index="8" unique_id=1147064581 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 30, 0, -17.6784)
+[node name="Stripe8" type="Node3D" parent="LotGenerator/Stripes" index="7" unique_id=1981175062 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 26.1138, 0, -15.5448)
 
-[node name="ParkingBlock10" parent="LotGenerator/WheelStops" index="9" unique_id=1683411257 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 32.5908, 0, -17.6784)
+[node name="Stripe9" type="Node3D" parent="LotGenerator/Stripes" index="8" unique_id=161971668 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 28.7046, 0, -15.5448)
 
-[node name="ParkingBlock11" parent="LotGenerator/WheelStops" index="10" unique_id=289616535 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 35.1816, 0, -17.6784)
+[node name="Stripe10" type="Node3D" parent="LotGenerator/Stripes" index="9" unique_id=1072755572 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 31.2954, 0, -15.5448)
 
-[node name="ParkingBlock12" parent="LotGenerator/WheelStops" index="11" unique_id=23969603 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 37.7724, 0, -17.6784)
+[node name="Stripe11" type="Node3D" parent="LotGenerator/Stripes" index="10" unique_id=164283370 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 33.8862, 0, -15.5448)
 
-[node name="ParkingBlock13" parent="LotGenerator/WheelStops" index="12" unique_id=713880049 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 40.3632, 0, -17.6784)
+[node name="Stripe12" type="Node3D" parent="LotGenerator/Stripes" index="11" unique_id=251523877 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 36.477, 0, -15.5448)
 
-[node name="ParkingBlock14" parent="LotGenerator/WheelStops" index="13" unique_id=345168355 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 42.954, 0, -17.6784)
+[node name="Stripe13" type="Node3D" parent="LotGenerator/Stripes" index="12" unique_id=1216779134 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 39.0678, 0, -15.5448)
 
-[node name="ParkingBlock15" parent="LotGenerator/WheelStops" index="14" unique_id=604538356 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 45.5448, 0, -17.6784)
+[node name="Stripe14" type="Node3D" parent="LotGenerator/Stripes" index="13" unique_id=1758806243 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 41.6586, 0, -15.5448)
 
-[node name="ParkingBlock16" parent="LotGenerator/WheelStops" index="15" unique_id=238893527 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 48.1356, 0, -17.6784)
+[node name="Stripe15" type="Node3D" parent="LotGenerator/Stripes" index="14" unique_id=14164370 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 44.2494, 0, -15.5448)
 
-[node name="ParkingBlock17" parent="LotGenerator/WheelStops" index="16" unique_id=535549268 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 50.7264, 0, -17.6784)
+[node name="Stripe16" type="Node3D" parent="LotGenerator/Stripes" index="15" unique_id=952839517 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 46.8402, 0, -15.5448)
 
-[node name="ParkingBlock18" parent="LotGenerator/WheelStops" index="17" unique_id=1459248938 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 11.8644, 0, -0.6096)
+[node name="Stripe17" type="Node3D" parent="LotGenerator/Stripes" index="16" unique_id=408881097 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 49.431, 0, -15.5448)
 
-[node name="ParkingBlock19" parent="LotGenerator/WheelStops" index="18" unique_id=389764289 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 14.4552, 0, -0.6096)
+[node name="Stripe18" type="Node3D" parent="LotGenerator/Stripes" index="17" unique_id=1302250391 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, 0.1016, 0, 1, 0, -5.4863997, 0, -4.441077e-09, 52.0218, 0, -15.5448)
 
-[node name="ParkingBlock20" parent="LotGenerator/WheelStops" index="19" unique_id=982962117 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 17.046, 0, -0.6096)
+[node name="Stripe19" type="Node3D" parent="LotGenerator/Stripes" index="18" unique_id=1275528853 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 10.569, 0, -2.7432005)
 
-[node name="ParkingBlock21" parent="LotGenerator/WheelStops" index="20" unique_id=1167270739 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 19.6368, 0, -0.6096)
+[node name="Stripe20" type="Node3D" parent="LotGenerator/Stripes" index="19" unique_id=718170842 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 13.1598, 0, -2.7432005)
 
-[node name="ParkingBlock22" parent="LotGenerator/WheelStops" index="21" unique_id=2071430609 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 22.2276, 0, -0.6096)
+[node name="Stripe21" type="Node3D" parent="LotGenerator/Stripes" index="20" unique_id=696449220 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 15.7506, 0, -2.7432005)
 
-[node name="ParkingBlock23" parent="LotGenerator/WheelStops" index="22" unique_id=491276420 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 24.8184, 0, -0.6096)
+[node name="Stripe22" type="Node3D" parent="LotGenerator/Stripes" index="21" unique_id=1781414957 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 18.3414, 0, -2.7432005)
 
-[node name="ParkingBlock24" parent="LotGenerator/WheelStops" index="23" unique_id=1807306159 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 27.4092, 0, -0.6096)
+[node name="Stripe23" type="Node3D" parent="LotGenerator/Stripes" index="22" unique_id=166739347 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 20.9322, 0, -2.7432005)
 
-[node name="ParkingBlock25" parent="LotGenerator/WheelStops" index="24" unique_id=267302381 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 30, 0, -0.6096)
+[node name="Stripe24" type="Node3D" parent="LotGenerator/Stripes" index="23" unique_id=698466389 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 23.523, 0, -2.7432005)
 
-[node name="ParkingBlock26" parent="LotGenerator/WheelStops" index="25" unique_id=2091022438 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 32.5908, 0, -0.6096)
+[node name="Stripe25" type="Node3D" parent="LotGenerator/Stripes" index="24" unique_id=174327086 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 26.1138, 0, -2.7432005)
 
-[node name="ParkingBlock28" parent="LotGenerator/WheelStops" index="26" unique_id=925752713 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 37.7724, 0, -0.6096)
+[node name="Stripe26" type="Node3D" parent="LotGenerator/Stripes" index="25" unique_id=1219773843 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 28.7046, 0, -2.7432005)
 
-[node name="ParkingBlock29" parent="LotGenerator/WheelStops" index="27" unique_id=480189124 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 40.3632, 0, -0.6096)
+[node name="Stripe27" type="Node3D" parent="LotGenerator/Stripes" index="26" unique_id=1087773198 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 31.2954, 0, -2.7432005)
 
-[node name="ParkingBlock30" parent="LotGenerator/WheelStops" index="28" unique_id=1101217834 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 42.954, 0, -0.6096)
+[node name="Stripe28" type="Node3D" parent="LotGenerator/Stripes" index="27" unique_id=1464272195 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 33.8862, 0, -2.7432005)
 
-[node name="ParkingBlock31" parent="LotGenerator/WheelStops" index="29" unique_id=483861171 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 45.5448, 0, -0.6096)
+[node name="Stripe29" type="Node3D" parent="LotGenerator/Stripes" index="28" unique_id=711907878 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 36.477, 0, -2.7432005)
 
-[node name="ParkingBlock32" parent="LotGenerator/WheelStops" index="30" unique_id=319745824 instance=ExtResource("7_agv5t")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 48.1356, 0, -0.6096)
+[node name="Stripe30" type="Node3D" parent="LotGenerator/Stripes" index="29" unique_id=347968018 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 39.0678, 0, -2.7432005)
 
-[node name="ParkingBlock33" parent="LotGenerator/WheelStops" index="31" unique_id=2052184297 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11.8644, 0, 0.6096)
+[node name="Stripe31" type="Node3D" parent="LotGenerator/Stripes" index="30" unique_id=1930333640 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 41.6586, 0, -2.7432005)
 
-[node name="ParkingBlock34" parent="LotGenerator/WheelStops" index="32" unique_id=300247986 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14.4552, 0, 0.6096)
+[node name="Stripe32" type="Node3D" parent="LotGenerator/Stripes" index="31" unique_id=1510590163 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 44.2494, 0, -2.7432005)
 
-[node name="ParkingBlock35" parent="LotGenerator/WheelStops" index="33" unique_id=1346213740 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 17.046, 0, 0.6096)
+[node name="Stripe33" type="Node3D" parent="LotGenerator/Stripes" index="32" unique_id=1478919023 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 46.8402, 0, -2.7432005)
 
-[node name="ParkingBlock36" parent="LotGenerator/WheelStops" index="34" unique_id=309428133 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 19.6368, 0, 0.6096)
+[node name="Stripe34" type="Node3D" parent="LotGenerator/Stripes" index="33" unique_id=674926089 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, -0.1016, 0, 1, 0, 5.4864, 0, -4.441077e-09, 49.431, 0, -2.7432005)
 
-[node name="ParkingBlock37" parent="LotGenerator/WheelStops" index="35" unique_id=198168434 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 22.2276, 0, 0.6096)
+[node name="Stripe35" type="Node3D" parent="LotGenerator/Stripes" index="34" unique_id=1578652542 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 10.569, 0, 2.7432)
 
-[node name="ParkingBlock38" parent="LotGenerator/WheelStops" index="36" unique_id=331248209 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 24.8184, 0, 0.6096)
+[node name="Stripe36" type="Node3D" parent="LotGenerator/Stripes" index="35" unique_id=983478810 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 13.1598, 0, 2.7432)
 
-[node name="ParkingBlock39" parent="LotGenerator/WheelStops" index="37" unique_id=1696869083 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 27.4092, 0, 0.6096)
+[node name="Stripe37" type="Node3D" parent="LotGenerator/Stripes" index="36" unique_id=869142047 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 15.7506, 0, 2.7432)
 
-[node name="ParkingBlock40" parent="LotGenerator/WheelStops" index="38" unique_id=88104807 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 30, 0, 0.6096)
+[node name="Stripe38" type="Node3D" parent="LotGenerator/Stripes" index="37" unique_id=511208761 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 18.3414, 0, 2.7432)
 
-[node name="ParkingBlock41" parent="LotGenerator/WheelStops" index="39" unique_id=2013627954 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 32.5908, 0, 0.6096)
+[node name="Stripe39" type="Node3D" parent="LotGenerator/Stripes" index="38" unique_id=1043128506 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 20.9322, 0, 2.7432)
 
-[node name="ParkingBlock42" parent="LotGenerator/WheelStops" index="40" unique_id=1314017936 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 35.1816, 0, 0.6096)
+[node name="Stripe40" type="Node3D" parent="LotGenerator/Stripes" index="39" unique_id=636188627 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 23.523, 0, 2.7432)
 
-[node name="ParkingBlock43" parent="LotGenerator/WheelStops" index="41" unique_id=453244485 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 37.7724, 0, 0.6096)
+[node name="Stripe41" type="Node3D" parent="LotGenerator/Stripes" index="40" unique_id=1732650482 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 26.1138, 0, 2.7432)
 
-[node name="ParkingBlock44" parent="LotGenerator/WheelStops" index="42" unique_id=21210320 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 40.3632, 0, 0.6096)
+[node name="Stripe42" type="Node3D" parent="LotGenerator/Stripes" index="41" unique_id=874666723 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 28.7046, 0, 2.7432)
 
-[node name="ParkingBlock46" parent="LotGenerator/WheelStops" index="43" unique_id=530974642 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 45.5448, 0, 0.6096)
+[node name="Stripe43" type="Node3D" parent="LotGenerator/Stripes" index="42" unique_id=1083738220 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 31.2954, 0, 2.7432)
 
-[node name="ParkingBlock47" parent="LotGenerator/WheelStops" index="44" unique_id=63920122 instance=ExtResource("7_agv5t")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 48.1356, 0, 0.6096)
+[node name="Stripe44" type="Node3D" parent="LotGenerator/Stripes" index="43" unique_id=544716092 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 33.8862, 0, 2.7432)
 
-[node name="ParkingBlock48" parent="LotGenerator/WheelStops" index="45" unique_id=27320705 instance=ExtResource("7_agv5t")]
+[node name="Stripe45" type="Node3D" parent="LotGenerator/Stripes" index="44" unique_id=1536291341 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 36.477, 0, 2.7432)
+
+[node name="Stripe46" type="Node3D" parent="LotGenerator/Stripes" index="45" unique_id=658980107 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 39.0678, 0, 2.7432)
+
+[node name="Stripe47" type="Node3D" parent="LotGenerator/Stripes" index="46" unique_id=150606803 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 41.6586, 0, 2.7432)
+
+[node name="Stripe48" type="Node3D" parent="LotGenerator/Stripes" index="47" unique_id=371911456 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 44.2494, 0, 2.7432)
+
+[node name="Stripe49" type="Node3D" parent="LotGenerator/Stripes" index="48" unique_id=1551224156 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 46.8402, 0, 2.7432)
+
+[node name="Stripe50" type="Node3D" parent="LotGenerator/Stripes" index="49" unique_id=2140656721 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981818e-07, 0, 0.1016, 0, 1, 0, -5.4864, 0, -4.441077e-09, 49.431, 0, 2.7432)
+
+[node name="Stripe51" type="Node3D" parent="LotGenerator/Stripes" index="50" unique_id=1636082669 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 7.9782, 0, 15.5448)
+
+[node name="Stripe52" type="Node3D" parent="LotGenerator/Stripes" index="51" unique_id=251449337 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 10.569, 0, 15.5448)
+
+[node name="Stripe53" type="Node3D" parent="LotGenerator/Stripes" index="52" unique_id=445833389 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 13.1598, 0, 15.5448)
+
+[node name="Stripe54" type="Node3D" parent="LotGenerator/Stripes" index="53" unique_id=1043462349 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 15.7506, 0, 15.5448)
+
+[node name="Stripe55" type="Node3D" parent="LotGenerator/Stripes" index="54" unique_id=1358131427 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 18.3414, 0, 15.5448)
+
+[node name="Stripe56" type="Node3D" parent="LotGenerator/Stripes" index="55" unique_id=13116365 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 20.9322, 0, 15.5448)
+
+[node name="Stripe57" type="Node3D" parent="LotGenerator/Stripes" index="56" unique_id=1672422049 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 23.523, 0, 15.5448)
+
+[node name="Stripe58" type="Node3D" parent="LotGenerator/Stripes" index="57" unique_id=2051131973 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 26.1138, 0, 15.5448)
+
+[node name="Stripe59" type="Node3D" parent="LotGenerator/Stripes" index="58" unique_id=73768326 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 28.7046, 0, 15.5448)
+
+[node name="Stripe60" type="Node3D" parent="LotGenerator/Stripes" index="59" unique_id=2001382489 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 31.2954, 0, 15.5448)
+
+[node name="Stripe61" type="Node3D" parent="LotGenerator/Stripes" index="60" unique_id=1032678853 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 33.8862, 0, 15.5448)
+
+[node name="Stripe62" type="Node3D" parent="LotGenerator/Stripes" index="61" unique_id=568397051 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 36.477, 0, 15.5448)
+
+[node name="Stripe63" type="Node3D" parent="LotGenerator/Stripes" index="62" unique_id=989364304 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 39.0678, 0, 15.5448)
+
+[node name="Stripe64" type="Node3D" parent="LotGenerator/Stripes" index="63" unique_id=1817008706 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 41.6586, 0, 15.5448)
+
+[node name="Stripe65" type="Node3D" parent="LotGenerator/Stripes" index="64" unique_id=2113675915 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 44.2494, 0, 15.5448)
+
+[node name="Stripe66" type="Node3D" parent="LotGenerator/Stripes" index="65" unique_id=817003296 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 46.8402, 0, 15.5448)
+
+[node name="Stripe67" type="Node3D" parent="LotGenerator/Stripes" index="66" unique_id=836737673 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 49.431, 0, 15.5448)
+
+[node name="Stripe68" type="Node3D" parent="LotGenerator/Stripes" index="67" unique_id=823177826 instance=ExtResource("5_p6g07")]
+transform = Transform3D(-2.3981815e-07, 0, -0.1016, 0, 1, 0, 5.4863997, 0, -4.441077e-09, 52.0218, 0, 15.5448)
+
+[node name="ParkingBlock" type="StaticBody3D" parent="LotGenerator/WheelStops" index="0" unique_id=1662605783 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.2736, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock2" type="StaticBody3D" parent="LotGenerator/WheelStops" index="1" unique_id=707151639 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 11.8644, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock3" type="StaticBody3D" parent="LotGenerator/WheelStops" index="2" unique_id=927484071 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 14.4552, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock4" type="StaticBody3D" parent="LotGenerator/WheelStops" index="3" unique_id=1409314010 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 17.046, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock5" type="StaticBody3D" parent="LotGenerator/WheelStops" index="4" unique_id=1905276606 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 19.6368, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock6" type="StaticBody3D" parent="LotGenerator/WheelStops" index="5" unique_id=821820991 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 22.2276, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock7" type="StaticBody3D" parent="LotGenerator/WheelStops" index="6" unique_id=367762543 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 24.8184, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock8" type="StaticBody3D" parent="LotGenerator/WheelStops" index="7" unique_id=1815174885 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 27.4092, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock9" type="StaticBody3D" parent="LotGenerator/WheelStops" index="8" unique_id=565573160 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 30, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock10" type="StaticBody3D" parent="LotGenerator/WheelStops" index="9" unique_id=1597888025 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 32.5908, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock11" type="StaticBody3D" parent="LotGenerator/WheelStops" index="10" unique_id=754858367 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 35.1816, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock12" type="StaticBody3D" parent="LotGenerator/WheelStops" index="11" unique_id=2066010725 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 37.7724, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock13" type="StaticBody3D" parent="LotGenerator/WheelStops" index="12" unique_id=1475123289 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 40.3632, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock14" type="StaticBody3D" parent="LotGenerator/WheelStops" index="13" unique_id=567288125 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 42.954, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock15" type="StaticBody3D" parent="LotGenerator/WheelStops" index="14" unique_id=948529338 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 45.5448, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock16" type="StaticBody3D" parent="LotGenerator/WheelStops" index="15" unique_id=1887788088 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 48.1356, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock17" type="StaticBody3D" parent="LotGenerator/WheelStops" index="16" unique_id=569177613 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 50.7264, 0, -17.6784)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock18" type="StaticBody3D" parent="LotGenerator/WheelStops" index="17" unique_id=1091318647 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 11.8644, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock19" type="StaticBody3D" parent="LotGenerator/WheelStops" index="18" unique_id=2040143702 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 14.4552, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock20" type="StaticBody3D" parent="LotGenerator/WheelStops" index="19" unique_id=1822412447 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 17.046, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock21" type="StaticBody3D" parent="LotGenerator/WheelStops" index="20" unique_id=1619924599 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 19.6368, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock22" type="StaticBody3D" parent="LotGenerator/WheelStops" index="21" unique_id=107286512 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 22.2276, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock23" type="StaticBody3D" parent="LotGenerator/WheelStops" index="22" unique_id=1218038143 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 24.8184, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock24" type="StaticBody3D" parent="LotGenerator/WheelStops" index="23" unique_id=1276870562 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 27.4092, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock25" type="StaticBody3D" parent="LotGenerator/WheelStops" index="24" unique_id=666761670 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 30, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock26" type="StaticBody3D" parent="LotGenerator/WheelStops" index="25" unique_id=885694315 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 32.5908, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock28" type="StaticBody3D" parent="LotGenerator/WheelStops" index="26" unique_id=1309060737 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 37.7724, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock29" type="StaticBody3D" parent="LotGenerator/WheelStops" index="27" unique_id=1835640375 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 40.3632, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock30" type="StaticBody3D" parent="LotGenerator/WheelStops" index="28" unique_id=1611944748 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 42.954, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock31" type="StaticBody3D" parent="LotGenerator/WheelStops" index="29" unique_id=27277844 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 45.5448, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock32" type="StaticBody3D" parent="LotGenerator/WheelStops" index="30" unique_id=1527646263 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 48.1356, 0, -0.6096005)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock33" type="StaticBody3D" parent="LotGenerator/WheelStops" index="31" unique_id=1024655398 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 11.8644, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock34" type="StaticBody3D" parent="LotGenerator/WheelStops" index="32" unique_id=1789132064 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 14.4552, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock35" type="StaticBody3D" parent="LotGenerator/WheelStops" index="33" unique_id=1117712498 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 17.046, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock36" type="StaticBody3D" parent="LotGenerator/WheelStops" index="34" unique_id=675073209 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 19.6368, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock37" type="StaticBody3D" parent="LotGenerator/WheelStops" index="35" unique_id=713167310 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 22.2276, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock38" type="StaticBody3D" parent="LotGenerator/WheelStops" index="36" unique_id=1741797431 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 24.8184, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock39" type="StaticBody3D" parent="LotGenerator/WheelStops" index="37" unique_id=406420006 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 27.4092, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock40" type="StaticBody3D" parent="LotGenerator/WheelStops" index="38" unique_id=1659438965 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 30, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock41" type="StaticBody3D" parent="LotGenerator/WheelStops" index="39" unique_id=143588051 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 32.5908, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock42" type="StaticBody3D" parent="LotGenerator/WheelStops" index="40" unique_id=879641143 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 35.1816, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock43" type="StaticBody3D" parent="LotGenerator/WheelStops" index="41" unique_id=1604397235 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 37.7724, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock44" type="StaticBody3D" parent="LotGenerator/WheelStops" index="42" unique_id=307852382 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 40.3632, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock46" type="StaticBody3D" parent="LotGenerator/WheelStops" index="43" unique_id=47319221 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 45.5448, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock47" type="StaticBody3D" parent="LotGenerator/WheelStops" index="44" unique_id=395041449 groups=["parking_block"] instance=ExtResource("7_agv5t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 48.1356, 0, 0.6096)
+physics_material_override = ExtResource("7_nq1gb")
+
+[node name="ParkingBlock48" type="StaticBody3D" parent="LotGenerator/WheelStops" index="45" unique_id=1599924332 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 9.2736, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock49" parent="LotGenerator/WheelStops" index="46" unique_id=247162964 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock49" type="StaticBody3D" parent="LotGenerator/WheelStops" index="46" unique_id=202136322 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 11.8644, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock50" parent="LotGenerator/WheelStops" index="47" unique_id=2001341260 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock50" type="StaticBody3D" parent="LotGenerator/WheelStops" index="47" unique_id=1494717097 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 14.4552, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock51" parent="LotGenerator/WheelStops" index="48" unique_id=1254748852 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock51" type="StaticBody3D" parent="LotGenerator/WheelStops" index="48" unique_id=1545329777 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 17.046, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock52" parent="LotGenerator/WheelStops" index="49" unique_id=119642641 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock52" type="StaticBody3D" parent="LotGenerator/WheelStops" index="49" unique_id=1737865346 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 19.6368, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock53" parent="LotGenerator/WheelStops" index="50" unique_id=1642021198 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock53" type="StaticBody3D" parent="LotGenerator/WheelStops" index="50" unique_id=831080043 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 22.2276, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock54" parent="LotGenerator/WheelStops" index="51" unique_id=1327917460 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock54" type="StaticBody3D" parent="LotGenerator/WheelStops" index="51" unique_id=1575303726 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 24.8184, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock55" parent="LotGenerator/WheelStops" index="52" unique_id=2087181141 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock55" type="StaticBody3D" parent="LotGenerator/WheelStops" index="52" unique_id=233389022 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 27.4092, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock56" parent="LotGenerator/WheelStops" index="53" unique_id=367872624 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock56" type="StaticBody3D" parent="LotGenerator/WheelStops" index="53" unique_id=406534262 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 30, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock57" parent="LotGenerator/WheelStops" index="54" unique_id=981470025 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock57" type="StaticBody3D" parent="LotGenerator/WheelStops" index="54" unique_id=1734829104 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 32.5908, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock58" parent="LotGenerator/WheelStops" index="55" unique_id=148539532 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock58" type="StaticBody3D" parent="LotGenerator/WheelStops" index="55" unique_id=719960589 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 35.1816, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock59" parent="LotGenerator/WheelStops" index="56" unique_id=1810274291 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock59" type="StaticBody3D" parent="LotGenerator/WheelStops" index="56" unique_id=790208244 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 37.7724, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock60" parent="LotGenerator/WheelStops" index="57" unique_id=1237011536 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock60" type="StaticBody3D" parent="LotGenerator/WheelStops" index="57" unique_id=364626649 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 40.3632, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock61" parent="LotGenerator/WheelStops" index="58" unique_id=529902869 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock61" type="StaticBody3D" parent="LotGenerator/WheelStops" index="58" unique_id=1107566746 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 42.954, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock62" parent="LotGenerator/WheelStops" index="59" unique_id=1824415583 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock62" type="StaticBody3D" parent="LotGenerator/WheelStops" index="59" unique_id=915115597 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 45.5448, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock63" parent="LotGenerator/WheelStops" index="60" unique_id=1678134858 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock63" type="StaticBody3D" parent="LotGenerator/WheelStops" index="60" unique_id=1068444682 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 48.1356, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="ParkingBlock64" parent="LotGenerator/WheelStops" index="61" unique_id=2013316553 instance=ExtResource("7_agv5t")]
+[node name="ParkingBlock64" type="StaticBody3D" parent="LotGenerator/WheelStops" index="61" unique_id=581843975 groups=["parking_block"] instance=ExtResource("7_agv5t")]
 transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 50.7264, 0, 17.6784)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="Curb" parent="LotGenerator/Curbs" index="0" unique_id=424047077 instance=ExtResource("9_0d85t")]
-curve = SubResource("Curve3D_qyjaj")
+[node name="Curb" type="Path3D" parent="LotGenerator/Curbs" index="0" unique_id=1810874155 node_paths=PackedStringArray("mesh_instance", "collision") instance=ExtResource("9_0d85t")]
+curve = SubResource("Curve3D_p6g07")
+script = ExtResource("9_agv5t")
+mesh_instance = NodePath("Mesh")
+collision = NodePath("Body/Shape")
 
-[node name="Curb2" parent="LotGenerator/Curbs" index="1" unique_id=172364675 instance=ExtResource("9_0d85t")]
-curve = SubResource("Curve3D_p7wg8")
+[node name="Curb2" type="Path3D" parent="LotGenerator/Curbs" index="1" unique_id=576437173 node_paths=PackedStringArray("mesh_instance", "collision") instance=ExtResource("9_0d85t")]
+curve = SubResource("Curve3D_nq1gb")
+script = ExtResource("9_agv5t")
+mesh_instance = NodePath("Mesh")
+collision = NodePath("Body/Shape")
 
-[node name="Perimeter" parent="LotGenerator/Curbs" index="2" unique_id=425119823 instance=ExtResource("9_0d85t")]
-curve = SubResource("Curve3D_3nik2")
+[node name="Perimeter" type="Path3D" parent="LotGenerator/Curbs" index="2" unique_id=123616920 node_paths=PackedStringArray("mesh_instance", "collision") instance=ExtResource("9_0d85t")]
+curve = SubResource("Curve3D_agv5t")
+script = ExtResource("9_agv5t")
+mesh_instance = NodePath("Mesh")
+collision = NodePath("Body/Shape")
 
-[node name="IslandFill" parent="LotGenerator/Islands" index="0" unique_id=1665604980 instance=ExtResource("11_io5lc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5152, 0, 0)
+[node name="IslandFill" type="StaticBody3D" parent="LotGenerator/Islands" index="0" unique_id=14650712 node_paths=PackedStringArray("mesh_instance", "collision") instance=ExtResource("11_io5lc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5152, 0, -4.7683716e-07)
+physics_material_override = ExtResource("11_u5pul")
+script = ExtResource("12_0d85t")
+mesh_instance = NodePath("Mesh")
+collision = NodePath("Shape")
 size = Vector3(2.1200001, 0.13, 10.6928005)
 
-[node name="IslandFill2" parent="LotGenerator/Islands" index="1" unique_id=255820042 instance=ExtResource("11_io5lc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.484802, 0, 0)
+[node name="IslandFill2" type="StaticBody3D" parent="LotGenerator/Islands" index="1" unique_id=101699621 node_paths=PackedStringArray("mesh_instance", "collision") instance=ExtResource("11_io5lc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.484802, 0, -4.7683716e-07)
+physics_material_override = ExtResource("11_u5pul")
+script = ExtResource("12_0d85t")
+mesh_instance = NodePath("Mesh")
+collision = NodePath("Shape")
 size = Vector3(2.1200001, 0.13, 10.6928005)
 
-[node name="CartCorral" parent="LotGenerator/Corrals" index="0" unique_id=422234247 instance=ExtResource("14_emfil")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 42.954, 0, 2.7432)
+[node name="CartCorral" type="StaticBody3D" parent="LotGenerator/Corrals" index="0" unique_id=422234247 groups=["cart_corral"] instance=ExtResource("14_emfil")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 42.954, 0, 2.7432)
+physics_material_override = ExtResource("7_nq1gb")
 
-[node name="CartCorral2" parent="LotGenerator/Corrals" index="1" unique_id=1261905711 instance=ExtResource("14_emfil")]
-transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 35.1816, 0, -2.7432)
+[node name="CartCorral2" type="StaticBody3D" parent="LotGenerator/Corrals" index="1" unique_id=251352056 groups=["cart_corral"] instance=ExtResource("14_emfil")]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 35.1816, 0, -2.7432005)
+physics_material_override = ExtResource("7_nq1gb")
 
 [editable path="LotGenerator"]
-[editable path="LotGenerator/Sections/Section_0_0"]
-[editable path="LotGenerator/Sections/Section_0_1"]
-[editable path="LotGenerator/Sections/Section_0_2"]
-[editable path="LotGenerator/Sections/Section_0_3"]
-[editable path="LotGenerator/Sections/Section_1_0"]
-[editable path="LotGenerator/Sections/Section_1_1"]
-[editable path="LotGenerator/Sections/Section_1_2"]
-[editable path="LotGenerator/Sections/Section_1_3"]
-[editable path="LotGenerator/Sections/Section_2_0"]
-[editable path="LotGenerator/Sections/Section_2_1"]
-[editable path="LotGenerator/Sections/Section_2_2"]
-[editable path="LotGenerator/Sections/Section_2_3"]
-[editable path="LotGenerator/Sections/Section_3_0"]
-[editable path="LotGenerator/Sections/Section_3_1"]
-[editable path="LotGenerator/Sections/Section_3_2"]
-[editable path="LotGenerator/Sections/Section_3_3"]
-[editable path="LotGenerator/Sections/Section_4_0"]
-[editable path="LotGenerator/Sections/Section_4_1"]
-[editable path="LotGenerator/Sections/Section_4_2"]
-[editable path="LotGenerator/Sections/Section_4_3"]
-[editable path="LotGenerator/Sections/Section_5_0"]
-[editable path="LotGenerator/Sections/Section_5_1"]
-[editable path="LotGenerator/Sections/Section_5_2"]
-[editable path="LotGenerator/Sections/Section_5_3"]

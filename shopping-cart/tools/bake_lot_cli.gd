@@ -1,10 +1,7 @@
 extends SceneTree
 ## Generates a level's LotGenerator lot into the level scene, so it is saved with it (like the generator's
-## Generate button in the editor). For a lot paved with asphalt sections, bake those afterwards:
+## Generate button in the editor):
 ##   godot --headless -s res://tools/bake_lot_cli.gd -- <level.tscn>
-##   xvfb-run godot --rendering-method gl_compatibility -s res://tools/bake_asphalt_sections_cli.gd -- <level.tscn>
-##   godot --headless --import
-##   godot --headless -s res://tools/bake_asphalt_sections_cli.gd -- <level.tscn> --assign
 
 
 func _initialize() -> void:
