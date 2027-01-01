@@ -3,9 +3,9 @@ extends SceneTree
 ## hosts and starts a second Godot as the guest (tests/net_bench_guest.gd). Both write down, every physics tick,
 ## where they have the carts (and a ball, a nested cart, a can in the basket), and the numbers come from comparing the two.
 ## Real time, about a minute:
-##   godot --headless -s res://tests/net_bench.gd -- [--link=40,15,0.02] [--only=drive,ball,stack,basket] [--out=file.json]
+##   godot --headless -s res://tests/net_bench.gd -- [--link=40,15,0.02] [--only=drive,ball,replay,stack,basket] [--out=file.json]
 ## --link: one-way delay ms, jitter ms (+-), loss. Scenarios: drive (both carts push on the open lot), ball (Cart Ball:
-## the guest pushes the ball), stack (cart collection: the guest pushes two nested carts), basket (supermarket sweep:
+## the guest pushes the ball), replay (the guest watches the replay of its goal), stack (cart collection: the guest pushes two nested carts), basket (supermarket sweep:
 ## the guest drives with cans in its basket).
 ## Per scenario: others_stutter / own_stutter: % of ticks a moving cart's step is off its local average by half or
 ## more; others_delay: ms the host's cart is shown late; own_off_p95: m the guest's cart is from where the host has it
@@ -85,7 +85,7 @@ func _run() -> void:
 		_finish()
 		return
 	gid = net._guests.keys()[0]
-	var only := _arg("only", "drive,ball,stack,basket").split(",")
+	var only := _arg("only", "drive,ball,replay,stack,basket").split(",")
 	for s in only:
 		await call("_" + s)
 	print("link: %s ms one way, +-%s ms, %s loss" % [link[0], link[1], link[2]])
@@ -241,6 +241,20 @@ func _ball() -> void:
 	net.place_guest_cart(gid, game.ball.global_position * Vector3(1, 0, 1) + Vector3(-3.0, 0, 0), 0.0)
 	await _wait(0.5)
 	await _measure("ball", ["push_left", "push_right"], ["push_left", "push_right"], 3.0, game.ball)
+
+
+## The guest pushes the ball into the goal and watches the replay with its cart right by the ball.
+func _replay() -> void:
+	await _travel("res://scenes/levels/cart_ball_arena.tscn")
+	var game := get_first_node_in_group("cart_ball") as CartBall
+	await _until(func(): return game.phase == CartBall.Phase.PLAYING, 20.0)
+	game.ball.global_position = Vector3(10.0, 0.66, 0.5)
+	net.place_guest_cart(gid, Vector3(8.0, 0, 0.5), 0.0)
+	await _wait(0.5)
+	_tell({"name": "push", "keys": ["push_left", "push_right"]})
+	await _until(func(): return game.phase == CartBall.Phase.REPLAY, 15.0)
+	await _wait(0.5)
+	await _measure("replay", [], [], 2.0, game.ball)
 
 
 func _stack() -> void:

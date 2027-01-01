@@ -67,7 +67,7 @@ var _bot_spots := {}      ## BallBot -> [kickoff spot, heading]: where it stands
 ## The replay tape: one {body: Transform3D} per physics tick, oldest first, of the ball and every cart's bodies.
 var _tape: Array[Dictionary] = []
 var _tape_bodies: Array[RigidBody3D] = []
-var _taped_cart: Node = null
+var _taped_carts: Array = []   ## whose bodies are on the tape
 var _replay_at := 0.0     ## ticks into the tape
 var _was_frozen := {}     ## body -> its freeze before the replay
 ## Who plays: [{id: int (1 the host, else a guest's network id), team: Team}]. Bots aren't listed.
@@ -281,8 +281,11 @@ func _physics_process(delta: float) -> void:
 func _record() -> void:
 	if replay_seconds <= 0.0:
 		return
-	if _taped_cart != level().get("cart") or _tape_bodies.is_empty():
-		_taped_cart = level().get("cart")
+	# A reset makes a new cart, and a guest can join mid-match.
+	var net := _net()
+	var players_now: Array = [level().get("cart")] + (net.carts.values() if net else [])
+	if _taped_carts != players_now or _tape_bodies.is_empty():
+		_taped_carts = players_now
 		_tape_bodies = [ball]
 		for c in carts():
 			_tape_bodies.append_array(c.net_bodies())

@@ -5,6 +5,23 @@ triangle count and file size for new models, judgment calls, what was left out, 
 
 
 
+## 2027-01-01: Multiplayer smoothness
+
+Measured with `tests/net_bench.gd` at 40 ms one way, 15 ms jitter and 2 % loss, before and after:
+
+| The guest | Before | After |
+| --- | --- | --- |
+| Other carts stuttering while driving | 99.6 % of the time | 0.2 to 1.5 % |
+| The ball it pushes, off the host's (95th percentile) | 1.26 m | 0.02 to 0.08 m |
+| Its own cart pushing a stack | 1.25 m | 0.03 to 0.04 m |
+| A can in its basket | 1.33 m | 0.02 to 0.22 m |
+| Download, driving / pushing a stack | 544 / 1767 kbit/s | 166 / 182 kbit/s |
+
+- The stutter: only two samples were kept while showing 80 ms behind, so motion came in 30 Hz steps.
+- The ball and nested carts: a guest's cart used to pass through them until the host's answer came. Now they are
+  simulated next to it. See "What a guest sees" in `docs/MULTIPLAYER.md`.
+- Not measured: real internet connections and real graphics cards.
+
 ## 2026-11-26: Cart rig audit, colliders follow the model
 
 Measured `shopping_cart.glb` part by part (vertex extents, closed-mesh volume, centre of mass and inertia) against

@@ -130,6 +130,8 @@ From `shopping-cart/`:
 - Bot carts drive themselves in every level: `godot --headless --fixed-fps 120 -s res://tests/bot_test.gd`
 - Endless sandbox (chunks load, no holes, flush edges, floors, hill): `godot --headless --fixed-fps 120 -s res://tests/sandbox_test.gd`
 - Cart Ball (console `ball`, kickoff hold, bots score and keep goal, replay and skip, ball pushed, goals both ends, no-goal on the line, out of bounds, first to five): `godot --headless --fixed-fps 120 -s res://tests/cart_ball_test.gd`
+- Multiplayer smoothness over a slow connection (numbers, not pass or fail; needs python3): `godot --headless -s res://tests/net_bench.gd -- --link=40,15,0.02`
+- Online host and guest losing the service, crashing and leaving: `npm run test:drop` in `services/rendezvous/`
 - Cart Ball multiplayer, host plus a second Godot as guest (real time, no --fixed-fps): `godot --headless -s res://tests/cart_ball_multiplayer_test.gd`
 - Cart Ball screenshots: `xvfb-run godot --rendering-method gl_compatibility -s res://tests/cart_ball_screenshot.gd -- <out dir>`
 - Cart collection (console `collect`, count, nest two carts, drop at the door, points, can't drive in, time's up): `godot --headless --fixed-fps 120 -s res://tests/cart_collect_test.gd`

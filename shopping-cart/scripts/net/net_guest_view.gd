@@ -20,6 +20,14 @@ class Predicted:
 	var err_rot := Quaternion.IDENTITY
 	var err_vel := Vector3.ZERO
 	var err_spin := Vector3.ZERO
+	var stuck := 0.0                  ## s the host has had it standing still while we can't get it there
+
+	## Whether it has to be put where the host has it, `dt` s after the last look: easing doesn't get it there, because
+	## it is caught on something here that it isn't caught on there (two carts that bumped a little differently).
+	func is_stuck(host_velocity: Vector3, dt: float) -> bool:
+		var off := err_pos.length() > 0.02 or err_rot.get_angle() > 0.05
+		stuck = stuck + clampf(dt, 0.0, 0.1) if off and host_velocity.length() < 0.1 else 0.0
+		return stuck > STUCK_TIME
 
 	func at(t: float) -> Array:
 		if past.is_empty() or t < past[0][0] - 0.02 or t > past[-1][0] + 0.02:
@@ -34,6 +42,7 @@ class Predicted:
 
 	func forget() -> void:
 		past.clear()
+		stuck = 0.0
 		err_pos = Vector3.ZERO
 		err_rot = Quaternion.IDENTITY
 		err_vel = Vector3.ZERO
@@ -84,13 +93,20 @@ class Rig:
 	var spin := 0.0
 	var nested_in: ShoppingCart = null  ## on the host
 	var taped := false                ## the host moves it itself (a replay): only shown
+	var followed := false             ## the host sends it as a cart (one in a streamed chunk comes as loose bodies)
+	var parts: Array = []             ## [[host s, its bodies next to its frame: Array[Transform3D]], ...] oldest first
+	var play_until := -1.0            ## host s: shown moving until then
 	var near: Predicted = null
 	var leaving: Array = []           ## as in _leaving
 	var unlike := 0.0                 ## s its nest here has differed from the host's
 
 
 const MAX_SAMPLES := 16
+const STUCK_TIME := 0.6           ## s (Predicted.is_stuck)
 const LEAVE_TIME := 0.5
+## s: a cart's wheels, gate and groceries are shown this much later than its frame (they come less often, and only
+## how they turn and swing next to it is late, which nobody sees).
+const PART_LAG := 0.2
 
 var net: NetSession
 var own: ShoppingCart = null      ## our own cart
@@ -117,6 +133,7 @@ var _rig_of := {}                 ## body -> the Rig it is part of
 var _own_nested_in: ShoppingCart = null   ## on the host
 var _own_unlike := 0.0
 var _own_taped := false
+var _own_rig: Rig = null          ## ours while it is only shown (a replay)
 var _arrivals: Array = []         ## [real s, host s] of the last snapshots, for the host's pace
 
 
@@ -144,6 +161,7 @@ func clear() -> void:
 	_own_nested_in = null
 	_own_unlike = 0.0
 	_own_taped = false
+	_own_rig = null
 	_arrivals.clear()
 	Engine.time_scale = 1.0
 
@@ -153,17 +171,42 @@ func set_own(cart: ShoppingCart) -> void:
 	_own = Predicted.new()
 	_own.root = cart.frame
 	_own.bodies = cart.net_bodies()
+	_own_rig = _new_rig(cart)
 
 
 ## `cart` is only shown from here on (make_puppet), or predicted while it is near ours. `driver`: who holds its bar then.
 func add_puppet(cart: ShoppingCart, driver: Node) -> void:
-	var rig := Rig.new()
-	rig.cart = cart
+	var rig := _new_rig(cart)
 	rig.driver = driver
 	_rigs[cart] = rig
 	for b in cart.net_bodies():
 		_rig_of[b] = rig
 	cart.make_puppet()
+
+
+func _new_rig(cart: ShoppingCart) -> Rig:
+	var rig := Rig.new()
+	rig.cart = cart
+	var inverse := cart.frame.global_transform.affine_inverse()
+	var rest: Array = []
+	for b in cart.net_bodies():
+		rest.append(inverse * b.global_transform)
+	rig.parts.append([-1.0, rest])
+	return rig
+
+
+## `cart` is about to go (its player left).
+func remove(cart: ShoppingCart) -> void:
+	_rigs.erase(cart)
+	for b in cart.net_bodies():
+		_rig_of.erase(b)
+		_samples.erase(b)
+		_moving.erase(b)
+	for c in _rigs:
+		if _rigs[c].nested_in == cart:
+			_rigs[c].nested_in = null
+	if _own_nested_in == cart:
+		_own_nested_in = null
 
 
 ## The host's time at our cart's moment: what the host will have simulated when what we do now reaches it. Things
@@ -239,18 +282,35 @@ func _insert(list: Array, t: float, pos: Vector3, rot: Quaternion) -> void:
 		list.pop_front()
 
 
-## The host's pose of our own cart (`poses`, every body: [position, rotation]) at host time `t`. Our keys up to `stamp`
+## Keeps where a cart's bodies were next to its frame at `t` (`parts`; empty: this snapshot left them out).
+func _keep_parts(rig: Rig, t: float, parts: Array) -> void:
+	rig.followed = true
+	if parts.is_empty() or t <= rig.parts[-1][0]:
+		return
+	var last: Array = rig.parts[-1][1]
+	if parts.size() < last.size():
+		parts = parts + last.slice(parts.size())   # groceries out of play aren't sent
+	if parts == last and rig.play_until < _shown:
+		rig.parts[-1][0] = t
+		return
+	rig.parts.append([t, parts])
+	rig.play_until = t + PART_LAG
+	while rig.parts.size() > MAX_SAMPLES:
+		rig.parts.pop_front()
+
+
+## The host's pose of our own cart (`pose`: its frame's [position, rotation], `parts`: _keep_parts) at host time `t`. Our keys up to `stamp`
 ## (our time, ms) had reached it, and it had simulated `held` ms more: its pose is compared with ours at that moment.
 ## The difference is our prediction error, eased out over correction_time. Too far off (or not driving yet): put it
 ## where the host has it.
 ## `taped`: the host moves every cart itself (a replay), so ours is shown like the others until that is over.
-func correct_own(t: float, poses: Array, velocity: Vector3, spin: float, stamp: int, held: int, nested_in: ShoppingCart, taped: bool, resting: bool) -> void:
+func correct_own(t: float, pose: Array, parts: Array, velocity: Vector3, spin: float, stamp: int, held: int, nested_in: ShoppingCart, taped: bool, resting: bool) -> void:
 	if own == null or not is_instance_valid(own) or not is_news(t):
 		return
 	var bodies := _own.bodies
-	if poses.size() < bodies.size():
-		return
-	_insert(_own_seen, t, poses[0][0], poses[0][1])
+	var since := t - _own_seen_last()
+	_insert(_own_seen, t, pose[0], pose[1])
+	_keep_parts(_own_rig, t, parts)
 	_own_velocity = velocity
 	_own_nested_in = nested_in
 	if taped or _own_taped:
@@ -259,15 +319,14 @@ func correct_own(t: float, poses: Array, velocity: Vector3, spin: float, stamp: 
 			own_live = false
 			for b in bodies:
 				b.freeze = true
+			_release_all()
 		_own_taped = taped
 		if taped:
-			for i in bodies.size():
-				sample(bodies[i], t, poses[i][0], poses[i][1])
+			sample(own.frame, t, pose[0], pose[1])
 			return
 		own.puppet = false
-		for b in bodies:
-			_samples.erase(b)
-			_moving.erase(b)
+		_samples.erase(own.frame)
+		_moving.erase(own.frame)
 	var then := now - ((roundi(now * 1000.0) - stamp) & 0xffff) / 1000.0 + held / 1000.0
 	if not _has_ahead or absf(then - t - _ahead) > 0.25:
 		_ahead = then - t
@@ -278,24 +337,24 @@ func correct_own(t: float, poses: Array, velocity: Vector3, spin: float, stamp: 
 	if own_live and was.is_empty():
 		return   # keys too old to compare with (a stall): wait for the next snapshot
 	if own_live:
-		var err: Vector3 = poses[0][0] - was[1]
-		var rot := _turn(was[2], poses[0][1])
+		var err: Vector3 = pose[0] - was[1]
+		var rot := _turn(was[2], pose[1])
 		net.stats.own_error = maxf(net.stats.own_error, err.length())
 		if err.length() < net.snap_distance and rot.get_angle() < PI / 3.0:
 			_own.err_pos = err
 			_own.err_rot = rot
 			_own.err_vel = velocity - was[3]
 			_own.err_spin = Vector3(0, spin - was[4].y, 0)
+		if err.length() < net.snap_distance and rot.get_angle() < PI / 3.0 and not _own.is_stuck(velocity, since):
 			if own.frame.freeze and velocity.length() > 0.3:
 				own._wake()   # something pushes it on the host
-			_keep_groceries(poses)
+			if not parts.is_empty():
+				_keep_groceries(parts)
 			_rest_too(own, _own, resting)
 			return
-	for i in bodies.size():
-		bodies[i].global_transform = Transform3D(Basis(poses[i][1]), poses[i][0])
-		bodies[i].linear_velocity = velocity
-		bodies[i].angular_velocity = Vector3.ZERO
-		bodies[i].freeze = false
+	_put(_own_rig, pose, velocity)
+	for b in bodies:
+		b.freeze = false
 	for g in own.groceries:
 		g.freeze = not g.visible   # groceries out of play (a sweep) stay frozen
 	own_live = true
@@ -313,29 +372,37 @@ func _own_seen_last() -> float:
 
 ## Our cart's own groceries roll about in its basket here by themselves; one that is somewhere quite different on the
 ## host (it fell out there, or here) is put back beside the cart where the host has it.
-func _keep_groceries(poses: Array) -> void:
-	var host := Transform3D(Basis(poses[0][1]), poses[0][0]).affine_inverse()
+func _keep_groceries(parts: Array) -> void:
 	var here := own.frame.global_transform
 	var first := _own.bodies.size() - own.groceries.size()
 	for i in own.groceries.size():
 		var g: RigidBody3D = own.groceries[i]
-		if not g.visible:
+		if not g.visible or first + i >= parts.size():
 			continue
-		var p: Array = poses[first + i]
-		var place: Vector3 = here * (host * (p[0] as Vector3))
-		if g.global_position.distance_to(place) > 0.5:
-			g.global_transform = Transform3D(here.basis * host.basis * Basis(p[1] as Quaternion), place)
+		var place: Transform3D = here * (parts[first + i] as Transform3D)
+		if g.global_position.distance_to(place.origin) > 0.5:
+			g.global_transform = place
 			g.linear_velocity = own.frame.linear_velocity
 			g.angular_velocity = Vector3.ZERO
 
 
-## The host's state of another cart at host time `t`; its bodies' poses come through sample() as well.
-func cart_state(cart: ShoppingCart, t: float, poses: Array, velocity: Vector3, spin: float, keys: int, nested_in: ShoppingCart, taped: bool, resting: bool) -> void:
+## Puts a whole cart where the host has it: its frame at `pose`, the rest around it as last seen.
+func _put(rig: Rig, pose: Array, velocity: Vector3) -> void:
+	var frame := Transform3D(Basis(pose[1] as Quaternion), pose[0])
+	var bodies := rig.cart.net_bodies()
+	for i in bodies.size():
+		bodies[i].global_transform = frame * (rig.parts[-1][1][i] as Transform3D)
+		bodies[i].linear_velocity = velocity
+		bodies[i].angular_velocity = Vector3.ZERO
+
+
+## The host's state of another cart at host time `t`.
+func cart_state(cart: ShoppingCart, t: float, pose: Array, parts: Array, velocity: Vector3, spin: float, keys: int, nested_in: ShoppingCart, taped: bool, resting: bool) -> void:
 	var rig: Rig = _rigs.get(cart)
 	if rig == null or not is_instance_valid(cart):
 		return
-	var bodies := cart.net_bodies()
-	var list: Array = _samples.get(bodies[0], [])
+	_keep_parts(rig, t, parts)
+	var list: Array = _samples.get(cart.frame, [])
 	if not list.is_empty() and t < list[-1][0]:
 		return
 	rig.velocity = velocity
@@ -343,22 +410,21 @@ func cart_state(cart: ShoppingCart, t: float, poses: Array, velocity: Vector3, s
 	rig.keys = keys
 	rig.nested_in = nested_in
 	rig.taped = taped
-	for i in mini(poses.size(), bodies.size()):
-		sample(bodies[i], t, poses[i][0], poses[i][1])
+	var since: float = t - list[-1][0] if not list.is_empty() else 0.0
+	sample(cart.frame, t, pose[0], pose[1])
 	if rig.near == null or not _has_ahead:
 		return
 	var was := rig.near.at(t + _ahead)
 	if was.is_empty():
 		return
-	_aim(rig.near, was, poses[0][0], poses[0][1], velocity, Vector3(0, spin - was[4].y, 0))
+	_aim(rig.near, was, pose[0], pose[1], velocity, Vector3(0, spin - was[4].y, 0))
 	if cart.frame.freeze and velocity.length() > 0.3:
 		cart._wake()
 	_rest_too(cart, rig.near, resting)
-	if rig.near.err_pos.length() > net.snap_distance or rig.near.err_rot.get_angle() > PI / 3.0:
-		for i in bodies.size():
-			bodies[i].global_transform = Transform3D(Basis(poses[i][1] as Quaternion), poses[i][0])
-			bodies[i].linear_velocity = velocity
-			bodies[i].angular_velocity = Vector3.ZERO
+	if rig.near.err_pos.length() > net.snap_distance or rig.near.err_rot.get_angle() > PI / 3.0 \
+			or rig.near.is_stuck(velocity, since):
+		cart._wake()
+		_put(rig, pose, velocity)
 		rig.near.forget()
 
 
@@ -447,14 +513,7 @@ func _pick_near() -> void:
 		if not is_instance_valid(body):
 			_near.erase(body)
 		elif _held_by_host.has(body) or here.distance_to(body.global_position) > net.near_distance * 1.5:
-			_near.erase(body)
-			body.freeze = true
-			_moving[body] = true
-			if not _held_by_host.has(body):
-				var far := _pose_at(_samples[body])
-				_leaving[body] = [body.global_position - far.origin,
-					_turn(far.basis.get_rotation_quaternion(), body.global_basis.get_rotation_quaternion()), LEAVE_TIME]
-			_collide_with_own(body, false)
+			_release(body, not _held_by_host.has(body))
 	for body in _samples:
 		if not is_instance_valid(body) or _near.has(body) or _rig_of.has(body) or _held_by_host.has(body):
 			continue
@@ -466,6 +525,44 @@ func _pick_near() -> void:
 			_leaving.erase(body)
 			body.freeze = false
 			_collide_with_own(body, true)
+
+
+## `body` is only shown again; `gently`: from where it is now, rather than at once where the host has it.
+func _release(body: RigidBody3D, gently: bool) -> void:
+	_near.erase(body)
+	body.freeze = true
+	_moving[body] = true
+	if gently:
+		var far := _pose_at(_samples[body])
+		_leaving[body] = [body.global_position - far.origin,
+			_turn(far.basis.get_rotation_quaternion(), body.global_basis.get_rotation_quaternion()), LEAVE_TIME]
+	_collide_with_own(body, false)
+
+
+func _release_cart(rig: Rig, gently: bool) -> void:
+	rig.near = null
+	rig.cart.make_puppet()
+	for b in rig.cart.net_bodies():
+		_collide_with_own(b, false)
+	rig.play_until = INF   # until it has settled where the host has it (_play_cart)
+	if gently:
+		var far := _pose_at(_samples[rig.cart.frame])
+		rig.leaving = [rig.cart.frame.global_position - far.origin,
+			_turn(far.basis.get_rotation_quaternion(), rig.cart.frame.global_basis.get_rotation_quaternion()), LEAVE_TIME]
+
+
+## The host moves everything itself from here on (a replay): nothing is predicted.
+func _release_all() -> void:
+	for body in _near.keys():
+		if is_instance_valid(body):
+			_release(body, false)
+	_near.clear()
+	_leaving.clear()
+	for cart in _rigs:
+		if is_instance_valid(cart):
+			if _rigs[cart].near:
+				_release_cart(_rigs[cart], false)
+			_rigs[cart].leaving.clear()
 
 
 ## The same for carts. A cart nested with one that is predicted is predicted too: a stack moves as one.
@@ -514,30 +611,20 @@ func _pick_near_carts() -> void:
 				for b in rig.near.bodies:
 					_collide_with_own(b, true)
 		elif rig.near and not wanted.has(cart):
-			rig.near = null
-			cart.make_puppet()
-			for b in cart.net_bodies():
-				_moving[b] = true
-				_collide_with_own(b, false)
-			if not rig.taped:
-				var far := _pose_at(_samples[cart.frame])
-				rig.leaving = [cart.frame.global_position - far.origin,
-					_turn(far.basis.get_rotation_quaternion(), cart.frame.global_basis.get_rotation_quaternion()), LEAVE_TIME]
+			_release_cart(rig, not rig.taped)
 
 
 ## Predicted carts nest and come apart by themselves, as on the host; if one stays different for a moment, do as the
 ## host did.
 func _match_nests(delta: float) -> void:
-	_own_unlike = _match_nest(own, _own_nested_in, _own_unlike, delta)
+	_own_unlike = _match_nest(own, _own_nested_in if is_instance_valid(_own_nested_in) else null, _own_unlike, delta)
 	for cart in _rigs:
 		var rig: Rig = _rigs[cart]
-		if rig.near:
-			rig.unlike = _match_nest(cart, rig.nested_in, rig.unlike, delta)
+		if rig.near and is_instance_valid(cart):
+			rig.unlike = _match_nest(cart, rig.nested_in if is_instance_valid(rig.nested_in) else null, rig.unlike, delta)
 
 
 func _match_nest(cart: ShoppingCart, ahead: ShoppingCart, unlike: float, delta: float) -> float:
-	if ahead and not is_instance_valid(ahead):
-		ahead = null
 	if cart.nested_in == ahead:
 		return 0.0
 	unlike += delta
@@ -599,17 +686,11 @@ func tick(delta: float) -> void:
 
 ## Moves everything that has somewhere to go to where the host had it at `_shown`.
 func _play(delta: float) -> void:
-	var shifts := {}   # Rig -> where a cart that was predicted until just now still is, next to where the host had it
 	for cart in _rigs:
-		var rig: Rig = _rigs[cart]
-		if rig.leaving.is_empty() or not is_instance_valid(cart):
-			continue
-		var far := _pose_at(_samples[cart.frame])
-		shifts[rig] = _left(rig.leaving, far, delta) * far.affine_inverse()
-		for b in cart.net_bodies():
-			_moving[b] = true
-		if rig.leaving[2] <= 0.0:
-			rig.leaving.clear()
+		if is_instance_valid(cart) and _rigs[cart].near == null and _rigs[cart].followed:
+			_play_cart(_rigs[cart], delta)
+	if _own_taped and is_instance_valid(own):
+		_play_cart(_own_rig, delta)
 	for body in _moving.keys():
 		if not is_instance_valid(body):
 			_moving.erase(body)   # its chunk was freed
@@ -617,19 +698,42 @@ func _play(delta: float) -> void:
 			_rig_of.erase(body)
 			continue
 		var rig: Rig = _rig_of.get(body)
-		if _near.has(body) or not _samples.has(body) or (rig and rig.near):
+		if _near.has(body) or not _samples.has(body) or body == _own.root or (rig and rig.followed):
 			continue
 		var list: Array = _samples[body]
 		var pose := _pose_at(list)
-		if shifts.has(rig):
-			pose = shifts[rig] * pose
-		elif _leaving.has(body):
+		if _leaving.has(body):
 			pose = _left(_leaving[body], pose, delta)
 			if _leaving[body][2] <= 0.0:
 				_leaving.erase(body)
 		elif _shown >= list[-1][0]:
 			_moving.erase(body)
 		body.global_transform = pose
+
+
+func _play_cart(rig: Rig, delta: float) -> void:
+	var frame := rig.cart.frame
+	if not _samples.has(frame) or (_shown > rig.play_until and not _moving.has(frame)):
+		return
+	var list: Array = _samples[frame]
+	var pose := _pose_at(list)
+	if rig.leaving.is_empty() and _shown >= list[-1][0]:
+		_moving.erase(frame)
+		if rig.play_until == INF:
+			rig.play_until = _shown + PART_LAG
+	if not rig.leaving.is_empty():
+		pose = _left(rig.leaving, pose, delta)
+		if rig.leaving[2] <= 0.0:
+			rig.leaving.clear()
+	var at := _shown - PART_LAG
+	while rig.parts.size() > 2 and rig.parts[1][0] <= at:
+		rig.parts.pop_front()
+	var a: Array = rig.parts[0]
+	var b: Array = rig.parts[mini(1, rig.parts.size() - 1)]
+	var w := clampf((at - a[0]) / (b[0] - a[0]), 0.0, 1.0) if b[0] > a[0] else 1.0
+	var bodies := rig.cart.net_bodies()
+	for i in bodies.size():
+		bodies[i].global_transform = pose * ((a[1][i] as Transform3D).interpolate_with(b[1][i], w) if w > 0.0 else a[1][i])
 
 
 ## `far` with what is left of `leaving`'s offset on it.

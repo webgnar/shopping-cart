@@ -18,17 +18,24 @@ export async function startDevServer() {
       env: { ...process.env, WRANGLER_SEND_METRICS: "false", NO_PROXY: "127.0.0.1,localhost" },
       stdio: ["ignore", "pipe", "pipe"],
       shell: process.platform === "win32",
+      detached: process.platform !== "win32",   // its own process group, so stopping it stops wrangler's children too
     },
   );
   server.stdout.on("data", (d) => process.env.VERBOSE && process.stdout.write(d));
   server.stderr.on("data", (d) => process.env.VERBOSE && process.stderr.write(d));
+  const stop = () => {
+    try {
+      if (process.platform === "win32") server.kill();
+      else process.kill(-server.pid);
+    } catch {}
+  };
   const url = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 120; i++) {
     try {
-      if ((await fetch(`${url}/health`)).ok) return { url, stop: () => server.kill() };
+      if ((await fetch(`${url}/health`)).ok) return { url, stop };
     } catch {}
     await sleep(500);
   }
-  server.kill();
+  stop();
   throw new Error("wrangler dev didn't start");
 }

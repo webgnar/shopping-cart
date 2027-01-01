@@ -27,7 +27,9 @@ extends RefCounted
 ##     a cart: u8 keys held, i16 left hand N, i16 right hand N, u8 flags (bit 0 fallen, bits 1-3 the player's slot: host
 ##       0, guests 1-7, picks the flag colour; bit 4 locked; bit 5 moved by a replay; bit 6 come to rest), i16 the cart it is nested in (index
 ##       of a level cart, 1000 + slot of a player's, -1 none), 3 x i16 frame velocity and i16 turn rate (1/500 m/s and
-##       rad/s), u8 bodies, the frame's pose, then a part per other body (ShoppingCart.net_bodies() order)
+##       rad/s), u8 bodies, the frame's pose, then a part per other body (ShoppingCart.net_bodies() order; groceries out
+##       of play are left off the end). 1 body: just the frame; the parts come in only some snapshots, the fewer the
+##       further the cart is from that guest's (NetSession.part_intervals)
 ##   LEFT      host -> guests reliable    u32 player id
 ##   RACE      host -> guests reliable    u8 level serial, u8 phase (Race.Phase: 0 idle, 1 waiting for guests,
 ##                                          2 counting down, 3 racing, 4 over), f32 clock (counting down: s to GO;
@@ -54,11 +56,12 @@ extends RefCounted
 ##                                          str text (that player's pop-up)
 ## A snapshot too big for one packet is sent as several, each a complete SNAPSHOT for the same tick.
 
-const VERSION := 10
+const VERSION := 11
 ## Bump VERSION whenever a message changes, so old and new builds refuse each other cleanly.
 
 enum Msg { HELLO = 1, WELCOME, REJECT, LEVEL, INPUT, RESET, SNAPSHOT, LEFT, RACE, SWEEP, BALL, COLLECT }
 
+const POSE_BYTES := 18
 const HELD := 0x8000   ## a level body's index with this bit: frozen on the host
 
 
@@ -132,13 +135,14 @@ static func put_part(b: StreamPeerBuffer, inverse: Transform3D, t: Transform3D) 
 	put_rotation(b, local.basis.get_rotation_quaternion())
 
 
-## Returns [position, rotation] in the world (`frame`: the cart's frame).
-static func get_part(b: StreamPeerBuffer, frame: Transform3D) -> Array:
+## Returns where the part is next to the frame (`inverse`: the frame's inverse transform).
+static func get_part(b: StreamPeerBuffer, inverse: Transform3D) -> Transform3D:
 	var x := b.get_16()
 	if x == -32768:
-		return get_pose(b)
+		var pose := get_pose(b)
+		return inverse * Transform3D(Basis(pose[1] as Quaternion), pose[0])
 	var p := Vector3(x, b.get_16(), b.get_16()) / 1000.0
-	return [frame * p, (frame.basis.get_rotation_quaternion() * get_rotation(b)).normalized()]
+	return Transform3D(Basis(get_rotation(b)), p)
 
 
 static func put_string(b: StreamPeerBuffer, s: String) -> void:

@@ -35,7 +35,7 @@ Gameplay:
 
 | Design doc piece | Here |
 | --- | --- |
-| Worker: register host, join code, browse, rate limits | Same. Allowed level names are the console's fast-travel keys (`sandbox`, `market`, `plot`, `garage`). |
+| Worker: register host, join code, browse, rate limits | Same. Allowed level names are every level a game can be hosted on (`LEVELS` in `src/index.js`). |
 | `Room` DO: host auth, password proof, ICE signaling | Same, but it forwards SDP offers/answers and ICE candidates (WebRTC signaling) instead of raw ICE credentials. No per-peer encryption key: DTLS in WebRTC does that. |
 | `Directory` DO, `SetupBudget` DO | Same: name, level, players/limit, password flag, protocol version. |
 | Cloudflare Realtime TURN, temporary credentials | Same; the Worker hands them out as `iceServers` for `RTCPeerConnection` / `WebRTCPeerConnection`. |
@@ -57,20 +57,20 @@ if at all.
 ## What is synced
 
 The wire format is in `shopping-cart/scripts/net/net_protocol.gd` (little-endian, so JavaScript's `DataView` reads
-it). Version 1:
+it). Each guest gets its own snapshots. Version 11:
 
 | Data | Direction | How often | Size |
 | --- | --- | --- | --- |
-| Keys held (6 bits) + the level the guest has loaded + a clock stamp | guest -> host | on change and 30 times a second, unreliable | 5 bytes |
-| Each player cart: hand power L/R, a flags byte (fallen, and the player's slot, which colours the cart's pennant flag), frame velocity and turn rate (for the HUD and rolling sound), and the pose of all 16 bodies (frame, gate, child seat, seat flap, seat plastic, 2 forks, 4 wheels, 5 groceries) | host -> guests | 30 Hz, unreliable | about 450 bytes |
-| Level loose bodies (boxes, product cases, oil drums, spare and bot carts): every body that is awake, plus 24 resting ones in turn so a lost packet can't leave one stale | host -> guests | 30 Hz, unreliable | 30 bytes each |
+| Keys held (6 bits) + the level the guest has loaded + a clock stamp | guest -> host | on change and 60 times a second, unreliable | 5 bytes |
+| Each cart a player, bot or the level has: keys held, hand power, flags (fallen, resting, held still, the flag's colour), which cart it is nested in, velocity and turn rate, and its frame's pose | host -> guests | 30 Hz while it moves, unreliable | about 50 bytes |
+| ... and where its other 15 bodies (gate, seat, forks, wheels, groceries) are next to its frame | host -> guests | 5 to 15 times a second: most often for the guest's own cart, least for far ones | 12 bytes each |
+| Level loose bodies (ball, boxes, product cases): every one that moves, plus `refresh_per_snapshot` resting ones in turn so a lost packet can't leave one stale | host -> guests | 30 Hz, unreliable | about 20 bytes each |
 | Joins, level changes, leaving, reset requests | both | when they happen, reliable | small |
 | A race (`scripts/race/race.gd`, protocol version 3): phase, clock, each racer's id, name and finish time | host -> guests | on every change and twice a second, reliable | ~20 bytes a racer |
 
-A pose is position + quaternion as float32 (28 bytes). Snapshots are split into packets of at most 1,100 bytes,
-each complete on its own. Rough load per guest: the supermarket with two players and its bot carts is about 60 bodies
-a snapshot, so ~2 KB x 30 Hz = 60 KB/s (0.5 Mbit/s). Fine on any connection and cheap on TURN; quantising poses
-(16-bit positions near the cart, smallest-three quaternions) would cut it to about a third if relay costs matter.
+A pose is a float32 position and a smallest-three rotation (18 bytes). Snapshots are split into packets of at most
+1,100 bytes, each complete on its own. Measured on 2027-01-01: 0.16 to 0.2 Mbit/s down for one guest, and 2.2 to
+3.9 Mbit/s up for a host with 7 guests (the supermarket is the most).
 
 In the endless sandbox, terrain chunks load around every player's cart on every machine (the layout is a hash of
 the square, so it's the same everywhere). The loose bodies in a chunk are sent by square and index in the
@@ -80,16 +80,32 @@ Loose bodies are matched by order: every machine lists the level's `RigidBody3D`
 cart) sorted by node path. The host sends the count in WELCOME/LEVEL and a guest warns if its build differs. For
 the browser, `export_mobile_levels_cli.gd` will write the same ordered list into each level's JSON.
 
-**Guests show the past, except their own cart.** A guest moves every other body between the two snapshots around
-(newest - 80 ms), so motion is smooth through jitter and a lost packet. Its own cart is predicted (added 2026-11-22,
-after the first playtest felt laggy on the joiner's side): it drives at once with real physics on the guest, from
-the same keys it sends. Each INPUT carries a stamp of the guest's clock; the host echoes the newest stamp with its
-pose of that guest's cart and how many ms it simulated since. The guest compares that pose with its own cart's pose
-at stamp + those ms (it keeps 2 s of history), and eases the difference out over 0.2 s, moving every body of the rig
-and the history alike; more than 2.5 m off (a reset, a race grid) it jumps there. Locally its cart passes through
-the frozen copies of loose bodies and other carts (the host's cart does the pushing, and the correction follows).
-The host's `locked` flag (race and sweep countdowns) holds it as on the host. With 150 ms of added lag the test
-cart answers as fast as offline and the largest correction on a straight push is about 6 cm.
+**What a guest sees** (`scripts/net/net_guest_view.gd`).
+- *Far things are shown a little in the past*, moving between the snapshots on either side of that moment. How far
+  back adapts to the connection (`interp_delay` to `max_interp_delay`).
+- *Its own cart is predicted.* It drives at once with real physics from the same keys it sends. Each INPUT carries a
+  stamp of the guest's clock; the host echoes the newest one with that cart's pose and how long it has simulated
+  since. The guest compares that with its own cart at the same moment and eases the difference out.
+- *So is what is near it*: loose bodies within `near_distance` and carts within `near_cart_distance` (and every cart
+  nested with them) are unfrozen and really simulated, with the keys the host says they hold, and eased onto the
+  host's the same way. So a guest really pushes the ball and nests carts. Groceries in its basket are corrected
+  in the basket's frame.
+- *Something that can't be eased into place is put there*: more than `snap_distance` off, or still off after 0.6 s while
+  it stands still on the host (two carts that bumped a little differently and caught on each other).
+- *During a replay* the host moves everything, so the guest predicts nothing.
+- *If the host's computer can't keep up*, the guest slows down with it (`Engine.time_scale`).
+- Traffic runs by the host's clock on every machine (`world_clock`).
+
+The host ignores a guest's keys `keys_expire` after it last heard from it, and until it has loaded the level.
+
+**Losing the service.** Players already connected don't need it. A host that loses it (or hears nothing for two
+pings) tries again with growing waits for about a minute and a half, and the service keeps its code for 90 s. A guest
+that loses the host tries the same code again once.
+
+**Measuring it.** `godot --headless -s res://tests/net_bench.gd -- --link=40,15,0.02` plays a host and a guest through
+`tests/net_link.py`, which adds delay (ms one way), jitter and loss, and prints for each situation how far off things
+are and how often they stutter (its header explains the numbers). `tests/online_drop_test.gd`
+(`npm run test:drop` in `services/rendezvous`) checks lost signals, crashes and leaving.
 
 **Races.** The host runs a race (the console's `race`; the garage has one) and guests only show it. The host lines
 every player up on the race's grid (each guest gets a fresh cart in its slot), waits until every guest has loaded
@@ -160,7 +176,7 @@ mid-round get a cart and play on.
 - Join by code from the browser menu; itch.io serves over HTTPS, which WebRTC needs.
 
 **Phase 4: feel and polish.**
-- Prediction for the guest's own cart: done (see "Guests show the past, except their own cart").
+- Prediction for the guest's own cart and what is near it: done (see "What a guest sees").
 - Player names and a colour per cart (handle or paint), player spawn markers in the levels that still lack them
   (the supermarket has `PlayerSpawns/Spawn1..7`; elsewhere guests line up beside `CartSpawn`), bots filling empty slots, pose quantisation, host migration is out of scope (the game ends with the host).
 

@@ -16,6 +16,8 @@ signal signal_message(msg: Dictionary)   ## every message from the service (host
 
 const CONTROL := 0
 const STATE := 1
+const PING_INTERVAL := 15.0       ## s: no answer from the service by the next ping counts as having lost it
+const CONNECT_TIMEOUT := 10.0     ## s: the service hasn't answered at all by then
 const MAX_RETRIES := 8            ## about a minute and a half, waiting longer each time
 const MAX_WAITING := 48 * 1024    ## bytes: with this much still unsent to a player, newer snapshots wait for the next turn
 
@@ -25,6 +27,7 @@ var error_text := ""           ## why the link failed or closed, for the player
 var join_code := ""
 var _ws := WebSocketPeer.new()
 var _ws_open := false
+var _ws_since := 0             ## ms: when it started connecting
 var _headers := PackedStringArray()
 var _id := 0
 var _ice_servers: Array = []
@@ -64,6 +67,8 @@ func _connect_ws() -> void:
 	_ws = WebSocketPeer.new()
 	_ws.handshake_headers = _headers
 	_ws.inbound_buffer_size = 1 << 18
+	_ws.heartbeat_interval = PING_INTERVAL
+	_ws_since = Time.get_ticks_msec()
 	var err := _ws.connect_to_url(url)
 	if err != OK:
 		_fail("Couldn't reach the multiplayer service (error %d)." % err)
@@ -82,6 +87,9 @@ func _poll() -> void:
 		return
 	_ws.poll()
 	match _ws.get_ready_state():
+		WebSocketPeer.STATE_CONNECTING:
+			if Time.get_ticks_msec() - _ws_since > CONNECT_TIMEOUT * 1000.0:
+				_ws = WebSocketPeer.new()   # a closed one, so the next poll tries again or gives up
 		WebSocketPeer.STATE_OPEN:
 			_ws_open = true
 			while _ws.get_available_packet_count() > 0:
