@@ -259,6 +259,13 @@ func _join_late_guests() -> void:
 		_line_up(s, marks[shoppers.size() - 1])
 
 
+## Host: a player who lost the link is back with a new id (NetSession): they play on.
+func player_back(old: int, id: int) -> void:
+	for p in shoppers:
+		if p.id == old:
+			p.id = id
+
+
 func _go() -> void:
 	phase = Phase.SWEEPING
 	clock = round_time

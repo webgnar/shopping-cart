@@ -124,6 +124,13 @@ func my_team() -> Team:
 	return Team.GREEN
 
 
+## Host: a player who lost the link is back with a new id (NetSession): they play on.
+func player_back(old: int, id: int) -> void:
+	for p in players:
+		if p.id == old:
+			p.id = id
+
+
 ## Host: the players' teams, keeping everyone's team and adding guests who joined since (Red, Green, Red...), and
 ## dropping those who left.
 func _pick_teams() -> void:

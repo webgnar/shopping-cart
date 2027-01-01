@@ -5,7 +5,9 @@ extends RefCounted
 ## position in the frame's space (3 x i16, mm) and rotation (3 x u16): 12 bytes, or if it is over 32 m away
 ## i16 -32768 and then its pose: 20 bytes.
 ##
-##   HELLO     guest -> host  reliable    u16 version
+##   HELLO     guest -> host  reliable    u16 version, u64 key (random, the same each time this copy of the game joins,
+##                                        so a player who lost the link gets their place back)
+##   BYE       guest -> host  reliable    (nothing: leaving on purpose)
 ##   WELCOME   host -> guest  reliable    u16 version, u32 your id, u8 level serial, u16 level bodies, str level path,
 ##                                        str level options (JSON, LotGenerator's; empty: none)
 ##   REJECT    host -> guest  reliable    str reason
@@ -57,10 +59,10 @@ extends RefCounted
 ##                                          str text (that player's pop-up)
 ## A snapshot too big for one packet is sent as several, each a complete SNAPSHOT for the same tick.
 
-const VERSION := 11
+const VERSION := 12
 ## Bump VERSION whenever a message changes, so old and new builds refuse each other cleanly.
 
-enum Msg { HELLO = 1, WELCOME, REJECT, LEVEL, INPUT, RESET, SNAPSHOT, LEFT, RACE, SWEEP, BALL, COLLECT }
+enum Msg { HELLO = 1, WELCOME, REJECT, LEVEL, INPUT, RESET, SNAPSHOT, LEFT, RACE, SWEEP, BALL, COLLECT, BYE }
 
 const POSE_BYTES := 18
 const HELD := 0x8000   ## a level body's index with this bit: frozen on the host

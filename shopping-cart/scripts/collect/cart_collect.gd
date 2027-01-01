@@ -181,6 +181,9 @@ func _physics_process(delta: float) -> void:
 		# Only showing the host's round: run the clock between its updates.
 		if phase == Phase.COUNTDOWN or phase == Phase.COLLECTING:
 			clock = maxf(clock - delta, 0.0)
+		for c in _net().carts.values():
+			if is_instance_valid(c):
+				c.show_groceries(false)   # the host has taken the players' out of play
 		return
 	if phase != Phase.DONE:
 		_join_late_guests()
@@ -219,7 +222,7 @@ func _join_late_guests() -> void:
 		return
 	var marks := slots()
 	for id in net.guest_ids():
-		if shoppers.any(func(s): return s.id == id) or _take_back(id) or shoppers.size() >= marks.size():
+		if shoppers.any(func(s): return s.id == id) or shoppers.size() >= marks.size():
 			continue
 		var s := _shopper(id, net.guest_name(id))
 		shoppers.append(s)
@@ -227,20 +230,14 @@ func _join_late_guests() -> void:
 			_line_up(s, marks[shoppers.size() - 1])
 
 
-## A player who lost the connection and came back (in the same place: Player 3 is Player 3 again) keeps their score.
-func _take_back(id: int) -> bool:
-	var here := _net().guest_ids()
-	for i in shoppers.size():
-		var s: Dictionary = shoppers[i]
-		if s.id != 1 and s.name == _net().guest_name(id) and not s.id in here:
-			for c in _rolling:
-				if _rolling[c].id == s.id:
-					_rolling[c].id = id
+## Host: a player who lost the link is back with a new id (NetSession): they play on.
+func player_back(old: int, id: int) -> void:
+	for s in shoppers:
+		if s.id == old:
 			s.id = id
-			if phase != Phase.COLLECTING:
-				_line_up(s, slots()[i])
-			return true
-	return false
+	for c in _rolling:
+		if _rolling[c].id == old:
+			_rolling[c].id = id
 
 
 func _go() -> void:

@@ -407,7 +407,7 @@ func renew(cart: ShoppingCart, bit: bool) -> void:
 	if cart == own:
 		own_live = false
 	else:
-		rig.afresh = true
+		rig.afresh = rig.near != null
 
 
 func is_cart_news(cart: ShoppingCart, t: float) -> bool:
@@ -419,6 +419,10 @@ func is_cart_news(cart: ShoppingCart, t: float) -> bool:
 func _put(rig: Rig, pose: Array, velocity: Vector3) -> void:
 	var frame := Transform3D(Basis(pose[1] as Quaternion), pose[0])
 	var bodies := rig.cart.net_bodies()
+	if pose[0].distance_to(bodies[0].global_position) > 0.3:
+		for c in [rig.cart, rig.cart.nested_behind]:   # or it drags the carts it is nested with along
+			if c and is_instance_valid(c) and c.nest:
+				c.nest.come_apart()
 	for i in bodies.size():
 		bodies[i].global_transform = frame * (rig.parts[-1][1][i] as Transform3D)
 		bodies[i].linear_velocity = velocity
@@ -487,14 +491,9 @@ func _correct_near(p: Predicted, list: Array, t: float) -> void:
 	if was.is_empty():
 		return
 	var s: Array = list[-1]
-	var velocity := Vector3.ZERO
-	var spin := Vector3.ZERO
-	if list.size() > 1 and s[0] - list[-2][0] < 0.15 and t - s[0] < 0.1:
-		var dt: float = s[0] - list[-2][0]
-		velocity = ((s[1] as Vector3) - (list[-2][1] as Vector3)) / dt
-		var q := _turn(list[-2][2], s[2])
-		if q.get_angle() > 1e-4:
-			spin = q.get_axis() * q.get_angle() / dt
+	var v := _velocity(list, t)
+	var velocity: Vector3 = v[0]
+	var spin: Vector3 = v[1]
 	if _correct_cargo(p, was, s, t):
 		return
 	_aim(p, was, s[1], s[2], velocity, spin - (was[4] as Vector3))
@@ -504,6 +503,17 @@ func _correct_near(p: Predicted, list: Array, t: float) -> void:
 		p.root.angular_velocity = spin
 		p.root.sleeping = velocity == Vector3.ZERO and spin == Vector3.ZERO
 		p.forget()
+
+
+## [velocity, spin] the host had a loose body at around `t`, from its last two samples.
+static func _velocity(list: Array, t: float) -> Array:
+	var s: Array = list[-1]
+	if list.size() < 2 or s[0] - list[-2][0] > 0.15 or t - s[0] > 0.1:
+		return [Vector3.ZERO, Vector3.ZERO]
+	var dt: float = s[0] - list[-2][0]
+	var q := _turn(list[-2][2], s[2])
+	return [((s[1] as Vector3) - (list[-2][1] as Vector3)) / dt,
+		q.get_axis() * q.get_angle() / dt if q.get_angle() > 1e-4 else Vector3.ZERO]
 
 
 ## The host stops sending what lies still: near bodies it says nothing new of are where it last said.
@@ -573,6 +583,9 @@ func _pick_near() -> void:
 			_near[body] = p
 			_leaving.erase(body)
 			body.freeze = false
+			var v := _velocity(_samples[body], _newest)   # not what moving it about frozen has left in it
+			body.linear_velocity = v[0]
+			body.angular_velocity = v[1]
 			_collide_with_own(body, true)
 
 

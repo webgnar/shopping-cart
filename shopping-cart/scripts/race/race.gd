@@ -198,6 +198,13 @@ func _join_late_guests() -> void:
 		_line_up(r, marks[racers.size() - 1])
 
 
+## Host: a player who lost the link is back with a new id (NetSession): they play on.
+func player_back(old: int, id: int) -> void:
+	for p in racers:
+		if p.id == old:
+			p.id = id
+
+
 func _go() -> void:
 	phase = Phase.RACING
 	clock = 0.0

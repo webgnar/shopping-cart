@@ -46,6 +46,7 @@ const RESET_TICKS := 60   ## a guest gets a new cart at most this often
 ## within part_distance m of it, and for the rest.
 @export var part_intervals := Vector3i(3, 2, 6)
 @export var part_distance := 8.0
+@export var place_kept := 10.0           ## s a player who lost the link has to come back to the cart they left
 @export var keys_expire := 0.5            ## s without word from a guest until its hands come off the bar
 @export var spawn_spacing := 1.2          ## m between guest carts, in a row to the right of CartSpawn
 @export var max_packet := 1100            ## bytes: snapshots are split to stay under one network packet
@@ -104,6 +105,9 @@ var _streamers: Array = []   ## the level's ChunkStreamers (the endless sandbox 
 # guest
 var view := NetGuestView.new(self)   ## how the host's world is shown here
 var _keys_sent := -1
+var _key := randi() << 31 | randi()   ## guest: tells the host it's us again when we join again
+var _known := {}              ## host: key -> {"id", "slot"} of everyone who has been in this game
+var _away := {}               ## host: id -> {"slot", "until"}: lost the link; the cart waits for them until that tick
 var _attempt := 0             ## counts hosting, joining and leaving, so a late answer from the service can tell it is too late
 var _rejoining := false       ## guest: joining again after losing the host
 var _no_level: Node = null    ## host: a scene that can't be shared, once the guests have been told
@@ -342,6 +346,8 @@ func leave(why := "Left the multiplayer game.") -> void:
 	view.clear()
 	_by_slot.clear()
 	_renewed.clear()
+	_known.clear()
+	_away.clear()
 	_gone.clear()
 	_welcomed = false
 	_outbox.clear()
@@ -358,6 +364,10 @@ func leave(why := "Left the multiplayer game.") -> void:
 func _close_peer() -> void:
 	if peer.peer_disconnected.is_connected(_on_peer_disconnected):
 		peer.peer_disconnected.disconnect(_on_peer_disconnected)
+	if role == Role.GUEST and _welcomed and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		_put(1, NetProtocol.writer(NetProtocol.Msg.BYE).data_array, true)
+		if peer is ENetMultiplayerPeer:
+			(peer as ENetMultiplayerPeer).host.flush()
 	peer.close()
 
 
@@ -425,6 +435,7 @@ func level_ready(new_level: Node) -> void:
 	_chunk_cursor = 0
 	if role == Role.HOST:
 		level_serial = (level_serial + 1) % 256
+		_away.clear()
 		for id in _guests:
 			_spawn_guest_cart(id)
 		var b := NetProtocol.writer(NetProtocol.Msg.LEVEL)
@@ -635,6 +646,7 @@ func _on_peer_connected(id: int) -> void:
 	if role == Role.GUEST and id == 1:
 		var b := NetProtocol.writer(NetProtocol.Msg.HELLO)
 		b.put_u16(NetProtocol.VERSION)
+		b.put_u64(_key)
 		_send(1, b.data_array, true)
 
 
@@ -646,16 +658,62 @@ func _on_peer_disconnected(id: int) -> void:
 			else:
 				leave.call_deferred("[color=#ffc66d]The host has gone.[/color]")
 		return
-	if _guests.erase(id):
-		if carts.has(id) and is_instance_valid(carts[id]):
-			carts[id].queue_free()
-		carts.erase(id)
-		var b := NetProtocol.writer(NetProtocol.Msg.LEFT)
-		b.put_u32(id)
-		for g in _guests:
-			_send(g, b.data_array, true)
+	if _guests.has(id):
+		var g: Dictionary = _guests[id]
+		_guests.erase(id)
+		if not g.get("bye", false) and carts.has(id) and is_instance_valid(carts[id]):
+			_away[id] = {"slot": g.slot, "until": _tick + roundi(place_kept * Engine.physics_ticks_per_second)}
+			for a in ShoppingCart.ACTIONS:
+				carts[id].controls[a] = false
+		else:
+			_remove_player(id)
 		_log("Player %d left." % id)
 		_update_status()
+
+
+## Host: player `id`'s cart goes, here and on every guest's screen.
+func _remove_player(id: int) -> void:
+	_away.erase(id)
+	if carts.has(id) and is_instance_valid(carts[id]):
+		carts[id].queue_free()
+	carts.erase(id)
+	var b := NetProtocol.writer(NetProtocol.Msg.LEFT)
+	b.put_u32(id)
+	send_to_guests(b.data_array)
+
+
+## Host: the slot of the player with id `id`, here or away (0: the host).
+func _slot_of(id: int) -> int:
+	return _guests[id].slot if _guests.has(id) else _away.get(id, {}).get("slot", 0)
+
+
+## Host: a slot for a player who comes in: the one they had (`was`), else one nobody has or is coming back to.
+func _free_slot(was: Dictionary) -> int:
+	var used := _guests.values().map(func(g): return g.slot)
+	if was and not was.slot in used:
+		return was.slot
+	var kept := _away.values().map(func(a): return a.slot)
+	for slot in range(1, max_guests + 1):
+		if not slot in used and not slot in kept:
+			return slot
+	var longest: int = _away.keys()[0]
+	var freed: int = _away[longest].slot
+	_remove_player(longest)
+	return freed
+
+
+## Host: guest `id` used to be player `old`: they get their cart back if it is still here, and the running game goes
+## on with them (player_back). Returns whether there was a cart.
+func _bring_back(id: int, old: int) -> bool:
+	var kept: bool = _away.has(old) and carts.has(old) and is_instance_valid(carts[old])
+	if kept:
+		carts[id] = carts[old]
+		carts.erase(old)
+	_remove_player(old)
+	for group in ["race", "sweep", "cart_ball", "cart_collect"]:
+		for mode in get_tree().get_nodes_in_group(group):
+			mode.player_back(old, id)
+	return kept
 
 
 ## Guest: the link to the host broke; join again with the same code.
@@ -684,16 +742,22 @@ func _host_receive(from: int, packet: PackedByteArray) -> void:
 				_send(from, r.data_array, true)
 				peer.disconnect_peer(from)
 				return
+			var key := b.get_u64()
+			for id in _guests.keys():
+				if id != from and _guests[id].key == key:   # back before we noticed they had gone
+					_on_peer_disconnected(id)
+					peer.disconnect_peer(id)
 			if not _guests.has(from) and _guests.size() >= max_guests:
 				var r := NetProtocol.writer(NetProtocol.Msg.REJECT)
 				NetProtocol.put_string(r, "That game is full.")
 				_send(from, r.data_array, true)
 				return
-			var used := _guests.values().map(func(g): return g.slot)
-			var slot := 1
-			while slot in used:
-				slot += 1
-			_guests[from] = {"keys": 0, "slot": slot, "serial": -1, "stamp": 0, "stamp_at": 0}
+			if _guests.has(from):
+				return
+			var was: Dictionary = _known.get(key, {})
+			var slot := _free_slot(was)
+			_known[key] = {"id": from, "slot": slot}
+			_guests[from] = {"key": key, "keys": 0, "slot": slot, "serial": -1, "stamp": 0, "stamp_at": 0}
 			# ENet slows unreliable traffic to a peer that stalls (a guest loading a level) and is slow to speed back
 			# up; snapshots replace each other, so keep sending them at full rate.
 			if peer is ENetMultiplayerPeer:
@@ -706,7 +770,8 @@ func _host_receive(from: int, packet: PackedByteArray) -> void:
 			NetProtocol.put_string(w, level.scene_file_path if level else "")
 			NetProtocol.put_string(w, _level_options())
 			_send(from, w.data_array, true)
-			if level:
+			var has_cart := _bring_back(from, was.id) if was else false
+			if level and not has_cart:
 				_spawn_guest_cart(from)
 			_log("Player %d joined." % from)
 			_update_status()
@@ -723,6 +788,9 @@ func _host_receive(from: int, packet: PackedByteArray) -> void:
 				g.stamp = stamp
 				g.stamp_at = _tick
 				stats.inputs_received += 1
+		NetProtocol.Msg.BYE:
+			if _guests.has(from):
+				_guests[from].bye = true
 		NetProtocol.Msg.RESET:
 			if _guests.has(from) and level and carts.has(from) and is_instance_valid(carts[from]) \
 					and _tick - _guests[from].get("reset_at", -1000) > RESET_TICKS:
@@ -753,6 +821,9 @@ func _host_tick(delta: float) -> void:
 		_say_no_level()
 		return
 	_show_flag(level.get("cart"), 0)   # the host's own flag flies from the start, before anyone joins
+	for id in _away.keys():
+		if _tick > _away[id].until:
+			_remove_player(id)
 	# Guests hold their carts' bars through `controls`, as a bot does.
 	for id in _guests:
 		var cart: ShoppingCart = carts.get(id)
@@ -791,7 +862,7 @@ func _build_snapshot() -> Array:
 			continue
 		var b := StreamPeerBuffer.new()
 		b.put_u32(id)
-		var slot: int = 0 if id == 1 else _guests.get(id, {}).get("slot", 0)
+		var slot: int = _slot_of(id)
 		_show_flag(cart, slot)
 		# For a guest's own cart: its newest keys' stamp, and how long ago they came (prediction, NetGuestView.correct_own).
 		var g: Dictionary = _guests.get(id, {})
@@ -956,7 +1027,7 @@ func _cart_number(cart: ShoppingCart) -> int:
 		return 1000
 	for id in carts:
 		if carts[id] == cart:
-			return 1000 + _guests[id].slot if _guests.has(id) else -1
+			return 1000 + _slot_of(id)
 	return level_carts.find(cart)
 
 
