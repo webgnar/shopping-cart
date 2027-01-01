@@ -85,8 +85,14 @@ func _run() -> void:
 	# Standing still: nothing creeps, nothing jitters, the noses stay fully in.
 	var start: Vector3 = by_spawn[0].cart_origin()
 	await _wait(3.0)
+	# How long a stack takes to fall asleep varies from about 1 to 7 s with the smallest nudge, so give it up to 10.
+	var still := false
+	for i in 14:
+		still = by_spawn.all(func(c): return c.frame.freeze) and corral.all(func(c): return c.frame.freeze)
+		if still:
+			break
+		await _wait(0.5)
 	var creep: float = (by_spawn[0].cart_origin() - start).length()
-	var still := by_spawn.all(func(c): return c.frame.freeze) and corral.all(func(c): return c.frame.freeze)
 	_check("stacks stand still", creep < 0.01 and still and _max_speed(by_spawn + corral) < 0.05,
 		"crept %.3f m, all frozen %s, gaps %s %s" % [creep, still, _gaps(by_spawn), _gaps(corral)])
 	var gates_up := true

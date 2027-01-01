@@ -830,7 +830,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_font_sizes/font_size = 9
-text = "P RESET · L NEXT LANE · M MULTIPLAYER · F FORCES · G GRAPHS · C CURVES · F11 FULL SCREEN
+text = "P RESET · M MULTIPLAYER · F FORCES · G GRAPHS · F11 FULL SCREEN
 CLICK TO LOOK · ESC TO RELEASE · SCROLL TO ZOOM"
 horizontal_alignment = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
