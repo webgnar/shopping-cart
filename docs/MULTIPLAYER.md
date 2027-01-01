@@ -179,7 +179,7 @@ mid-round get a cart and play on.
 **Phase 4: feel and polish.**
 - Prediction for the guest's own cart and what is near it: done (see "What a guest sees").
 - Player names and a colour per cart (handle or paint), player spawn markers in the levels that still lack them
-  (the supermarket has `PlayerSpawns/Spawn1..7`; elsewhere guests line up beside `CartSpawn`), bots filling empty slots, pose quantisation, host migration is out of scope (the game ends with the host).
+  (the supermarket, the parking lot, the coast, the hill and the downhill highway have `PlayerSpawns/Spawn1..7`; elsewhere guests line up beside `CartSpawn`), bots filling empty slots, pose quantisation, host migration is out of scope (the game ends with the host).
 
 ## Decisions (zack, 2026-11-21)
 

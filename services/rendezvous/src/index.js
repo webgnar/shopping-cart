@@ -23,7 +23,7 @@ import { DurableObject } from "cloudflare:workers";
 
 // The console's fast-travel keys (shopping-cart/scenes/ui/console.tscn).
 const LEVELS = ["sandbox", "market", "plot", "garage", "hill", "coast", "downhill", "asphalt", "ball", "collect", "chain",
-  "lotgen", "lotlab"];
+  "lotgen"];
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 8;
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // no I, L, O, 0, 1

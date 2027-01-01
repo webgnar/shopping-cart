@@ -104,6 +104,9 @@ var _streamers: Array = []   ## the level's ChunkStreamers (the endless sandbox 
 # guest
 var view := NetGuestView.new(self)   ## how the host's world is shown here
 var _keys_sent := -1
+var _attempt := 0             ## counts hosting, joining and leaving, so a late answer from the service can tell it is too late
+var _rejoining := false       ## guest: joining again after losing the host
+var _no_level: Node = null    ## host: a scene that can't be shared, once the guests have been told
 var _renewed := {}            ## host: cart number -> [instance id, bit] (_is_renewed)
 var _input_clock := 0.0
 var _welcomed := false
@@ -146,6 +149,8 @@ func _ready() -> void:
 ## LAN: host on a UDP port; others join by this computer's address.
 func host(port: int = 0) -> bool:
 	leave()
+	if not _can_host_here():
+		return false
 	port = port if port > 0 else default_port
 	var enet := ENetMultiplayerPeer.new()
 	var err := enet.create_server(port, max_guests, 2)
@@ -161,6 +166,9 @@ func host(port: int = 0) -> bool:
 ## Returns the code, or "" if the service said no or couldn't be reached.
 func host_online() -> String:
 	leave()
+	if not _can_host_here():
+		return ""
+	var attempt := _attempt
 	_log("Asking %s for a join code..." % rendezvous_url)
 	var body := {"name": game_name, "level": _level_key(), "max_players": max_guests + 1, "public": listed,
 		"protocol": NetProtocol.VERSION}
@@ -168,6 +176,8 @@ func host_online() -> String:
 	if res[0] == 400 and body.level != "sandbox":
 		body.level = "sandbox"   # a service from before this level existed: listed as the sandbox
 		res = await _request("/host", HTTPClient.METHOD_POST, JSON.stringify(body))
+	if attempt != _attempt:
+		return ""   # the player has hosted again, joined or left since: that counts
 	if res[0] != 200 or not res[1] is Dictionary or not res[1].has("code"):
 		var why: String = res[1].get("error", "") if res[1] is Dictionary else ""
 		_log("[color=#ff8a7a]Couldn't host online: %s[/color]" % (why if why else "no answer from %s" % rendezvous_url))
@@ -180,6 +190,15 @@ func host_online() -> String:
 	_log("Hosting online. Join code: [b]%s[/b]%s" % [pretty_code(code), "" if listed else " (unlisted)"])
 	hosted_online.emit(code)
 	return code
+
+
+## Players share a level with carts in it; some scenes (the lot lab) have none.
+func _can_host_here() -> bool:
+	var scene := get_tree().current_scene
+	if scene and not scene.has_method("spawn_cart"):
+		_log("[color=#ff8a7a]There's nothing to play together here. Go to a level first, then host.[/color]")
+		return false
+	return true
 
 
 func _start_host(transport: MultiplayerPeer, address: String) -> void:
@@ -302,8 +321,11 @@ func _level_key() -> String:
 	return "sandbox"
 
 
-## Ends the session. A guest goes back to playing the level on its own.
-func leave() -> void:
+## Ends the session. A guest goes back to playing the level on its own. `why`: what to tell the player, if it isn't
+## their own doing.
+func leave(why := "Left the multiplayer game.") -> void:
+	_attempt += 1
+	_rejoining = false
 	if role == Role.OFFLINE:
 		return
 	var was_guest := role == Role.GUEST
@@ -326,7 +348,7 @@ func leave() -> void:
 	join_code = ""
 	if level and is_instance_valid(level):
 		_show_flag(level.get("cart"), -1)
-	_log("Left the multiplayer game.")
+	_log(why)
 	_update_status()
 	if was_guest and get_tree().current_scene:
 		get_tree().reload_current_scene()
@@ -513,6 +535,14 @@ func _spawn_guest_cart(id: int, at := Vector3.INF, yaw := 0.0) -> void:
 	carts[id] = cart
 
 
+## Host: whether `cart` has ground to stand on not far below it.
+func _has_ground(cart: ShoppingCart) -> bool:
+	var at := cart.cart_origin()
+	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 1, 0), at + Vector3(0, -4, 0), 1, cart._own_rids)
+	var hit := cart.get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and hit.normal.y > 0.8
+
+
 ## Host: puts guest `id`'s cart (a fresh one) at `at`, facing `yaw` (a race's starting grid).
 func place_guest_cart(id: int, at: Vector3, yaw: float) -> void:
 	if role == Role.HOST and _guests.has(id) and level:
@@ -524,6 +554,22 @@ func guest_ids() -> Array:
 	var ids := _guests.keys()
 	ids.sort_custom(func(a, b): return _guests[a].slot < _guests[b].slot)
 	return ids
+
+
+## Host: when it has gone somewhere without carts (the lot lab), tells the guests, who wait for the next level.
+func _say_no_level() -> void:
+	var scene := get_tree().current_scene
+	if scene == null or scene == _no_level or scene.has_method("spawn_cart"):
+		return
+	_no_level = scene
+	level_serial = (level_serial + 1) % 256
+	var b := NetProtocol.writer(NetProtocol.Msg.LEVEL)
+	b.put_u8(level_serial)
+	b.put_u16(0)
+	NetProtocol.put_string(b, "")
+	NetProtocol.put_string(b, "")
+	send_to_guests(b.data_array)
+	_log("The others can't follow you here. They'll join you at the next level.")
 
 
 ## A guest's name as players see it: Player 2, Player 3... (the host is Player 1).
@@ -596,11 +642,9 @@ func _on_peer_disconnected(id: int) -> void:
 	if role == Role.GUEST:
 		if id == 1:
 			if peer is WebRtcLink and _welcomed:
-				_log("[color=#ffc66d]Lost the host. Trying to get back in...[/color]")
 				_rejoin.call_deferred(join_code)   # if the host has really gone, the service says so at once
 			else:
-				_log("[color=#ffc66d]The host has gone.[/color]")
-				leave.call_deferred()
+				leave.call_deferred("[color=#ffc66d]The host has gone.[/color]")
 		return
 	if _guests.erase(id):
 		if carts.has(id) and is_instance_valid(carts[id]):
@@ -616,8 +660,9 @@ func _on_peer_disconnected(id: int) -> void:
 
 ## Guest: the link to the host broke; join again with the same code.
 func _rejoin(code: String) -> void:
-	leave()
+	leave("[color=#ffc66d]Lost the host. Trying to get back in...[/color]")
 	join_online(code)
+	_rejoining = true
 
 
 ## Closing the game tells the others at once instead of leaving them to find out.
@@ -684,6 +729,9 @@ func _host_receive(from: int, packet: PackedByteArray) -> void:
 				_guests[from].reset_at = _tick
 				var old: ShoppingCart = carts[from]
 				var p := old.cart_origin()
+				if not _has_ground(old):
+					_spawn_guest_cart(from)   # falling, or down a cliff: back to the start
+					return
 				var ghosts := old.ghosts.keys()   # tucked into another cart: the new one isn't pushed out of it either
 				_spawn_guest_cart(from, Vector3(p.x, p.y + 0.05, p.z), old.heading())
 				for other in ghosts:
@@ -695,14 +743,14 @@ func _host_tick(delta: float) -> void:
 	_tick += 1
 	if peer is WebRtcLink:
 		if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
-			_log("[color=#ff8a7a]Stopped hosting: %s[/color]" % peer.error_text)
-			leave()
+			leave("[color=#ff8a7a]Stopped hosting: %s[/color]" % peer.error_text)
 			return
 		_heartbeat_clock += delta
 		if _heartbeat_clock >= heartbeat_interval:
 			_heartbeat_clock = 0.0
 			peer.heartbeat()
 	if level == null or not is_instance_valid(level):
+		_say_no_level()
 		return
 	_show_flag(level.get("cart"), 0)   # the host's own flag flies from the start, before anyone joins
 	# Guests hold their carts' bars through `controls`, as a bot does.
@@ -945,13 +993,13 @@ func _guest_receive(packet: PackedByteArray) -> void:
 			var version := b.get_u16()
 			my_id = b.get_u32()
 			_welcomed = true
+			_rejoining = false
 			_log("Joined %s as player %d." % [host_address, my_id])
 			_load_level(b.get_u8(), b.get_u16(), NetProtocol.get_string(b), NetProtocol.get_string(b))
 			if version != NetProtocol.VERSION:
 				_log("[color=#ffc66d]Host version %d, ours %d.[/color]" % [version, NetProtocol.VERSION])
 		NetProtocol.Msg.REJECT:
-			_log("[color=#ff8a7a]The host turned us away: %s[/color]" % NetProtocol.get_string(b))
-			leave.call_deferred()
+			leave.call_deferred("[color=#ff8a7a]The host turned us away: %s[/color]" % NetProtocol.get_string(b))
 		NetProtocol.Msg.LEVEL:
 			_load_level(b.get_u8(), b.get_u16(), NetProtocol.get_string(b), NetProtocol.get_string(b))
 		NetProtocol.Msg.LEFT:
@@ -992,7 +1040,10 @@ func _load_level(serial: int, bodies: int, path: String, options: String) -> voi
 	level = null
 	carts.clear()
 	view.clear()
-	if path == "" or not ResourceLoader.exists(path):
+	if path == "":
+		_log("[color=#ffc66d]The host is somewhere you can't play together. Waiting for them to go to a level...[/color]")
+		return
+	if not ResourceLoader.exists(path):
 		_log("[color=#ff8a7a]The host's level %s isn't in this build.[/color]" % path)
 		return
 	var made_with = JSON.parse_string(options) if options else {}
@@ -1100,13 +1151,12 @@ func _guest_tick(delta: float) -> void:
 	if not _welcomed:
 		if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
 			var why: String = peer.error_text if peer is WebRtcLink else ""
-			_log("[color=#ff8a7a]Couldn't join %s%s[/color]" % [host_address, ": " + why if why else "."])
-			leave()
+			leave("[color=#ffc66d]The host has gone.[/color]" if _rejoining
+				else "[color=#ff8a7a]Couldn't join %s%s[/color]" % [host_address, ": " + why if why else "."])
 			return
 		_connecting_for += delta
 		if _connecting_for > connect_timeout:
-			_log("[color=#ff8a7a]No answer from %s.[/color]" % host_address)
-			leave()
+			leave("[color=#ff8a7a]No answer from %s.[/color]" % host_address)
 		return
 	# Our keys, to the host: whenever they change, and input_rate times a second anyway (packets can be lost).
 	var keys := 0
