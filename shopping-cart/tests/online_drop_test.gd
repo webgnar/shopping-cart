@@ -3,7 +3,7 @@ extends SceneTree
 ## rendezvous service; services/rendezvous/test/godot_online_test.mjs starts one and runs this (`npm run test:drop` there):
 ##   godot --headless -s res://tests/online_drop_test.gd -- --rendezvous=http://127.0.0.1:8787
 ## Checks: the host and the guest each lose the service for a moment and nobody is thrown out; the host gets its
-## code back and another player joins with it; a guest whose game crashes is dropped; the host leaves and the guest
+## code back and another player joins with it; a guest whose game crashes is dropped; one who leaves stays out; the host leaves and the guest
 ## finds out at once. Real time, about a minute.
 
 var net: NetSession
@@ -40,7 +40,8 @@ func _until(cond: Callable, seconds: float) -> float:
 	return (Time.get_ticks_msec() - t0) / 1000.0
 
 
-## Guest: joins, keeps <file> up to date, and drops its service connection when <file>.drop appears.
+## Guest: joins, keeps <file> up to date, and drops its service connection when <file>.drop appears,
+## leaves when <file>.leave does and joins again when <file>.join does.
 func _guest() -> void:
 	var args := OS.get_cmdline_user_args()
 	var file := args[1]
@@ -55,6 +56,12 @@ func _guest() -> void:
 		if FileAccess.file_exists(file + ".drop"):
 			DirAccess.remove_absolute(file + ".drop")
 			net.peer._ws.close(4001, "lost")
+		if FileAccess.file_exists(file + ".leave"):
+			DirAccess.remove_absolute(file + ".leave")
+			net.leave()
+		if FileAccess.file_exists(file + ".join"):
+			DirAccess.remove_absolute(file + ".join")
+			net.join_online(args[0])
 		if net.role == NetSession.Role.GUEST and net._welcomed and not was:
 			joins += 1
 		was = net.role == NetSession.Role.GUEST and net._welcomed
@@ -111,6 +118,14 @@ func _run() -> void:
 	took = await _until(func(): return net._guests.size() == 1, 45.0)
 	_check("a crashed guest is dropped", took >= 0.0, "after %.1f s" % took)
 	_check("the other one isn't", net._guests.has(id))
+
+	FileAccess.open(a + ".leave", FileAccess.WRITE).close()
+	took = await _until(func(): return net._guests.is_empty(), 5.0)
+	await _wait(4.0)
+	_check("a guest who leaves stays out", took >= 0.0 and net._guests.is_empty() and not _seen(a).get("in", true), str(_seen(a)))
+	FileAccess.open(a + ".join", FileAccess.WRITE).close()
+	took = await _until(func(): return net._guests.size() == 1 and _seen(a).get("in", false), 15.0)
+	_check("and can come back", took >= 0.0, "after %.1f s" % took)
 
 	net.leave()
 	took = await _until(func(): return not _seen(a).get("in", true), 30.0)

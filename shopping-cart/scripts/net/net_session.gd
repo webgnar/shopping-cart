@@ -32,6 +32,7 @@ signal games_listed(games: Array)        ## answer to list_games(): [{code, name
 signal message(text: String)             ## something to tell the player (also in the console), BBCode
 
 const CART_SCENE := preload("res://scenes/cart/cart.tscn")
+const RESET_TICKS := 60   ## a guest gets a new cart at most this often
 
 @export var default_port := 24601
 @export var max_guests := 7
@@ -103,6 +104,7 @@ var _streamers: Array = []   ## the level's ChunkStreamers (the endless sandbox 
 # guest
 var view := NetGuestView.new(self)   ## how the host's world is shown here
 var _keys_sent := -1
+var _renewed := {}            ## host: cart number -> [instance id, bit] (_is_renewed)
 var _input_clock := 0.0
 var _welcomed := false
 var _gone := {}              ## ids of players who left: a late snapshot doesn't bring them back
@@ -305,7 +307,7 @@ func leave() -> void:
 	if role == Role.OFFLINE:
 		return
 	var was_guest := role == Role.GUEST
-	peer.close()
+	_close_peer()
 	peer = null
 	role = Role.OFFLINE
 	my_id = 0
@@ -317,6 +319,7 @@ func leave() -> void:
 	_guests.clear()
 	view.clear()
 	_by_slot.clear()
+	_renewed.clear()
 	_gone.clear()
 	_welcomed = false
 	_outbox.clear()
@@ -327,6 +330,13 @@ func leave() -> void:
 	_update_status()
 	if was_guest and get_tree().current_scene:
 		get_tree().reload_current_scene()
+
+
+## Closes our side on purpose: nothing it says from here on is the host or a guest having gone.
+func _close_peer() -> void:
+	if peer.peer_disconnected.is_connected(_on_peer_disconnected):
+		peer.peer_disconnected.disconnect(_on_peer_disconnected)
+	peer.close()
 
 
 ## Every player's cart flies its flag (scenes/cart/flag.tscn) in its player slot's colour; slot -1 hides it.
@@ -613,7 +623,7 @@ func _rejoin(code: String) -> void:
 ## Closing the game tells the others at once instead of leaving them to find out.
 func _exit_tree() -> void:
 	if peer:
-		peer.close()
+		_close_peer()
 
 
 # ---------------------------------------------------------------- host
@@ -669,10 +679,16 @@ func _host_receive(from: int, packet: PackedByteArray) -> void:
 				g.stamp_at = _tick
 				stats.inputs_received += 1
 		NetProtocol.Msg.RESET:
-			if _guests.has(from) and level and carts.has(from) and is_instance_valid(carts[from]):
+			if _guests.has(from) and level and carts.has(from) and is_instance_valid(carts[from]) \
+					and _tick - _guests[from].get("reset_at", -1000) > RESET_TICKS:
+				_guests[from].reset_at = _tick
 				var old: ShoppingCart = carts[from]
 				var p := old.cart_origin()
+				var ghosts := old.ghosts.keys()   # tucked into another cart: the new one isn't pushed out of it either
 				_spawn_guest_cart(from, Vector3(p.x, p.y + 0.05, p.z), old.heading())
+				for other in ghosts:
+					if is_instance_valid(other):
+						carts[from].ghost(other)
 
 
 func _host_tick(delta: float) -> void:
@@ -857,7 +873,7 @@ func _put_cart(b: StreamPeerBuffer, cart: ShoppingCart, slot: int) -> void:
 	b.put_u8(keys)
 	b.put_16(clampi(roundi(cart.hand_power.L), -32768, 32767))
 	b.put_16(clampi(roundi(cart.hand_power.R), -32768, 32767))
-	b.put_u8((1 if cart.fallen else 0) | (slot & 7) << 1 | (16 if cart.locked else 0) | (32 if cart.puppet else 0) | (64 if cart.frame.freeze else 0))
+	b.put_u8((1 if cart.fallen else 0) | (slot & 7) << 1 | (16 if cart.locked else 0) | (32 if cart.puppet else 0) | (64 if cart.frame.freeze else 0) | (128 if _is_renewed(cart) else 0))
 	b.put_16(_cart_number(cart.nested_in))
 	var v := cart.frame_velocity()
 	for x in [v.x, v.y, v.z, cart.frame_spin()]:
@@ -870,6 +886,18 @@ func _put_cart(b: StreamPeerBuffer, cart: ShoppingCart, slot: int) -> void:
 	var inverse := bodies[0].global_transform.affine_inverse()
 	for i in range(1, bodies.size()):
 		NetProtocol.put_part(b, inverse, bodies[i].global_transform)
+
+
+## A bit that flips each time a player gets a new cart (a reset, a starting grid), so guests start theirs afresh too.
+func _is_renewed(cart: ShoppingCart) -> bool:
+	if level_carts.has(cart):
+		return false
+	var number := _cart_number(cart)
+	var last: Array = _renewed.get(number, [cart.get_instance_id(), false])
+	if last[0] != cart.get_instance_id():
+		last = [cart.get_instance_id(), not last[1]]
+	_renewed[number] = last
+	return last[1]
 
 
 ## Every cart has a number in snapshots: its place in level_carts, or 1000 + its player's slot. -1: none.
@@ -993,6 +1021,7 @@ func _read_snapshot(b: StreamPeerBuffer) -> void:
 		if cart != view.own:
 			_show_cart(cart, t, c_state)
 		elif view.is_news(t):
+			view.renew(cart, c_state.flags & 128 != 0)
 			cart.locked = c_state.flags & 16 != 0
 			view.correct_own(t, c_state.pose, c_state.parts, c_state.velocity, c_state.spin, stamp, held, _cart_numbered(c_state.nested_in),
 				c_state.flags & 32 != 0, c_state.flags & 64 != 0)
@@ -1046,6 +1075,8 @@ func _show_cart(cart: ShoppingCart, t: float, c: Dictionary) -> void:
 		cart.fallen = c.flags & 1 != 0
 	cart.puppet_velocity = c.velocity
 	cart.puppet_spin = c.spin
+	if view.is_cart_news(cart, t):
+		view.renew(cart, c.flags & 128 != 0)
 	view.cart_state(cart, t, c.pose, c.parts, c.velocity, c.spin, c.keys, _cart_numbered(c.nested_in), c.flags & 32 != 0, c.flags & 64 != 0)
 
 

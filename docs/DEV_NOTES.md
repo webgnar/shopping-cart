@@ -13,8 +13,8 @@ Measured with `tests/net_bench.gd` at 40 ms one way, 15 ms jitter and 2 % loss, 
 | --- | --- | --- |
 | Other carts stuttering while driving | 99.6 % of the time | 0.2 to 1.5 % |
 | The ball it pushes, off the host's (95th percentile) | 1.26 m | 0.02 to 0.08 m |
-| Its own cart pushing a stack | 1.25 m | 0.03 to 0.04 m |
-| A can in its basket | 1.33 m | 0.02 to 0.22 m |
+| Its own cart pushing a stack | 1.25 m | 0.03 to 0.06 m |
+| A can in its basket | 1.33 m | 0.01 to 0.27 m |
 | Download, driving / pushing a stack | 544 / 1767 kbit/s | 166 / 182 kbit/s |
 
 - The stutter: only two samples were kept while showing 80 ms behind, so motion came in 30 Hz steps.

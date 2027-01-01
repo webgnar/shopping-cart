@@ -21,17 +21,21 @@ class Predicted:
 	var err_vel := Vector3.ZERO
 	var err_spin := Vector3.ZERO
 	var stuck := 0.0                  ## s the host has had it standing still while we can't get it there
+	var checked := 0.0                ## host s is_stuck last looked
 
-	## Whether it has to be put where the host has it, `dt` s after the last look: easing doesn't get it there, because
+	## Whether it has to be put where the host had it at `t`, more than `slack` m off: easing doesn't get it there, because
 	## it is caught on something here that it isn't caught on there (two carts that bumped a little differently).
-	func is_stuck(host_velocity: Vector3, dt: float) -> bool:
-		var off := err_pos.length() > 0.02 or err_rot.get_angle() > 0.05
-		stuck = stuck + clampf(dt, 0.0, 0.1) if off and host_velocity.length() < 0.1 else 0.0
+	func is_stuck(host_velocity: Vector3, t: float, slack := 0.02) -> bool:
+		var off := err_pos.length() > slack or err_rot.get_angle() > slack * 2.5
+		var dt := clampf(t - checked, 0.0, 0.1)
+		checked = t
+		stuck = stuck + dt if off and host_velocity.length() < 0.1 else 0.0
 		return stuck > STUCK_TIME
 
 	func at(t: float) -> Array:
-		if past.is_empty() or t < past[0][0] - 0.02 or t > past[-1][0] + 0.02:
+		if past.is_empty() or t < past[0][0] - 0.02:
 			return []
+		t = minf(t, past[-1][0])   # on a fast link the host's moment can come out a little after our newest
 		var i := clampi(past.bsearch_custom([t], func(a, b): return a[0] < b[0]), 1, past.size() - 1) if past.size() > 1 else 0
 		if i == 0:
 			return past[0]
@@ -96,6 +100,8 @@ class Rig:
 	var followed := false             ## the host sends it as a cart (one in a streamed chunk comes as loose bodies)
 	var parts: Array = []             ## [[host s, its bodies next to its frame: Array[Transform3D]], ...] oldest first
 	var play_until := -1.0            ## host s: shown moving until then
+	var renewed := false              ## the host's bit (NetSession._is_renewed)
+	var afresh := false               ## put it where the host has it with its next state
 	var near: Predicted = null
 	var leaving: Array = []           ## as in _leaving
 	var unlike := 0.0                 ## s its nest here has differed from the host's
@@ -226,7 +232,9 @@ func snapshot(t: float) -> bool:
 		_offset = o
 		_gap = 0.0
 	else:
-		_gap = maxf(_gap, now + _offset - _newest)   # how old the newest had become
+		var age := now + _offset - _newest   # how old the newest had become
+		if age < 0.5:   # longer is an outage, not how the connection usually is
+			_gap = maxf(_gap, minf(age, net.max_interp_delay))
 		_offset = lerpf(_offset, o, 0.05 if Engine.time_scale == 1.0 else 0.15)
 	_newest = t
 	_keep_pace(t)
@@ -308,7 +316,6 @@ func correct_own(t: float, pose: Array, parts: Array, velocity: Vector3, spin: f
 	if own == null or not is_instance_valid(own) or not is_news(t):
 		return
 	var bodies := _own.bodies
-	var since := t - _own_seen_last()
 	_insert(_own_seen, t, pose[0], pose[1])
 	_keep_parts(_own_rig, t, parts)
 	_own_velocity = velocity
@@ -345,7 +352,7 @@ func correct_own(t: float, pose: Array, parts: Array, velocity: Vector3, spin: f
 			_own.err_rot = rot
 			_own.err_vel = velocity - was[3]
 			_own.err_spin = Vector3(0, spin - was[4].y, 0)
-		if err.length() < net.snap_distance and rot.get_angle() < PI / 3.0 and not _own.is_stuck(velocity, since):
+		if err.length() < net.snap_distance and rot.get_angle() < PI / 3.0 and not _own.is_stuck(velocity, t):
 			if own.frame.freeze and velocity.length() > 0.3:
 				own._wake()   # something pushes it on the host
 			if not parts.is_empty():
@@ -359,6 +366,8 @@ func correct_own(t: float, pose: Array, parts: Array, velocity: Vector3, spin: f
 		g.freeze = not g.visible   # groceries out of play (a sweep) stay frozen
 	own_live = true
 	_own.forget()
+	if resting and not own.keys_held():
+		own._stop()
 
 
 ## Whether our cart's pose at host time `t` is newer than what we have.
@@ -386,6 +395,26 @@ func _keep_groceries(parts: Array) -> void:
 			g.angular_velocity = Vector3.ZERO
 
 
+## `bit` flips when the host gives a player a new cart: ours starts afresh.
+func renew(cart: ShoppingCart, bit: bool) -> void:
+	var rig: Rig = _own_rig if cart == own else _rigs.get(cart)
+	if rig == null or rig.renewed == bit:
+		return
+	rig.renewed = bit
+	for c in [cart, cart.nested_behind]:
+		if c and is_instance_valid(c) and c.nest:
+			c.nest.come_apart()
+	if cart == own:
+		own_live = false
+	else:
+		rig.afresh = true
+
+
+func is_cart_news(cart: ShoppingCart, t: float) -> bool:
+	var list: Array = _samples.get(cart.frame, [])
+	return list.is_empty() or t > list[-1][0]
+
+
 ## Puts a whole cart where the host has it: its frame at `pose`, the rest around it as last seen.
 func _put(rig: Rig, pose: Array, velocity: Vector3) -> void:
 	var frame := Transform3D(Basis(pose[1] as Quaternion), pose[0])
@@ -410,7 +439,6 @@ func cart_state(cart: ShoppingCart, t: float, pose: Array, parts: Array, velocit
 	rig.keys = keys
 	rig.nested_in = nested_in
 	rig.taped = taped
-	var since: float = t - list[-1][0] if not list.is_empty() else 0.0
 	sample(cart.frame, t, pose[0], pose[1])
 	if rig.near == null or not _has_ahead:
 		return
@@ -422,10 +450,13 @@ func cart_state(cart: ShoppingCart, t: float, pose: Array, parts: Array, velocit
 		cart._wake()
 	_rest_too(cart, rig.near, resting)
 	if rig.near.err_pos.length() > net.snap_distance or rig.near.err_rot.get_angle() > PI / 3.0 \
-			or rig.near.is_stuck(velocity, since):
+			or rig.near.is_stuck(velocity, t) or rig.afresh:
+		rig.afresh = false
 		cart._wake()
 		_put(rig, pose, velocity)
 		rig.near.forget()
+		if resting and not cart.keys_held():
+			cart._stop()
 
 
 ## A cart that has come to rest on the host and is nearly still here, in the same place, comes to rest here too.
@@ -458,7 +489,7 @@ func _correct_near(p: Predicted, list: Array, t: float) -> void:
 	var s: Array = list[-1]
 	var velocity := Vector3.ZERO
 	var spin := Vector3.ZERO
-	if list.size() > 1 and s[0] - list[-2][0] < 0.15:
+	if list.size() > 1 and s[0] - list[-2][0] < 0.15 and t - s[0] < 0.1:
 		var dt: float = s[0] - list[-2][0]
 		velocity = ((s[1] as Vector3) - (list[-2][1] as Vector3)) / dt
 		var q := _turn(list[-2][2], s[2])
@@ -467,42 +498,60 @@ func _correct_near(p: Predicted, list: Array, t: float) -> void:
 	if _correct_cargo(p, was, s, t):
 		return
 	_aim(p, was, s[1], s[2], velocity, spin - (was[4] as Vector3))
-	if p.err_pos.length() > net.snap_distance:
+	if p.err_pos.length() > net.snap_distance or p.is_stuck(velocity, t, 0.04):
 		p.root.global_transform = Transform3D(Basis(s[2] as Quaternion), s[1])
 		p.root.linear_velocity = velocity
 		p.root.angular_velocity = spin
+		p.root.sleeping = velocity == Vector3.ZERO and spin == Vector3.ZERO
 		p.forget()
 
 
-## Something in our basket (on the host) is kept where it is in the basket, rather than where it is in the world, so
-## our cart's own error doesn't push it through the wires. Returns whether `p` is such a thing.
+## The host stops sending what lies still: near bodies it says nothing new of are where it last said.
+func _correct_resting() -> void:
+	for body in _near:
+		if is_instance_valid(body) and _samples.has(body) and _newest - _samples[body][-1][0] > 0.15:
+			_correct_near(_near[body], _samples[body], _newest)
+
+
+## Something in the basket of our cart or one predicted with it (on the host) is kept where it is in the basket, rather
+## than where it is in the world, so the cart's own error doesn't push it through the wires. Returns whether `p` is such
+## a thing.
 func _correct_cargo(p: Predicted, was: Array, s: Array, t: float) -> bool:
-	var i := _own_seen.size() - 1
-	while i >= 0 and _own_seen[i][0] > t:
+	if _correct_cargo_in(_own, _own_seen, p, was, s, t):
+		return true
+	for cart in _rigs:
+		var rig: Rig = _rigs[cart]
+		if rig.near and is_instance_valid(cart) and _correct_cargo_in(rig.near, _samples.get(cart.frame, []), p, was, s, t):
+			return true
+	return false
+
+
+func _correct_cargo_in(carrier: Predicted, seen: Array, p: Predicted, was: Array, s: Array, t: float) -> bool:
+	var i := seen.size() - 1
+	while i >= 0 and seen[i][0] > t:
 		i -= 1
-	if i < 0 or _own_seen[i][0] != t:
+	if i < 0 or seen[i][0] != t:
 		return false
-	var cart := Transform3D(Basis(_own_seen[i][2] as Quaternion), _own_seen[i][1])
+	var cart := Transform3D(Basis(seen[i][2] as Quaternion), seen[i][1])
 	var place: Vector3 = cart.affine_inverse() * (s[1] as Vector3)
 	if place.x < 0.05 or place.x > 1.0 or absf(place.z) > 0.33 or place.y < 0.4 or place.y > 1.2:   # ShoppingCart.in_basket
 		return false
-	var ours := _own.at(t + _ahead)
+	var ours := carrier.at(t + _ahead)
 	if ours.is_empty():
 		return true
 	var then := Transform3D(Basis(ours[2] as Quaternion), ours[1])
 	var turn := cart.basis.inverse() * Basis(s[2] as Quaternion)
-	var here := own.frame.global_transform.orthonormalized()
+	var here := carrier.root.global_transform.orthonormalized()
 	var off := place - then.affine_inverse() * (was[1] as Vector3)
-	if off.length() > 0.2:
-		p.root.global_transform = here * Transform3D(turn, place)   # dropped in, or it got out here
-		p.root.linear_velocity = own.frame.linear_velocity
-		p.root.angular_velocity = own.frame.angular_velocity
-		p.forget()
-		return true
 	p.err_pos = here.basis * off
 	p.err_rot = _turn(was[2], (then.basis * turn).get_rotation_quaternion())
 	p.err_vel = Vector3.ZERO
 	p.err_spin = Vector3.ZERO
+	if off.length() > 0.2 or p.is_stuck(Vector3.ZERO, t, 0.06):
+		p.root.global_transform = here * Transform3D(turn, place)   # dropped in, or it got out or caught here
+		p.root.linear_velocity = carrier.root.linear_velocity
+		p.root.angular_velocity = carrier.root.angular_velocity
+		p.forget()
 	return true
 
 
@@ -658,6 +707,7 @@ func tick(delta: float) -> void:
 			_near_clock = 0.05
 			_pick_near()
 			_pick_near_carts()
+			_correct_resting()
 		_match_nests(delta)
 		for body in _near:
 			if is_instance_valid(body):

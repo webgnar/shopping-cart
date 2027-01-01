@@ -88,11 +88,12 @@ the browser, `export_mobile_levels_cli.gd` will write the same ordered list into
   since. The guest compares that with its own cart at the same moment and eases the difference out.
 - *So is what is near it*: loose bodies within `near_distance` and carts within `near_cart_distance` (and every cart
   nested with them) are unfrozen and really simulated, with the keys the host says they hold, and eased onto the
-  host's the same way. So a guest really pushes the ball and nests carts. Groceries in its basket are corrected
-  in the basket's frame.
+  host's the same way. So a guest really pushes the ball and nests carts. Things in a basket are corrected in the
+  basket's frame.
 - *Something that can't be eased into place is put there*: more than `snap_distance` off, or still off after 0.6 s while
   it stands still on the host (two carts that bumped a little differently and caught on each other).
-- *During a replay* the host moves everything, so the guest predicts nothing.
+- *During a replay* the host moves everything, so the guest predicts nothing. *After a reset* (P, a starting grid) the host
+  has made that player a new cart, and the guest puts its copy where the new one is.
 - *If the host's computer can't keep up*, the guest slows down with it (`Engine.time_scale`).
 - Traffic runs by the host's clock on every machine (`world_clock`).
 

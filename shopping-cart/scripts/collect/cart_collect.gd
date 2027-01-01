@@ -219,12 +219,28 @@ func _join_late_guests() -> void:
 		return
 	var marks := slots()
 	for id in net.guest_ids():
-		if shoppers.any(func(s): return s.id == id) or shoppers.size() >= marks.size():
+		if shoppers.any(func(s): return s.id == id) or _take_back(id) or shoppers.size() >= marks.size():
 			continue
 		var s := _shopper(id, net.guest_name(id))
 		shoppers.append(s)
 		if phase != Phase.COLLECTING:
 			_line_up(s, marks[shoppers.size() - 1])
+
+
+## A player who lost the connection and came back (in the same place: Player 3 is Player 3 again) keeps their score.
+func _take_back(id: int) -> bool:
+	var here := _net().guest_ids()
+	for i in shoppers.size():
+		var s: Dictionary = shoppers[i]
+		if s.id != 1 and s.name == _net().guest_name(id) and not s.id in here:
+			for c in _rolling:
+				if _rolling[c].id == s.id:
+					_rolling[c].id = id
+			s.id = id
+			if phase != Phase.COLLECTING:
+				_line_up(s, slots()[i])
+			return true
+	return false
 
 
 func _go() -> void:

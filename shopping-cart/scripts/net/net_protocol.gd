@@ -25,7 +25,8 @@ extends RefCounted
 ##                                        u16 chunk bodies, per body: i16 square x, i16 square z, u16 index,
 ##                                          pose (index into that chunk's RigidBody3Ds sorted by path; top bit as above)
 ##     a cart: u8 keys held, i16 left hand N, i16 right hand N, u8 flags (bit 0 fallen, bits 1-3 the player's slot: host
-##       0, guests 1-7, picks the flag colour; bit 4 locked; bit 5 moved by a replay; bit 6 come to rest), i16 the cart it is nested in (index
+##       0, guests 1-7, picks the flag colour; bit 4 locked; bit 5 moved by a replay; bit 6 come to rest; bit 7 flips
+##       when its player gets a new cart), i16 the cart it is nested in (index
 ##       of a level cart, 1000 + slot of a player's, -1 none), 3 x i16 frame velocity and i16 turn rate (1/500 m/s and
 ##       rad/s), u8 bodies, the frame's pose, then a part per other body (ShoppingCart.net_bodies() order; groceries out
 ##       of play are left off the end). 1 body: just the frame; the parts come in only some snapshots, the fewer the
@@ -86,6 +87,8 @@ static func put_pose(b: StreamPeerBuffer, t: Transform3D) -> void:
 ## Returns [position: Vector3, rotation: Quaternion].
 static func get_pose(b: StreamPeerBuffer) -> Array:
 	var p := Vector3(b.get_float(), b.get_float(), b.get_float())
+	if not p.is_finite():
+		p = Vector3.ZERO   # not from our game: don't let it into the physics
 	return [p, get_rotation(b)]
 
 
