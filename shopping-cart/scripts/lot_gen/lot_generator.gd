@@ -73,6 +73,8 @@ const TWO_WAY_AISLE_FT := 24.0
 
 ## Set by the console's `lotgen` before the level loads; used once, then cleared.
 static var next_options := {}
+## What the last one that loaded was made with (multiplayer sends it to the guests).
+static var last_options := {}
 
 var stall_count := 0                        ## stalls laid out last time (corral stalls included)
 var _bake_owner: Node                       ## set while baking: pieces get this owner, so they save with the scene
@@ -81,6 +83,7 @@ var _wheel_z := PackedFloat32Array()        ## lot z of every aisle's wheel path
 
 
 func _ready() -> void:
+	last_options = next_options
 	if not next_options.is_empty() and not Engine.is_editor_hint():
 		for k: String in next_options:
 			set(k, next_options[k])

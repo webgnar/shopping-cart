@@ -11,10 +11,10 @@ extends Node
 ## `controls`, exactly like a bot cart, from the keys the guest holds (INPUT packets). Every tick it sends
 ## snapshots of every moving body: all player carts (whole rigs and groceries) and the level's loose bodies (boxes,
 ## spare and bot carts). Resting bodies are resent a few at a time, so a lost packet can't leave one stale for long.
-## Guest: loads the host's level, freezes every body in it and shows the host's world: each body is moved between
-## the two snapshots around (newest - interp_delay). Bot carts' bots don't run on a guest. Its own keys go to the
-## host, and its own cart is predicted: it drives here at once with real physics (passing through the frozen bodies,
-## which the host's cart pushes), and each snapshot nudges it toward where the host has it (see _correct_own).
+## Guest: loads the host's level, freezes every body in it and shows the host's world from the snapshots
+## (net_guest_view.gd). Bot carts' bots don't run on a guest. Its own keys go to the host, and its own cart is
+## predicted: it drives here at once with real physics, with the loose bodies near it, and is eased onto where the
+## host has it.
 ##
 ## Start it from the Multiplayer menu (M), the console (`online`, `host`, `join <code or address>`, `games`,
 ## `leave`, `net`) or the command line:
@@ -36,14 +36,19 @@ const CART_SCENE := preload("res://scenes/cart/cart.tscn")
 @export var default_port := 24601
 @export var max_guests := 7
 @export var snapshot_rate := 30.0         ## snapshots a second the host sends
-@export var input_rate := 30.0            ## a guest resends its keys this often even when nothing changes
-@export var interp_delay := 0.08          ## s a guest shows the world behind the newest snapshot
+@export var input_rate := 60.0            ## a guest resends its keys this often even when nothing changes
+@export var interp_delay := 0.05          ## s a guest shows the world behind the host, at least (a good connection)
+@export var max_interp_delay := 0.25      ## ... and at most (a bad one)
 @export var refresh_per_snapshot := 24    ## resting bodies resent with each snapshot
+@export var carts_refreshed := 2          ## ... and resting spare or bot carts
 @export var spawn_spacing := 1.2          ## m between guest carts, in a row to the right of CartSpawn
 @export var max_packet := 1100            ## bytes: snapshots are split to stay under one network packet
 @export var connect_timeout := 20.0       ## s a guest waits to reach the host (WebRTC needs a few round trips)
 @export_group("Guest's own cart")
 @export var correction_time := 0.2        ## s over which a guest eases its own cart onto the host's (prediction error)
+@export var velocity_correction_time := 0.1   ## s: the same for its speed
+@export var near_distance := 2.5          ## m: loose bodies this near its own cart are predicted with it
+@export var near_cart_distance := 3.5     ## m: and carts
 @export var snap_distance := 2.5          ## m: an error bigger than this (a reset, a race grid) moves the cart at once
 @export var history_length := 2.0         ## s of its own cart's poses a guest keeps, to compare with late snapshots
 @export_group("Testing")
@@ -66,6 +71,7 @@ var host_address := ""
 var level: Node = null
 var level_serial := 0
 var level_bodies: Array[RigidBody3D] = []   ## the level's loose bodies, in the same order on every machine
+var level_carts: Array[ShoppingCart] = []   ## its spare and bot carts, likewise
 ## Player id -> ShoppingCart. Host: guests' carts. Guest: every player's cart as shown here, its own included.
 var carts := {}
 ## What has gone through, for the status line and tests.
@@ -85,22 +91,17 @@ var _tick := 0
 var _snap_clock := 0.0
 var _refresh_cursor := 0
 var _chunk_cursor := 0
+var _cart_cursor := 0
+var _sent := {}              ## body -> [position, rotation, snapshots it has been sent in since it last moved]
 var _streamers: Array = []   ## the level's ChunkStreamers (the endless sandbox has one)
 # guest
-var _samples := {}           ## RigidBody3D -> [t0, pos0, rot0, t1, pos1, rot1]
-var _newest := -1.0          ## host time (s) of the newest snapshot
-var _render_time := 0.0      ## host time (s) the guest is showing
+var view := NetGuestView.new(self)   ## how the host's world is shown here
 var _keys_sent := -1
 var _input_clock := 0.0
 var _welcomed := false
+var _by_slot := {}           ## player slot -> its cart as shown here
 var _connecting_for := 0.0
 var _expected_bodies := -1
-var _own: ShoppingCart = null  ## our own cart, predicted here (the level's `cart`)
-var _own_live := false         ## it has been put where the host has it and drives (until then: frozen, locked)
-var _own_tick := -1            ## host tick of the snapshot that last corrected it
-var _history: Array = []       ## [local ms, frame position, frame rotation] each tick, oldest first
-var _err_pos := Vector3.ZERO   ## what is left to ease out of our cart's error
-var _err_rot := Quaternion.IDENTITY
 var _outbox: Array = []        ## test_latency: [due ms, to, data, reliable]
 
 
@@ -170,11 +171,12 @@ func host_online() -> String:
 
 
 func _start_host(transport: MultiplayerPeer, address: String) -> void:
+	get_tree().paused = false   # others are playing: nothing stops the game from here on
 	peer = transport
 	peer.peer_connected.connect(_on_peer_connected)
 	peer.peer_disconnected.connect(_on_peer_disconnected)
 	if peer is WebRtcLink:
-		peer.signal_message.connect(func(_msg): _update_status())
+		peer.signal_message.connect(_on_service_message)
 	role = Role.HOST
 	my_id = 1
 	host_address = address
@@ -182,6 +184,15 @@ func _start_host(transport: MultiplayerPeer, address: String) -> void:
 	var scene := get_tree().current_scene
 	if scene and scene.has_method("spawn_cart"):
 		level_ready(scene)
+	_update_status()
+
+
+## Host: word from the rendezvous service.
+func _on_service_message(msg: Dictionary) -> void:
+	if msg.get("type", "") == "lost":
+		_log("[color=#ffc66d]Lost the multiplayer service. Everyone here can play on, but nobody new can join with this code; host again for a new one.[/color]")
+	elif msg.get("again", false):
+		_log("Back in touch with the multiplayer service: the join code works again.")
 	_update_status()
 
 
@@ -212,6 +223,7 @@ func join_online(code: String) -> bool:
 
 
 func _start_guest(transport: MultiplayerPeer, address: String) -> void:
+	get_tree().paused = false   # others are playing: nothing stops the game from here on
 	peer = transport
 	peer.peer_connected.connect(_on_peer_connected)
 	peer.peer_disconnected.connect(_on_peer_disconnected)
@@ -267,13 +279,18 @@ func _ws_url(path: String) -> String:
 	return rendezvous_url.rstrip("/").replace("https://", "wss://").replace("http://", "ws://") + path
 
 
-## The level's console fast-travel key (what the rendezvous service lists), "sandbox" if it has none.
+## The levels the rendezvous service knows by name; it turns away a game on any other (services/rendezvous LEVELS).
+const LISTED_LEVELS := ["sandbox", "market", "plot", "garage"]
+
+
+## The level's console fast-travel key (what the rendezvous service lists), "sandbox" if it has none or the service
+## doesn't know it.
 func _level_key() -> String:
 	var console := get_node_or_null("/root/Console")
 	var scene := get_tree().current_scene
 	if console and scene:
 		for key in console.destinations:
-			if console.destinations[key] == scene.scene_file_path:
+			if console.destinations[key] == scene.scene_file_path and key in LISTED_LEVELS:
 				return key
 	return "sandbox"
 
@@ -293,10 +310,9 @@ func leave() -> void:
 				carts[id].queue_free()
 	carts.clear()
 	_guests.clear()
-	_samples.clear()
+	view.clear()
+	_by_slot.clear()
 	_welcomed = false
-	_newest = -1.0
-	_own = null
 	_outbox.clear()
 	join_code = ""
 	if level and is_instance_valid(level):
@@ -317,6 +333,14 @@ static func _show_flag(cart: Node, slot: int) -> void:
 	elif not flag.visible or flag.color != slot:
 		flag.color = slot
 		flag.visible = true
+
+
+## The time things that run by the clock on every machine (traffic) go by: the host's, or `alone` when not playing
+## together.
+func world_clock(alone: float) -> float:
+	if role == Role.HOST:
+		return float(_tick) / Engine.physics_ticks_per_second
+	return view.world_clock() if role == Role.GUEST and _welcomed else alone
 
 
 func is_host() -> bool:
@@ -346,15 +370,19 @@ func level_ready(new_level: Node) -> void:
 			if role == Role.GUEST and not n.chunk_loaded.is_connected(_on_chunk_loaded):
 				n.chunk_loaded.connect(_on_chunk_loaded)
 	level_bodies.clear()
-	for n in level.find_children("*", "RigidBody3D", true, false):
-		if n.is_queued_for_deletion() or (own and own.is_ancestor_of(n)):
+	level_carts.clear()
+	for n in level.find_children("*", "", true, false):
+		if n.is_queued_for_deletion() or n == own or (own and own.is_ancestor_of(n)) or _streamers.any(func(st): return st.is_ancestor_of(n)):
 			continue
-		if _streamers.any(func(st): return st.is_ancestor_of(n)):
-			continue
-		level_bodies.append(n)
+		if n is ShoppingCart:
+			level_carts.append(n)
+		elif n is RigidBody3D and not n.get_parent() is ShoppingCart:
+			level_bodies.append(n)
 	level_bodies.sort_custom(func(a, b): return str(level.get_path_to(a)) < str(level.get_path_to(b)))
+	level_carts.sort_custom(func(a, b): return str(level.get_path_to(a)) < str(level.get_path_to(b)))
 	carts.clear()
-	_samples.clear()
+	view.clear()
+	_sent.clear()
 	_refresh_cursor = 0
 	_chunk_cursor = 0
 	if role == Role.HOST:
@@ -363,13 +391,14 @@ func level_ready(new_level: Node) -> void:
 			_spawn_guest_cart(id)
 		var b := NetProtocol.writer(NetProtocol.Msg.LEVEL)
 		b.put_u8(level_serial)
-		b.put_u16(level_bodies.size())
+		b.put_u16(level_bodies.size() + level_carts.size())
 		NetProtocol.put_string(b, level.scene_file_path)
+		NetProtocol.put_string(b, _level_options())
 		for id in _guests:
 			_send(id, b.data_array, true)
 	else:
-		if _expected_bodies >= 0 and _expected_bodies != level_bodies.size():
-			_log("[color=#ff8a7a]This level doesn't match the host's (%d loose bodies here, %d there): different builds?[/color]" % [level_bodies.size(), _expected_bodies])
+		if _expected_bodies >= 0 and _expected_bodies != level_bodies.size() + level_carts.size():
+			_log("[color=#ff8a7a]This level doesn't match the host's (%d loose bodies here, %d there): different builds?[/color]" % [level_bodies.size() + level_carts.size(), _expected_bodies])
 		for b in level_bodies:
 			b.freeze = true
 		_freeze_all(level)
@@ -378,17 +407,14 @@ func level_ready(new_level: Node) -> void:
 				_freeze_all(st.loaded[cell])
 		if own:
 			carts[my_id] = own
-			_own = own
-			_own_live = false
-			_own_tick = -1
-			_history.clear()
-			_err_pos = Vector3.ZERO
-			_err_rot = Quaternion.IDENTITY
+			view.set_own(own)
 			# Held still until the first snapshot says where the host has it.
 			own.locked = true
 			for b in own.net_bodies():
 				b.freeze = true
 			_ignore_for_own(level_bodies)
+			for c in level_carts:
+				_ignore_for_own(c.net_bodies())
 			for st in _streamers:
 				for cell in st.loaded:
 					_ignore_for_own(_chunk_bodies(st.loaded[cell]))
@@ -401,7 +427,7 @@ func _freeze_all(root: Node) -> void:
 		if c is ShoppingCart and c == level.get("cart"):
 			continue   # our own: predicted (level_ready)
 		if c is ShoppingCart:
-			c.make_puppet()
+			view.add_puppet(c, c.driver)
 		elif c is CartBot:
 			c.process_mode = Node.PROCESS_MODE_DISABLED
 		elif c is RigidBody3D:
@@ -417,9 +443,9 @@ func _on_chunk_loaded(_cell: Vector2i, chunk: Node3D) -> void:
 ## Guest: our predicted cart passes through `bodies` (frozen copies of the host's): the host's cart pushes the
 ## real ones, and the correction brings ours along.
 func _ignore_for_own(bodies: Array) -> void:
-	if _own == null or not is_instance_valid(_own):
+	if view.own == null or not is_instance_valid(view.own):
 		return
-	var mine := _own.net_bodies()
+	var mine := view.own.net_bodies()
 	for b in bodies:
 		if is_instance_valid(b) and not mine.has(b):
 			for m in mine:
@@ -439,9 +465,9 @@ func _on_level_exiting(old: Node) -> void:
 	if level == old:
 		level = null
 		carts.clear()
-		_samples.clear()
+		view.clear()
 		level_bodies.clear()
-		_own = null
+		level_carts.clear()
 
 
 ## Host: a cart for guest `id`, in a row to the right of CartSpawn.
@@ -507,6 +533,7 @@ func send_to_guests(data: PackedByteArray) -> void:
 func _physics_process(delta: float) -> void:
 	if peer == null:
 		return
+	view.now += delta   # slower than real time while we wait for a slow host
 	while not _outbox.is_empty() and _outbox[0][0] <= Time.get_ticks_msec():
 		var o: Array = _outbox.pop_front()
 		_put(o[1], o[2], o[3])
@@ -552,8 +579,12 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	if role == Role.GUEST:
 		if id == 1:
-			_log("[color=#ffc66d]The host has gone.[/color]")
-			leave.call_deferred()
+			if peer is WebRtcLink and _welcomed:
+				_log("[color=#ffc66d]Lost the host. Trying to get back in...[/color]")
+				_rejoin.call_deferred(join_code)   # if the host has really gone, the service says so at once
+			else:
+				_log("[color=#ffc66d]The host has gone.[/color]")
+				leave.call_deferred()
 		return
 	if _guests.erase(id):
 		if carts.has(id) and is_instance_valid(carts[id]):
@@ -565,6 +596,18 @@ func _on_peer_disconnected(id: int) -> void:
 			_send(g, b.data_array, true)
 		_log("Player %d left." % id)
 		_update_status()
+
+
+## Guest: the link to the host broke; join again with the same code.
+func _rejoin(code: String) -> void:
+	leave()
+	join_online(code)
+
+
+## Closing the game tells the others at once instead of leaving them to find out.
+func _exit_tree() -> void:
+	if peer:
+		peer.close()
 
 
 # ---------------------------------------------------------------- host
@@ -593,8 +636,9 @@ func _host_receive(from: int, packet: PackedByteArray) -> void:
 			w.put_u16(NetProtocol.VERSION)
 			w.put_u32(from)
 			w.put_u8(level_serial)
-			w.put_u16(level_bodies.size())
+			w.put_u16(level_bodies.size() + level_carts.size())
 			NetProtocol.put_string(w, level.scene_file_path if level else "")
+			NetProtocol.put_string(w, _level_options())
 			_send(from, w.data_array, true)
 			if level:
 				_spawn_guest_cart(from)
@@ -602,10 +646,16 @@ func _host_receive(from: int, packet: PackedByteArray) -> void:
 			_update_status()
 		NetProtocol.Msg.INPUT:
 			if _guests.has(from):
-				_guests[from].serial = b.get_u8()
-				_guests[from].keys = b.get_u8()
-				_guests[from].stamp = b.get_u16()
-				_guests[from].stamp_at = Time.get_ticks_msec()
+				var g: Dictionary = _guests[from]
+				var serial := b.get_u8()
+				var keys := b.get_u8()
+				var stamp := b.get_u16()
+				if g.serial >= 0 and (stamp - g.stamp) & 0xffff > 0x8000:
+					return   # older than what we have: it was overtaken on the way
+				g.serial = serial
+				g.keys = keys
+				g.stamp = stamp
+				g.stamp_at = _tick
 				stats.inputs_received += 1
 		NetProtocol.Msg.RESET:
 			if _guests.has(from) and level and carts.has(from) and is_instance_valid(carts[from]):
@@ -661,30 +711,33 @@ func _build_snapshot() -> Array[PackedByteArray]:
 			continue
 		var b := StreamPeerBuffer.new()
 		b.put_u32(id)
-		b.put_16(clampi(roundi(cart.hand_power.L), -32768, 32767))
-		b.put_16(clampi(roundi(cart.hand_power.R), -32768, 32767))
 		var slot: int = 0 if id == 1 else _guests.get(id, {}).get("slot", 0)
 		_show_flag(cart, slot)
-		b.put_u8((1 if cart.fallen else 0) | (slot & 7) << 1 | (16 if cart.locked else 0))
-		# For a guest's own cart: its newest keys' stamp, and how long ago they came (prediction, _correct_own).
+		# For a guest's own cart: its newest keys' stamp, and how long ago they came (prediction, NetGuestView.correct_own).
 		var g: Dictionary = _guests.get(id, {})
 		b.put_u16(g.get("stamp", 0))
-		b.put_u16(mini(Time.get_ticks_msec() - g.get("stamp_at", 0), 65535) if g else 0)
-		var v := cart.frame_velocity()
-		b.put_float(v.x)
-		b.put_float(v.y)
-		b.put_float(v.z)
-		b.put_float(cart.frame_spin())
-		var bodies := cart.net_bodies()
-		b.put_u8(bodies.size())
-		for body in bodies:
-			NetProtocol.put_pose(b, body.global_transform)
+		b.put_u16(mini(roundi((_tick - g.get("stamp_at", 0)) * 1000.0 / Engine.physics_ticks_per_second), 65535) if g else 0)
+		_put_cart(b, cart, slot)
 		cart_blocks.append(b.data_array)
-	# Level bodies: everything moving, plus a few resting ones in turn.
+	# The level's carts and loose bodies: everything moving, plus a few resting ones in turn.
+	var level_cart_blocks: Array[PackedByteArray] = []
+	for i in level_carts.size():
+		var cart := level_carts[i]
+		if not is_instance_valid(cart):
+			continue
+		var moved := false
+		for body in cart.net_bodies():
+			moved = _has_moved(body) or moved
+		if moved or (i - _cart_cursor + level_carts.size()) % level_carts.size() < carts_refreshed:
+			var b := StreamPeerBuffer.new()
+			b.put_u16(i)
+			_put_cart(b, cart, 0)
+			level_cart_blocks.append(b.data_array)
+	_cart_cursor = (_cart_cursor + carts_refreshed) % maxi(level_carts.size(), 1)
 	var picked := {}
 	for i in level_bodies.size():
 		var body := level_bodies[i]
-		if is_instance_valid(body) and not body.sleeping and not body.freeze:
+		if is_instance_valid(body) and _has_moved(body):
 			picked[i] = true
 	for k in mini(refresh_per_snapshot, level_bodies.size()):
 		picked[_refresh_cursor] = true
@@ -694,7 +747,7 @@ func _build_snapshot() -> Array[PackedByteArray]:
 		if not is_instance_valid(level_bodies[i]):
 			continue
 		var b := StreamPeerBuffer.new()
-		b.put_u16(i)
+		b.put_u16(i | (NetProtocol.HELD if level_bodies[i].freeze else 0))
 		NetProtocol.put_pose(b, level_bodies[i].global_transform)
 		body_blocks.append(b.data_array)
 	# Loose bodies in streamed chunks, by square: the same rule (moving, plus some resting ones in turn).
@@ -707,7 +760,7 @@ func _build_snapshot() -> Array[PackedByteArray]:
 	var chunk_picked := {}
 	for k in chunk_entries.size():
 		var body: RigidBody3D = chunk_entries[k][2]
-		if is_instance_valid(body) and not body.sleeping and not body.freeze:
+		if is_instance_valid(body) and _has_moved(body):
 			chunk_picked[k] = true
 	for k in mini(refresh_per_snapshot, chunk_entries.size()):
 		_chunk_cursor = (_chunk_cursor + 1) % chunk_entries.size()
@@ -720,36 +773,92 @@ func _build_snapshot() -> Array[PackedByteArray]:
 		var b := StreamPeerBuffer.new()
 		b.put_16(e[0].x)
 		b.put_16(e[0].y)
-		b.put_u16(e[1])
+		b.put_u16(e[1] | (NetProtocol.HELD if (e[2] as RigidBody3D).freeze else 0))
 		NetProtocol.put_pose(b, (e[2] as RigidBody3D).global_transform)
 		chunk_blocks.append(b.data_array)
-	# Pack greedily: carts, then level bodies, then chunk bodies; every packet is a complete SNAPSHOT.
+	# Pack greedily: players' carts, level carts, level bodies, chunk bodies; every packet is a complete SNAPSHOT.
 	var packets: Array[PackedByteArray] = []
-	var lists := [cart_blocks, body_blocks, chunk_blocks]
-	var at := [0, 0, 0]
-	while at[0] < cart_blocks.size() or at[1] < body_blocks.size() or at[2] < chunk_blocks.size() or packets.is_empty():
-		var size := 1 + 1 + 4 + 1 + 2 + 2
-		var taken := [[], [], []]
-		for l in 3:
+	var lists := [cart_blocks, level_cart_blocks, body_blocks, chunk_blocks]
+	var at := [0, 0, 0, 0]
+	while packets.is_empty() or range(4).any(func(l): return at[l] < lists[l].size()):
+		var size := 1 + 1 + 4 + 1 + 2 + 2 + 2
+		var taken := [[], [], [], []]
+		for l in 4:
 			var blocks: Array[PackedByteArray] = lists[l]
-			while at[l] < blocks.size() and (size + blocks[at[l]].size() <= max_packet or (l == 0 and taken[0].is_empty())):
+			while at[l] < blocks.size() and (size + blocks[at[l]].size() <= max_packet or taken.all(func(x): return x.is_empty())):
 				size += blocks[at[l]].size()
 				taken[l].append(blocks[at[l]])
 				at[l] += 1
 		var p := NetProtocol.writer(NetProtocol.Msg.SNAPSHOT)
 		p.put_u8(level_serial)
 		p.put_u32(_tick)
-		p.put_u8(taken[0].size())
-		for c in taken[0]:
-			p.put_data(c)
-		p.put_u16(taken[1].size())
-		for c in taken[1]:
-			p.put_data(c)
-		p.put_u16(taken[2].size())
-		for c in taken[2]:
-			p.put_data(c)
+		for l in 4:
+			if l == 0:
+				p.put_u8(taken[l].size())
+			else:
+				p.put_u16(taken[l].size())
+			for c in taken[l]:
+				p.put_data(c)
 		packets.append(p.data_array)
 	return packets
+
+
+## One cart's state (net_protocol.gd, "a cart").
+func _put_cart(b: StreamPeerBuffer, cart: ShoppingCart, slot: int) -> void:
+	var keys := 0
+	for i in ShoppingCart.ACTIONS.size():
+		if (cart.player_controlled or cart.driver) and cart.held(ShoppingCart.ACTIONS[i]):
+			keys |= 1 << i
+	b.put_u8(keys)
+	b.put_16(clampi(roundi(cart.hand_power.L), -32768, 32767))
+	b.put_16(clampi(roundi(cart.hand_power.R), -32768, 32767))
+	b.put_u8((1 if cart.fallen else 0) | (slot & 7) << 1 | (16 if cart.locked else 0) | (32 if cart.puppet else 0) | (64 if cart.frame.freeze else 0))
+	b.put_16(_cart_number(cart.nested_in))
+	var v := cart.frame_velocity()
+	for x in [v.x, v.y, v.z, cart.frame_spin()]:
+		b.put_16(clampi(roundi(x * 500.0), -32768, 32767))
+	var bodies := cart.net_bodies()
+	b.put_u8(bodies.size())
+	NetProtocol.put_pose(b, bodies[0].global_transform)
+	var inverse := bodies[0].global_transform.affine_inverse()
+	for i in range(1, bodies.size()):
+		NetProtocol.put_part(b, inverse, bodies[i].global_transform)
+
+
+## Every cart has a number in snapshots: its place in level_carts, or 1000 + its player's slot. -1: none.
+func _cart_number(cart: ShoppingCart) -> int:
+	if cart == null or not is_instance_valid(cart):
+		return -1
+	if cart == level.get("cart"):
+		return 1000
+	for id in carts:
+		if carts[id] == cart:
+			return 1000 + _guests[id].slot if _guests.has(id) else -1
+	return level_carts.find(cart)
+
+
+func _cart_numbered(n: int) -> ShoppingCart:
+	var cart: ShoppingCart = _by_slot.get(n - 1000) if n >= 1000 else (level_carts[n] if n >= 0 and n < level_carts.size() else null)
+	return cart if is_instance_valid(cart) else null
+
+
+## Whether `body` has moved in the last few snapshots (a few, so that losing one doesn't leave it short of where it
+## stopped). One lying still, asleep or not, is only sent in its turn.
+func _has_moved(body: RigidBody3D) -> bool:
+	var t := body.global_transform
+	var s: Array = _sent.get(body, [])
+	if s.is_empty() or (s[0] as Vector3).distance_squared_to(t.origin) > 2.5e-7 \
+			or absf((s[1] as Basis).x.dot(t.basis.x)) < 0.999999 or absf((s[1] as Basis).y.dot(t.basis.y)) < 0.999999:
+		_sent[body] = [t.origin, t.basis, 0]
+		return true
+	s[2] += 1
+	return s[2] < 5
+
+
+## The options the level was made with (a generated lot's angle and seed), so guests get the same one. "": none.
+func _level_options() -> String:
+	var made: Array = level.find_children("*", "", true, false).filter(func(n): return n is LotGenerator) if level else []
+	return JSON.stringify(LotGenerator.last_options) if not made.is_empty() and not LotGenerator.last_options.is_empty() else ""
 
 
 # ---------------------------------------------------------------- guest
@@ -762,14 +871,14 @@ func _guest_receive(packet: PackedByteArray) -> void:
 			my_id = b.get_u32()
 			_welcomed = true
 			_log("Joined %s as player %d." % [host_address, my_id])
-			_load_level(b.get_u8(), b.get_u16(), NetProtocol.get_string(b))
+			_load_level(b.get_u8(), b.get_u16(), NetProtocol.get_string(b), NetProtocol.get_string(b))
 			if version != NetProtocol.VERSION:
 				_log("[color=#ffc66d]Host version %d, ours %d.[/color]" % [version, NetProtocol.VERSION])
 		NetProtocol.Msg.REJECT:
 			_log("[color=#ff8a7a]The host turned us away: %s[/color]" % NetProtocol.get_string(b))
 			leave.call_deferred()
 		NetProtocol.Msg.LEVEL:
-			_load_level(b.get_u8(), b.get_u16(), NetProtocol.get_string(b))
+			_load_level(b.get_u8(), b.get_u16(), NetProtocol.get_string(b), NetProtocol.get_string(b))
 		NetProtocol.Msg.LEFT:
 			var id := b.get_u32()
 			if carts.has(id) and is_instance_valid(carts[id]) and id != my_id:
@@ -800,16 +909,17 @@ func _guest_receive(packet: PackedByteArray) -> void:
 					game.apply_state(b)
 
 
-func _load_level(serial: int, bodies: int, path: String) -> void:
+func _load_level(serial: int, bodies: int, path: String, options: String) -> void:
 	level_serial = serial
 	_expected_bodies = bodies
 	level = null
 	carts.clear()
-	_samples.clear()
-	_newest = -1.0
+	view.clear()
 	if path == "" or not ResourceLoader.exists(path):
 		_log("[color=#ff8a7a]The host's level %s isn't in this build.[/color]" % path)
 		return
+	var made_with = JSON.parse_string(options) if options else {}
+	LotGenerator.next_options = made_with if made_with is Dictionary else {}
 	get_tree().paused = false
 	get_tree().change_scene_to_file(path)
 
@@ -818,55 +928,74 @@ func _read_snapshot(b: StreamPeerBuffer) -> void:
 	if b.get_u8() != level_serial or level == null or not is_instance_valid(level):
 		return
 	var t := float(b.get_u32()) / Engine.physics_ticks_per_second
-	if t > _newest:
+	if view.snapshot(t):
 		stats.snapshots_received += 1
-		if _newest < 0.0:
-			_render_time = t - interp_delay
-		_newest = t
-	var tick := roundi(t * Engine.physics_ticks_per_second)
 	for c in b.get_u8():
 		var id := b.get_u32()
-		var cart := _puppet(id)
-		var power := Vector2(b.get_16(), b.get_16())
-		var flags := b.get_u8()
 		var stamp := b.get_u16()
 		var held := b.get_u16()
-		_show_flag(cart, flags >> 1 & 7)
-		var velocity := Vector3(b.get_float(), b.get_float(), b.get_float())
-		var spin := b.get_float()
-		var poses := []
-		for i in b.get_u8():
-			poses.append(NetProtocol.get_pose(b))
-		if cart == _own:
-			if tick > _own_tick:
-				_own_tick = tick
-				cart.locked = flags & 16 != 0
-				_correct_own(poses, velocity, stamp, held)
-			continue
-		cart.hand_power.L = power.x
-		cart.hand_power.R = power.y
-		cart.fallen = flags & 1 != 0
-		cart.puppet_velocity = velocity
-		cart.puppet_spin = spin
-		var bodies := cart.net_bodies()
-		for i in mini(poses.size(), bodies.size()):
-			_add_sample(bodies[i], t, poses[i])
+		var cart := _puppet(id)
+		var c_state := _get_cart(b)
+		var slot: int = c_state.flags >> 1 & 7
+		_by_slot[slot] = cart
+		_show_flag(cart, slot)
+		if cart != view.own:
+			_show_cart(cart, t, c_state)
+		elif view.is_news(t):
+			cart.locked = c_state.flags & 16 != 0
+			view.correct_own(t, c_state.poses, c_state.velocity, c_state.spin, stamp, held, _cart_numbered(c_state.nested_in),
+				c_state.flags & 32 != 0, c_state.flags & 64 != 0)
 	for k in b.get_u16():
 		var i := b.get_u16()
+		var c_state := _get_cart(b)
+		if i < level_carts.size() and is_instance_valid(level_carts[i]):
+			_show_cart(level_carts[i], t, c_state)
+	for k in b.get_u16():
+		var i := b.get_u16()
+		var held := i & NetProtocol.HELD != 0
+		i &= ~NetProtocol.HELD
 		var pose := NetProtocol.get_pose(b)
 		if i < level_bodies.size() and is_instance_valid(level_bodies[i]):
-			_add_sample(level_bodies[i], t, pose)
+			view.sample(level_bodies[i], t, pose[0], pose[1], held)
 	for k in b.get_u16():
 		var cell := Vector2i(b.get_16(), b.get_16())
 		var i := b.get_u16()
+		var held := i & NetProtocol.HELD != 0
+		i &= ~NetProtocol.HELD
 		var pose := NetProtocol.get_pose(b)
 		for st in _streamers:
 			var chunk: Node = st.loaded.get(cell)
 			if chunk and is_instance_valid(chunk):   # not loaded here (yet): skip, the next one will do
 				var list := _chunk_bodies(chunk)
 				if i < list.size() and is_instance_valid(list[i]):
-					_add_sample(list[i], t, pose)
+					view.sample(list[i], t, pose[0], pose[1], held)
 					stats.chunk_poses += 1
+
+
+## A cart's state from a snapshot (_put_cart).
+func _get_cart(b: StreamPeerBuffer) -> Dictionary:
+	var c := {"keys": b.get_u8(), "power": Vector2(b.get_16(), b.get_16()), "flags": b.get_u8(), "nested_in": b.get_16(),
+		"velocity": Vector3(b.get_16(), b.get_16(), b.get_16()) / 500.0, "spin": b.get_16() / 500.0}
+	var poses := []
+	var frame := Transform3D()
+	for i in b.get_u8():
+		poses.append(NetProtocol.get_pose(b) if i == 0 else NetProtocol.get_part(b, frame))
+		if i == 0:
+			frame = Transform3D(Basis(poses[0][1] as Quaternion), poses[0][0])
+	c.poses = poses
+	return c
+
+
+## Guest: another cart as the host has it at `t`.
+func _show_cart(cart: ShoppingCart, t: float, c: Dictionary) -> void:
+	cart.locked = c.flags & 16 != 0
+	if cart.puppet:
+		cart.hand_power.L = c.power.x
+		cart.hand_power.R = c.power.y
+		cart.fallen = c.flags & 1 != 0
+	cart.puppet_velocity = c.velocity
+	cart.puppet_spin = c.spin
+	view.cart_state(cart, t, c.poses, c.velocity, c.spin, c.keys, _cart_numbered(c.nested_in), c.flags & 32 != 0, c.flags & 64 != 0)
 
 
 ## The cart shown for player `id`, made on first sight.
@@ -878,94 +1007,11 @@ func _puppet(id: int) -> ShoppingCart:
 	cart.name = "Player%d" % id
 	cart.player_controlled = false
 	level.add_child(cart)
-	cart.make_puppet()
+	view.add_puppet(cart, self)
 	carts[id] = cart
 	_ignore_for_own(cart.net_bodies())
 	_update_status()
 	return cart
-
-
-## Guest: the host's pose of our own cart (`poses`, every body) has come. Its frame is compared with where ours was
-## when the host had our keys up to `stamp` (our clock, ms) and had simulated `held` ms more: that difference is our
-## prediction error, eased out over correction_time. Too far off (or not driving yet): put it where the host has it.
-func _correct_own(poses: Array, velocity: Vector3, stamp: int, held: int) -> void:
-	var bodies := _own.net_bodies()
-	if poses.size() < bodies.size():
-		return
-	var host_pos: Vector3 = poses[0][0]
-	var host_rot: Quaternion = poses[0][1]
-	var now := Time.get_ticks_msec()
-	var then := now - ((now - stamp) & 0xffff) + held
-	var past := _history_at(then) if _own_live else []
-	if not past.is_empty():
-		var err: Vector3 = host_pos - past[0]
-		var rot: Quaternion = (host_rot * (past[1] as Quaternion).inverse()).normalized()
-		if rot.w < 0.0:
-			rot = -rot   # the short way round
-		stats.own_error = maxf(stats.own_error, err.length())
-		if err.length() < snap_distance and rot.get_angle() < PI / 3.0:
-			_err_pos = err
-			_err_rot = rot
-			return
-	if _own_live and past.is_empty():
-		return   # keys too old to compare with (a stall): wait for the next snapshot
-	for i in bodies.size():
-		bodies[i].global_transform = Transform3D(Basis(poses[i][1]), poses[i][0])
-		bodies[i].linear_velocity = velocity
-		bodies[i].angular_velocity = Vector3.ZERO
-		bodies[i].freeze = false
-	for g in _own.groceries:
-		g.freeze = not g.visible   # groceries out of play (a sweep) stay frozen
-	_own_live = true
-	_history.clear()
-	_err_pos = Vector3.ZERO
-	_err_rot = Quaternion.IDENTITY
-
-
-## Our cart's frame pose [position, rotation] at local time `ms`, from the history (nearest tick), or [].
-func _history_at(ms: int) -> Array:
-	if _history.is_empty() or ms < _history[0][0] - 50 or ms > _history[-1][0] + 50:
-		return []
-	var best: Array = _history[0]
-	for h in _history:
-		if absi(h[0] - ms) < absi(best[0] - ms):
-			best = h
-	return [best[1], best[2]]
-
-
-## Guest, every tick: records our cart's pose and eases a slice of the prediction error out of it (and out of the
-## history, so the next snapshot measures only what is left).
-func _drive_own(delta: float) -> void:
-	if _own == null or not is_instance_valid(_own) or not _own_live:
-		return
-	var f := clampf(delta / correction_time, 0.0, 1.0)
-	var dp := _err_pos * f
-	var dq := Quaternion.IDENTITY.slerp(_err_rot, f)
-	_err_pos -= dp
-	_err_rot = (_err_rot * dq.inverse()).normalized()
-	if dp.length_squared() > 1e-10 or dq.get_angle() > 1e-5:
-		var pivot := _own.frame.global_position
-		var rot := Basis(dq)
-		for b in _own.net_bodies():
-			var tf := b.global_transform
-			b.global_transform = Transform3D(rot * tf.basis, pivot + dp + rot * (tf.origin - pivot))
-			b.linear_velocity = rot * b.linear_velocity
-			b.angular_velocity = rot * b.angular_velocity
-		for h in _history:
-			h[1] += dp
-			h[2] = (dq * (h[2] as Quaternion)).normalized()
-	var now := Time.get_ticks_msec()
-	_history.append([now, _own.frame.global_position, _own.frame.global_transform.basis.get_rotation_quaternion()])
-	while not _history.is_empty() and _history[0][0] < now - history_length * 1000.0:
-		_history.pop_front()
-
-
-func _add_sample(body: RigidBody3D, t: float, pose: Array) -> void:
-	var s: Array = _samples.get(body, [])
-	if s.is_empty():
-		_samples[body] = [t, pose[0], pose[1], t, pose[0], pose[1]]
-	elif t > s[3]:
-		_samples[body] = [s[3], s[4], s[5], t, pose[0], pose[1]]
 
 
 func _guest_tick(delta: float) -> void:
@@ -995,29 +1041,11 @@ func _guest_tick(delta: float) -> void:
 		var b := NetProtocol.writer(NetProtocol.Msg.INPUT)
 		b.put_u8(level_serial)
 		b.put_u8(keys)
-		b.put_u16(Time.get_ticks_msec() & 0xffff)
+		b.put_u16(roundi(view.now * 1000.0) & 0xffff)
 		_send(1, b.data_array, false)
 		_keys_sent = keys
 		_input_clock = 0.0
-	_drive_own(delta)
-	if _newest < 0.0:
-		return
-	# Show the world interp_delay behind the newest snapshot; drift back toward that if packets bunch up.
-	_render_time += delta
-	var target := _newest - interp_delay
-	if absf(_render_time - target) > 0.25:
-		_render_time = target
-	else:
-		_render_time = lerpf(_render_time, target, 0.05)
-	for body in _samples.keys():
-		if not is_instance_valid(body):
-			_samples.erase(body)   # its chunk was freed
-			continue
-		var s: Array = _samples[body]
-		var w := 1.0
-		if s[3] > s[0]:
-			w = clampf((_render_time - s[0]) / (s[3] - s[0]), 0.0, 1.0)
-		body.global_transform = Transform3D(Basis((s[2] as Quaternion).slerp(s[5], w)), (s[1] as Vector3).lerp(s[4], w))
+	view.tick(delta)
 
 
 ## A guest's reset key: the host puts the guest's cart back on its wheels.

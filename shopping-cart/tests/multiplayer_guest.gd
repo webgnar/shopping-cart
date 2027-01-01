@@ -75,7 +75,7 @@ func _run() -> void:
 		still = 0.0 if moving else still + 1.0 / Engine.physics_ticks_per_second
 	await _wait(0.5)
 	result.phase1.merge({"own_end": _v(own.cart_origin()), "host_end": _v(host_cart.cart_origin()),
-		"own_frozen": own.frame.freeze, "snapshots": net.stats.snapshots_received, "own_error": net.stats.own_error,
+		"own_still": own.frame.freeze or (own.frame.linear_velocity.length() < 0.02 and own.frame.angular_velocity.length() < 0.05), "snapshots": net.stats.snapshots_received, "own_error": net.stats.own_error,
 		"flags": [_flag(own), _flag(host_cart)]})
 	_write()
 	# Follow the host from level to level until it ends the test. In the endless sandbox the host first moves our
@@ -148,7 +148,7 @@ func _run() -> void:
 		var frozen := net.level_bodies.all(func(b): return b.freeze)
 		var bots_off := current_scene.find_children("*", "", true, false).filter(
 			func(n): return n is CartBot and n.process_mode != Node.PROCESS_MODE_DISABLED).is_empty()
-		var entry := {"bodies": net.level_bodies.size(), "expected": net._expected_bodies,
+		var entry := {"bodies": net.level_bodies.size() + net.level_carts.size(), "expected": net._expected_bodies,
 			"snapshots": net.stats.snapshots_received - start, "all_frozen": frozen, "bots_off": bots_off,
 			"carts": net.carts.size()}
 		if net.carts.has(net.my_id):

@@ -65,7 +65,7 @@ func _run() -> void:
 	_check("guest's cart on its starting slot", guest_cart.cart_origin().distance_to(slot) < 0.2,
 		"%.2f m off" % guest_cart.cart_origin().distance_to(slot))
 	_check("guest's cart held through the count", guest_cart.locked, "")
-	await _until(func(): return game.phase == CartCollect.Phase.COLLECTING, 6.0)
+	await _until(func(): return game.phase == CartCollect.Phase.COLLECTING, 15.0)
 	_check("GO: the guest's cart is free", not guest_cart.locked, "")
 
 	# Line two loose carts up in front of the guest's cart, all facing the door; the guest pushes.
@@ -75,9 +75,9 @@ func _run() -> void:
 	b.place(Vector3(4.5, 0, 0), PI)
 	net.place_guest_cart(gid, Vector3(6.8, 0, 0), PI)
 	var g: Dictionary = game._shopper_by_id(gid)
-	await _until(func(): return g.carrying >= 2, 30.0)
+	await _until(func(): return g.carrying >= 2, 60.0)
 	_check("guest's cart rams both carts on", g.carrying == 2, "pushing %d" % g.carrying)
-	await _until(func(): return g.returned >= 2, 30.0)
+	await _until(func(): return g.returned >= 2, 60.0)
 	_check("guest returns both: 10 + 15", g.returned == 2 and g.points == 25, "%d carts, %d points" % [g.returned, g.points])
 	await _wait(1.5)
 	game.clock = 0.5

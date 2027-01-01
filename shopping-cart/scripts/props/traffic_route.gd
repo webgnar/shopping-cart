@@ -10,6 +10,7 @@ extends Path3D
 
 var clock := 0.0
 var length := 0.0
+@onready var _net := get_node_or_null("/root/Net") as NetSession   ## in multiplayer, everyone's traffic runs by the host's clock
 var _cars: Array[Node3D] = []
 var _offsets: Array[float] = []
 
@@ -35,7 +36,7 @@ func transform_at(d: float) -> Transform3D:
 
 
 func _physics_process(delta: float) -> void:
-	clock += delta
+	clock = _net.world_clock(clock + delta) if _net else clock + delta
 	for i in _cars.size():
 		var d := distance(i, clock)
 		var xf := transform_at(d)
