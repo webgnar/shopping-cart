@@ -264,6 +264,7 @@ func player_back(old: int, id: int) -> void:
 	for p in shoppers:
 		if p.id == old:
 			p.id = id
+			p.name = _net().guest_name(id)
 
 
 func _go() -> void:

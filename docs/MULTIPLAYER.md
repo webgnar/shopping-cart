@@ -101,7 +101,7 @@ The host ignores a guest's keys `keys_expire` after it last heard from it, and u
 
 **Losing the service.** Players already connected don't need it. A host that loses it (or hears nothing for two
 pings) tries again with growing waits for about a minute and a half, and the service keeps its code for 90 s. A guest
-that loses the host tries the same code again once. Each copy of the game has a
+that loses the host tries the same code again, for up to 30 s if it can't reach the service. Each copy of the game has a
 random key it sends with HELLO, so the host knows who is back: their cart waits `place_kept` (10 s) where it was, and
 they get their slot, and their place in the running race, sweep, match or round (`player_back`), even after that. A
 guest who leaves on purpose says BYE and their cart goes at once.

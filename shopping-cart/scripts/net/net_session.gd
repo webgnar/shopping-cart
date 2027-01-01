@@ -32,6 +32,7 @@ signal games_listed(games: Array)        ## answer to list_games(): [{code, name
 signal message(text: String)             ## something to tell the player (also in the console), BBCode
 
 const CART_SCENE := preload("res://scenes/cart/cart.tscn")
+const REJOIN_TIME := 30    ## s a guest whose own internet is out keeps trying to get back in
 const RESET_TICKS := 60   ## a guest gets a new cart at most this often
 
 @export var default_port := 24601
@@ -110,6 +111,7 @@ var _known := {}              ## host: key -> {"id", "slot"} of everyone who has
 var _away := {}               ## host: id -> {"slot", "until"}: lost the link; the cart waits for them until that tick
 var _attempt := 0             ## counts hosting, joining and leaving, so a late answer from the service can tell it is too late
 var _rejoining := false       ## guest: joining again after losing the host
+var _rejoin_until := 0        ## ms
 var _no_level: Node = null    ## host: a scene that can't be shared, once the guests have been told
 var _renewed := {}            ## host: cart number -> [instance id, bit] (_is_renewed)
 var _input_clock := 0.0
@@ -368,6 +370,7 @@ func _close_peer() -> void:
 		_put(1, NetProtocol.writer(NetProtocol.Msg.BYE).data_array, true)
 		if peer is ENetMultiplayerPeer:
 			(peer as ENetMultiplayerPeer).host.flush()
+		OS.delay_msec(100)   # closing at once would throw the BYE away before the host reads it
 	peer.close()
 
 
@@ -523,7 +526,7 @@ func _on_level_exiting(old: Node) -> void:
 func _spawn_guest_cart(id: int, at := Vector3.INF, yaw := 0.0) -> void:
 	if at == Vector3.INF:
 		# The level's PlayerSpawns markers (Spawn1, Spawn2... one per guest slot), else a row beside CartSpawn.
-		var slot: int = _guests[id].slot
+		var slot := _slot_of(id)
 		var marks := level.get_node_or_null("PlayerSpawns")
 		var mark := marks.get_child((slot - 1) % marks.get_child_count()) as Node3D if marks and marks.get_child_count() > 0 else null
 		if mark:
@@ -556,7 +559,7 @@ func _has_ground(cart: ShoppingCart) -> bool:
 
 ## Host: puts guest `id`'s cart (a fresh one) at `at`, facing `yaw` (a race's starting grid).
 func place_guest_cart(id: int, at: Vector3, yaw: float) -> void:
-	if role == Role.HOST and _guests.has(id) and level:
+	if role == Role.HOST and (_guests.has(id) or _away.has(id)) and level:
 		_spawn_guest_cart(id, at, yaw)
 
 
@@ -581,6 +584,11 @@ func _say_no_level() -> void:
 	NetProtocol.put_string(b, "")
 	send_to_guests(b.data_array)
 	_log("The others can't follow you here. They'll join you at the next level.")
+
+
+## Host: players who lost the link and whose cart still waits for them.
+func away_ids() -> Array:
+	return _away.keys()
 
 
 ## A guest's name as players see it: Player 2, Player 3... (the host is Player 1).
@@ -721,6 +729,7 @@ func _rejoin(code: String) -> void:
 	leave("[color=#ffc66d]Lost the host. Trying to get back in...[/color]")
 	join_online(code)
 	_rejoining = true
+	_rejoin_until = Time.get_ticks_msec() + REJOIN_TIME * 1000
 
 
 ## Closing the game tells the others at once instead of leaving them to find out.
@@ -1222,7 +1231,14 @@ func _guest_tick(delta: float) -> void:
 	if not _welcomed:
 		if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
 			var why: String = peer.error_text if peer is WebRtcLink else ""
-			leave("[color=#ffc66d]The host has gone.[/color]" if _rejoining
+			var unreachable := why.begins_with("Couldn't reach")
+			if _rejoining and unreachable and Time.get_ticks_msec() < _rejoin_until:
+				_connecting_for += delta
+				if _connecting_for > 1.0:
+					_close_peer()
+					_start_guest(WebRtcLink.joining(_ws_url("/room/%s/join?protocol=%d" % [join_code, NetProtocol.VERSION]), join_code), host_address)
+				return
+			leave("[color=#ffc66d]The host has gone.[/color]" if _rejoining and not unreachable
 				else "[color=#ff8a7a]Couldn't join %s%s[/color]" % [host_address, ": " + why if why else "."])
 			return
 		_connecting_for += delta

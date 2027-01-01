@@ -20,6 +20,8 @@ Measured with `tests/net_bench.gd` at 40 ms one way, 15 ms jitter and 2 % loss, 
 - The stutter: only two samples were kept while showing 80 ms behind, so motion came in 30 Hz steps.
 - The ball and nested carts: a guest's cart used to pass through them until the host's answer came. Now they are
   simulated next to it. See "What a guest sees" in `docs/MULTIPLAYER.md`.
+- Known leftovers: now and then a 0.3 m sideways hop while pushing a chain at 80 ms and 3 % loss, and a claimed
+  inflatable flickers for under 0.1 s on a guest's screen.
 - Not measured: real internet connections and real graphics cards.
 
 ## 2026-11-26: Cart rig audit, colliders follow the model

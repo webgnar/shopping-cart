@@ -138,6 +138,7 @@ func _pick_teams() -> void:
 	var net := _net()
 	if net and net.is_host():
 		ids.append_array(net.guest_ids())
+		ids.append_array(net.away_ids())   # they keep their team if they come back
 	players = players.filter(func(p): return p.id in ids)
 	for id in ids:
 		if players.any(func(p): return p.id == id):

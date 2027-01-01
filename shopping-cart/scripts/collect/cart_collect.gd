@@ -235,6 +235,7 @@ func player_back(old: int, id: int) -> void:
 	for s in shoppers:
 		if s.id == old:
 			s.id = id
+			s.name = _net().guest_name(id)
 	for c in _rolling:
 		if _rolling[c].id == old:
 			_rolling[c].id = id
