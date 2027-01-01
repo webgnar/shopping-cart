@@ -2,7 +2,7 @@ class_name DebugConsole
 extends CanvasLayer
 ## In-game debug console, loaded as the `Console` autoload so it works in every level.
 ## The ` / ~ key opens and closes it; type `help` for the commands. While it is open the game is
-## paused and the mouse is free. Up / Down step through earlier commands, Esc closes it.
+## paused (not in multiplayer) and the mouse is free. Up / Down step through earlier commands, Esc closes it.
 ##
 ## Layout lives in scenes/ui/console.tscn. The fast-travel destinations are the `destinations`
 ## export on its root node: each key is a command, each value the level scene it loads.
@@ -61,7 +61,9 @@ func open() -> void:
 		return
 	visible = true
 	_was_paused = get_tree().paused
-	get_tree().paused = true
+	var net := get_node_or_null("/root/Net") as NetSession
+	if net == null or net.role == NetSession.Role.OFFLINE:   # others are playing: the game goes on
+		get_tree().paused = true
 	_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_entry.clear()

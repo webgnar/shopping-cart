@@ -143,7 +143,7 @@ func _run() -> void:
 		_check("guest sees the host's cart where it is", host_err < 0.05, "%.3f m off" % host_err)
 		_check("guest saw the host's cart move", _vec(p.host_end).distance_to(_vec(p.host_start)) > 1.0,
 			"%.1f m, %d snapshots" % [_vec(p.host_end).distance_to(_vec(p.host_start)), p.snapshots])
-		_check("guest's own cart comes to rest there", p.own_frozen, "")
+		_check("guest's own cart comes to rest there", p.own_still, "")
 		_check("guest's cart answers its keys at once, %d ms lag" % roundi(GUEST_LAG * 1000.0),
 			p.response <= r.offline_response + 0.05, "%.2f s, %.2f s offline" % [p.response, r.offline_response])
 		_check("guest's prediction stays close to the host", p.own_error < 0.3, "largest error %.3f m" % p.own_error)
@@ -201,8 +201,8 @@ func _run() -> void:
 		_check(name + ": guest follows", not e.is_empty(), "")
 		if e.is_empty():
 			continue
-		_check(name + ": same loose bodies", e.bodies == e.expected and e.bodies == net.level_bodies.size(),
-			"guest %d, host %d" % [e.bodies, net.level_bodies.size()])
+		_check(name + ": same loose bodies", e.bodies == e.expected and e.bodies == net.level_bodies.size() + net.level_carts.size(),
+			"guest %d, host %d" % [e.bodies, net.level_bodies.size() + net.level_carts.size()])
 		_check(name + ": guest gets snapshots", e.snapshots > 20, "%d in 2 s" % e.snapshots)
 		_check(name + ": guest's level is frozen, bots off", e.all_frozen and e.bots_off, "")
 		_check(name + ": guest sees both carts", e.carts == 2 and e.has("own") and e.has("host"), "%d carts" % e.carts)

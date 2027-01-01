@@ -8,6 +8,7 @@ extends Node3D
 @export var length := 200.0     ## m along -Z before a car comes back round to the start
 
 var clock := 0.0
+@onready var _net := get_node_or_null("/root/Net") as NetSession   ## in multiplayer, everyone's traffic runs by the host's clock
 var _cars: Array[Node3D] = []
 var _offsets: Array[float] = []
 
@@ -25,7 +26,7 @@ func distance(i: int, t: float) -> float:
 
 
 func _physics_process(delta: float) -> void:
-	clock += delta
+	clock = _net.world_clock(clock + delta) if _net else clock + delta
 	for i in _cars.size():
 		var d := distance(i, clock)
 		var p := Vector3(0, 0, -d)

@@ -138,8 +138,23 @@ async function main() {
   const noneMsg = await none.next();
   check("unknown code refused", noneMsg?.type === "error", noneMsg?.reason);
 
+  // A host that vanishes (not a normal close) can come back with its token: same code, guests still there.
+  hs.close(4001, "lost");
+  await sleep(300);
+  check("vanished host's game off the list", !(await games()).some((x) => x.code === code));
+  const mid = socket(`/room/${code}/join`);
+  check("nobody joins while the host is away", (await mid.next())?.type === "error");
+  const hs2 = socket(`/room/${code}/host?token=${h.body.token}`);
+  check("host comes back to the same code", (await hs2.next())?.type === "hosted");
+  check("guests weren't told it ended", (await gs.next(500)) === null);
+  check("back on the list", (await games()).some((x) => x.code === code));
+  for (const level of ["ball", "collect", "downhill"]) {
+    const l = await host({ name: "x", level, max_players: 4, public: false, protocol: 1 });
+    check(`level ${level} can be hosted`, l.status === 200, JSON.stringify(l.body));
+  }
+
   // The host leaving ends the game.
-  hs.close();
+  hs2.close();
   const closed = await gs.next();
   check("guests told when the host leaves", closed?.type === "closed", JSON.stringify(closed));
   await sleep(300);

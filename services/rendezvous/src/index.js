@@ -16,16 +16,21 @@
 // {type:"error", reason}. Host to guest and back: {type:"offer"|"answer"|"candidate", to, ...}; the server adds
 // `from` (the host is always 1, guests 2 and up) and forwards it. Host: {type:"heartbeat"} every 30 s keeps the
 // public listing alive (stale after 75 s). Guests keep their socket open while they play.
+// A host that closes its socket (code 1000) ends the game. One that just vanishes (its Wi-Fi blinked) has HOST_GRACE_MS
+// to come back with its token and keep the same code.
 
 import { DurableObject } from "cloudflare:workers";
 
-const LEVELS = ["sandbox", "market", "plot", "garage"];   // the console's fast-travel keys
+// The console's fast-travel keys (shopping-cart/scenes/ui/console.tscn).
+const LEVELS = ["sandbox", "market", "plot", "garage", "hill", "coast", "downhill", "asphalt", "ball", "collect", "chain",
+  "lotgen", "lotlab"];
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 8;
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // no I, L, O, 0, 1
 const CODE_LENGTH = 8;
 const ROOM_LIFETIME_MS = 24 * 3600 * 1000;
 const LISTING_STALE_MS = 75 * 1000;
+const HOST_GRACE_MS = 90 * 1000;
 const MAX_MESSAGE_BYTES = 16 * 1024;
 const SIGNAL_TYPES = ["offer", "answer", "candidate"];
 
@@ -92,7 +97,11 @@ export class Room extends DurableObject {
       if (!state || !token || (await sha256(token)) !== state.token_hash) {
         return refuse(client, server, "Wrong or expired host token.");
       }
-      for (const old of this.ctx.getWebSockets("host")) old.close(4000, "Replaced by a new host connection.");
+      for (const old of this.ctx.getWebSockets("host")) {
+        old.serializeAttachment({ replaced: true });
+        old.close(4000, "Replaced by a new host connection.");
+      }
+      await this.ctx.storage.deleteAlarm();
       this.ctx.acceptWebSocket(server, ["host"]);
       server.send(JSON.stringify({ type: "hosted", code: state.code, ice_servers: await iceServers(this.env) }));
       await this.publish(state);
@@ -175,25 +184,40 @@ export class Room extends DurableObject {
     } catch {
       // already closed
     }
-    await this.gone(ws);
+    await this.gone(ws, code === 1000 || code === 1005);
   }
 
   async webSocketError(ws) {
-    await this.gone(ws);
+    await this.gone(ws, false);
   }
 
-  async gone(ws) {
+  // The host didn't come back in time.
+  async alarm() {
+    if (this.ctx.getWebSockets("host").length === 0) await this.end();
+  }
+
+  // The game ends with its host: retire the code first (so the guests disconnecting below can't put the listing
+  // back), then tell the guests' signaling and drop the listing.
+  async end() {
     const state = await this.ctx.storage.get("room");
+    await this.ctx.storage.delete("room");
+    for (const g of this.ctx.getWebSockets("guest")) {
+      g.send(JSON.stringify({ type: "closed", reason: "The host has stopped hosting." }));
+      g.close(1000, "Host left.");
+    }
+    if (state) await this.publish(state, true);
+  }
+
+  async gone(ws, onPurpose) {
     const tags = this.ctx.getTags(ws);
     if (tags.includes("host")) {
-      // The game ends with its host: retire the code first (so the guests disconnecting below can't put the
-      // listing back), then tell the guests' signaling and drop the listing.
-      await this.ctx.storage.delete("room");
-      for (const g of this.ctx.getWebSockets("guest")) {
-        g.send(JSON.stringify({ type: "closed", reason: "The host has stopped hosting." }));
-        g.close(1000, "Host left.");
+      if (ws.deserializeAttachment()?.replaced) return;   // it is back already, on a new socket
+      if (onPurpose) await this.end();
+      else {
+        await this.ctx.storage.setAlarm(Date.now() + HOST_GRACE_MS);
+        const state = await this.ctx.storage.get("room");
+        if (state) await this.publish(state, true);   // nobody can join until it is back
       }
-      if (state) await this.publish(state, true);
     } else if (tags.includes("guest")) {
       const id = Number(tags.find((t) => t.startsWith("g:")).slice(2));
       this.toHost({ type: "leave", id });
